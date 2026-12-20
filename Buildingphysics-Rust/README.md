@@ -14,6 +14,8 @@ Unter **Öffnen → KlimaHaus-Beispiele → Planungsstudien** gibt es eine [Natu
 
 Unter Windows kannst du in **KlimaHaus → Statik → Excel-Abgleich** die [Excel-Kopie berechnen](KlimaHaus.md#excel-kopie-aus-der-app-prüfen), auch wenn du die App aus PowerShell 7 startest. Die Kontrollrechnung erfordert Excel und ProCasaClima 1.3.7. Die Kopie wird mit deaktivierten Makros berechnet.
 
+Nach [IMPORTA mit Originalabgleich](KlimaHaus.md#ergebnis-von-importa-lesen) zeigt **Stundenklima**, ob ProCasaClima die Station neu geladen hat. Die 154 Ergebnisfelder sind nach vorhandenen Werten, leeren Ergebnissen und Excel-Fehlern aufgeschlüsselt. Unter **Betroffene Zellen** stehen die Zelladressen. Prüfe und speichere das Zielprojekt in Excel am selben Ort. Mit **Gespeicherten Import prüfen** vergleichst du alle drei Dateien ohne erneute Auswahl.
+
 Im Entwicklungsstand unter **Räume und Zonen → Eigenschaften** kannst du für das Stundenmodell die [Monate für Verschattung und Nachtlüftung](KlimaHaus.md#sommerbetrieb-im-stundenmodell) einstellen. **KlimaHaus → Vergleich → Ansätze** zeigt die Zahl der betroffenen Zonen.
 
 Unter **KlimaHaus → Pläne → Flächen** zeigen die [Volumenblätter](KlimaHaus.md#volumen-und-geneigte-dachflächen-nachrechnen) je Geschoss das Höhenprofil, die Teilkörper und die geneigten Dachflächen. Der [Hüllflächenvergleich](KlimaHaus.md#hüllflächen-bis-zur-eingabezeile-verfolgen) führt bis zur Eingabezeile der Berechnung.

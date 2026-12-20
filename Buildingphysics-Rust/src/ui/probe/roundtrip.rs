@@ -509,6 +509,125 @@ fn klimahaus_measure_opened() -> Result<()> {
     Ok(())
 }
 
+#[cfg(windows)]
+#[test]
+#[ignore = "Replayed IMPORTA response and the two local synthetic design exports"]
+fn klimahaus_137_design_import_receipt() -> Result<()> {
+    let path = |name: &str| {
+        std::env::var_os(name)
+            .map(PathBuf::from)
+            .with_context(|| name.to_owned())
+    };
+    let out = path("KIONOV_KH_TEST_DIR")?;
+    std::fs::create_dir_all(&out)?;
+    for (side, added) in [("A", 7), ("B", 8)] {
+        let export = path(&format!("KIONOV_KH_EXPORT_{side}"))?;
+        let original = path(&format!("KIONOV_KH_SOURCE_{side}"))?;
+        let recipient = path(&format!("KIONOV_KH_RETURNED_{side}"))?;
+        let hashes = || {
+            [&export, &original, &recipient]
+                .map(|file| store::file_hash(file))
+                .into_iter()
+                .collect::<Result<Vec<_>>>()
+        };
+        let pins = hashes()?;
+        let log = std::fs::read(path(&format!("KIONOV_KH_RECEIPT_{side}"))?)?;
+        let mut study = Study::sample();
+        study.preset()?;
+        let project = store::fingerprint(&study.project);
+        let mut q = Rig::new(Study::sample());
+        q.app = App::for_start(
+            &q.ctx,
+            study,
+            None,
+            Some(ReturnView {
+                files: crate::entry::ReturnSources::Source(export.clone()),
+                template: Some(path("KIONOV_KH_TEMPLATE")?),
+            }),
+        );
+        let dirty = q.app.dirty;
+        finish(&mut q)?;
+        q.width = 1440;
+        q.height = 980;
+        visible(&mut q, &format!("KIONOV Hof Entwurf {side}"))?;
+        q.app
+            .test_import_receipt(original.clone(), recipient.clone(), &log)?;
+        finish(&mut q)?;
+        for (lang, code) in [(Lang::De, "DE"), (Lang::It, "IT")] {
+            q.app.study.lang = lang;
+            for (width, height) in [(1440, 980), (980, 720), (720, 680), (660, 540)] {
+                q.width = width;
+                q.height = height;
+                visible(&mut q, &format!("KIONOV Hof Entwurf {side}"))?;
+                visible(
+                    &mut q,
+                    lang.t(
+                        "IMPORTA in Excel abgeschlossen",
+                        "IMPORTA in Excel completato",
+                    ),
+                )?;
+                visible(&mut q, &format!("KIONOV Hof Empfang {side}"))?;
+                visible(&mut q, lang.t("Neu geladen", "Ricaricati"))?;
+                if width >= 980 {
+                    visible(&mut q, "154")?;
+                    visible(&mut q, "145")?;
+                    visible(&mut q, lang.t("Leere Ergebnisse", "Risultati vuoti"))?;
+                    visible(&mut q, lang.t("Excel-Fehler", "Errori Excel"))?;
+                    visible(&mut q, &added.to_string())?;
+                }
+                ensure!(!q.labels.iter().any(|(s, _)| {
+                    s.contains("leeres Launcher-Projekt") || s.contains("un nuovo progetto vuoto")
+                }));
+                q.save(&out, &format!("Empfang-{side}-{code}-{width}"))?;
+            }
+        }
+        q.width = 1440;
+        q.height = 980;
+        q.app.study.lang = Lang::De;
+        q.idle();
+        q.click_label("Betroffene Zellen")?;
+        for _ in 0..15 {
+            q.idle();
+        }
+        visible(&mut q, "Nature!B22")?;
+        visible(&mut q, "#DIV/0!")?;
+        visible(&mut q, "Wkw-idrico!G83")?;
+        visible(&mut q, "#N/A")?;
+        q.save(&out, &format!("Empfang-{side}-Zellen"))?;
+        q.click_label("Betroffene Zellen")?;
+        for _ in 0..15 {
+            q.idle();
+        }
+        let (lang, check) = if side == "A" {
+            (Lang::De, "Gespeicherten Import prüfen")
+        } else {
+            (Lang::It, "Verifica importazione salvata")
+        };
+        q.app.study.lang = lang;
+        visible(&mut q, check)?;
+        q.click_label(check)?;
+        finish(&mut q)?;
+        visible(
+            &mut q,
+            lang.t("Rückimport aus Dateien", "Reimportazione da file"),
+        )?;
+        q.app.test_saved_design_import(&pins)?;
+        q.save(&out, &format!("Empfang-{side}-Vergleich"))?;
+        q.click_label(lang.t("Zurück zur Dateiauswahl", "Torna alla selezione dei file"))?;
+        visible(
+            &mut q,
+            lang.t(
+                "Drei Dateien derselben Variante",
+                "Tre file della stessa variante",
+            ),
+        )?;
+        ensure!(pins == hashes()? && dirty == q.app.dirty);
+        ensure!(project == store::fingerprint(&q.app.study.project));
+        println!("BP-DESIGN-RECEIPT {side} {added} 8760 145 3 6 OK");
+    }
+    Ok(())
+}
+
 #[test]
 #[ignore = "reads Excel and Launcher exports without invoking Office"]
 fn klimahaus_import_source() -> Result<()> {

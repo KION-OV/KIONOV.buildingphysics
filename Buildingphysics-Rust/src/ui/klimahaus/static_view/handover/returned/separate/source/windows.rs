@@ -18,7 +18,6 @@ pub(super) struct TextReview {
     choice: SelectionPath,
     pub job: Option<Job<Original>>,
     pub ready: Option<Original>,
-    pub added: usize,
     error: String,
 }
 
@@ -123,23 +122,18 @@ impl TextReview {
             n.to_string(),
         );
         if let Some(weather) = &plan.weather {
-            pair(ui, l.t("Standort", "Località"), weather.summary(l));
+            text(ui, &weather.summary(l));
             text(ui, l.t(
                 "Bleibt nach IMPORTA das Stundenklima der Vorlage stehen, lädt ProCasaClima die Station über den unveränderten Höhenversatz neu. KIONOV prüft jede der 8.760 Stunden.",
                 "Se dopo IMPORTA rimangono i dati orari del modello, ProCasaClima ricarica la stazione con lo stesso dislivello. KIONOV verifica tutte le 8.760 ore.",
             ));
         }
-        let available = plan.available();
-        if available < 154 {
-            note(
+        if plan.available() < 154 {
+            heading(
                 ui,
-                &format!(
-                    "{} · {} / 154",
-                    l.t("Im Original verfügbar", "Disponibili nell’originale"),
-                    available
-                ),
-                true,
+                l.t("Ergebnisfelder im Original", "Risultati nell’originale"),
             );
+            show_results(ui, l, plan);
         }
         text(ui, l.t(
             "KIONOV prüft alle Eingaben und 154 Ergebnisfelder. Leere Ergebnisse und Excel-Fehler müssen mit dem Original übereinstimmen. Ergänzt werden nur fehlende Bauteilnamen und leere Originaltexte.",
@@ -157,26 +151,173 @@ impl TextReview {
     }
 }
 
-fn added_count(log: &[u8], required: usize) -> anyhow::Result<usize> {
-    let s = std::str::from_utf8(log)?;
-    let mut lines = s
-        .lines()
-        .filter_map(|line| line.strip_prefix("IMPORTA-TEXT "));
-    let parts = lines
-        .next()
-        .context("IMPORTA · Texte / Testi")?
-        .split_ascii_whitespace()
-        .collect::<Vec<_>>();
-    ensure!(
-        lines.next().is_none()
-            && parts.len() == 3
-            && parts[0].parse::<usize>()? == required
-            && parts[2] == "154",
-        "IMPORTA · Textabgleich / Confronto testi"
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Climate {
+    Matched,
+    Reloaded,
+}
+
+#[derive(Default)]
+pub(super) struct Receipt {
+    added: usize,
+    climate: Option<Climate>,
+}
+
+impl Receipt {
+    fn parse(log: &[u8], required: usize, weather: bool) -> anyhow::Result<Self> {
+        let s = std::str::from_utf8(log)?;
+        let mut lines = s
+            .lines()
+            .filter_map(|line| line.strip_prefix("IMPORTA-TEXT "));
+        let parts = lines
+            .next()
+            .context("IMPORTA · Texte / Testi")?
+            .split_ascii_whitespace()
+            .collect::<Vec<_>>();
+        ensure!(
+            lines.next().is_none()
+                && parts.len() == 3
+                && parts[0].parse::<usize>()? == required
+                && parts[2] == "154",
+            "IMPORTA · Textabgleich / Confronto testi"
+        );
+        let added = parts[1].parse::<usize>()?;
+        ensure!(added <= required, "IMPORTA · Texte / Testi");
+
+        let mut lines = s.lines().filter(|s| s.starts_with("IMPORTA-CLIMA"));
+        let climate = match (weather, lines.next(), lines.next()) {
+            (false, None, None) => None,
+            (true, Some("IMPORTA-CLIMA 8760 MATCHED"), None) => Some(Climate::Matched),
+            (true, Some("IMPORTA-CLIMA 8760 RELOADED"), None) => Some(Climate::Reloaded),
+            _ => anyhow::bail!("IMPORTA · Klima / Clima · 8760"),
+        };
+        Ok(Self { added, climate })
+    }
+
+    pub(super) fn show(&self, ui: &mut Ui, l: Lang, original: Option<&Original>) {
+        if let Some(source) = original {
+            let plan = &source.plan;
+            if let (Some(station), Some(climate)) = (&plan.weather, self.climate) {
+                let mode = match climate {
+                    Climate::Matched => l.t("Bereits passend", "Già corretti"),
+                    Climate::Reloaded => l.t("Neu geladen", "Ricaricati"),
+                };
+                pair(
+                    ui,
+                    l.t("Stundenklima", "Dati climatici orari"),
+                    format!("{mode} · 8.760 h"),
+                );
+                text(
+                    ui,
+                    &format!(
+                        "{} · {} {} m",
+                        station.source.station,
+                        l.t("Höhenkorrektur", "Correzione di quota"),
+                        l.num(station.correction_m, 2)
+                    ),
+                );
+            }
+            pair(
+                ui,
+                l.t("Ergänzte Texte", "Testi integrati"),
+                self.added.to_string(),
+            );
+            heading(
+                ui,
+                l.t(
+                    "154 Ergebnisfelder geprüft",
+                    "154 campi di risultato verificati",
+                ),
+            );
+            show_results(ui, l, plan);
+        } else {
+            note(ui, l.t(
+                "Der Ortsname allein bestätigt die Klimadaten nicht. Prüfen Sie die Stundenwerte und die Bauteilnamen vor dem Speichern.",
+                "Il nome della località non conferma i dati climatici. Controllare i dati orari e i nomi delle strutture prima di salvare.",
+            ), true);
+        }
+        note(ui, l.t(
+            "Die direkt zugeordneten Eingaben stimmen überein. Das Zielprojekt in Excel prüfen und am selben Ort speichern. Danach die gespeicherten Dateien vergleichen.",
+            "I dati associati direttamente coincidono. Verificare il progetto in Excel e salvarlo nello stesso percorso. Poi confrontare i file salvati.",
+        ), false);
+    }
+}
+
+fn show_results(ui: &mut Ui, l: Lang, plan: &texts::ImportTexts) {
+    let count = plan.available();
+    pair(
+        ui,
+        l.t("Verfügbare Werte", "Valori disponibili"),
+        count.to_string(),
     );
-    let changed = parts[1].parse::<usize>()?;
-    ensure!(changed <= required, "IMPORTA · Texte / Testi");
-    Ok(changed)
+    if count == 154 {
+        return;
+    }
+    pair(
+        ui,
+        l.t("Leere Ergebnisse", "Risultati vuoti"),
+        (plan.results.len() - count).to_string(),
+    );
+    pair(
+        ui,
+        l.t("Excel-Fehler", "Errori Excel"),
+        plan.errors.len().to_string(),
+    );
+    ui.collapsing(l.t("Betroffene Zellen", "Celle interessate"), |ui| {
+        for (addr, value) in &plan.results {
+            if matches!(value, Input::Text(s) if s.is_empty()) {
+                pair(ui, addr, l.t("Leer", "Vuoto"));
+            }
+        }
+        for (addr, code) in &plan.errors {
+            pair(ui, addr, code);
+        }
+    });
+}
+
+pub(super) fn check_saved(
+    t: &Template,
+    files: Files,
+    original: &str,
+    export: &str,
+    l: Lang,
+) -> anyhow::Result<(Report, Files)> {
+    validate(&files.original, "xlsm", l.t("Original", "Originale"))?;
+    validate(&files.export, "xlsx", l.t("Export", "Esportazione"))?;
+    validate(&files.imported, "xlsm", l.t("Import", "Importazione"))?;
+    let pin = store::file_hash(&files.imported)?;
+    ensure!(
+        pin != t.sha256,
+        "{}",
+        l.t(
+            "Das Zielprojekt ist auf der Festplatte noch leer. In Excel prüfen und am selben Ort speichern.",
+            "Il progetto su disco è ancora vuoto. Controllarlo in Excel e salvarlo nello stesso percorso."
+        )
+    );
+    let unchanged = || -> anyhow::Result<bool> {
+        Ok(store::file_hash(&files.original)? == original
+            && store::file_hash(&files.export)? == export
+            && store::file_hash(&files.imported)? == pin
+            && store::file_hash(&t.path)? == t.sha256)
+    };
+    let changed = l.t(
+        "Eine Datei hat sich seit der Prüfung geändert. Die drei Dateien erneut auswählen.",
+        "Un file è cambiato dopo la verifica. Selezionare di nuovo i tre file.",
+    );
+    ensure!(unchanged()?, "{changed}");
+    let report = imported::compare_with(t, Some(&files.original), &files.export, &files.imported)?;
+    ensure!(
+        report.template_sha256 == t.sha256
+            && report.export_sha256 == export
+            && report.import_sha256 == pin
+            && report
+                .roundtrip
+                .as_ref()
+                .is_some_and(|r| r.original_sha256 == original)
+            && unchanged()?,
+        "{changed}"
+    );
+    Ok((report, files))
 }
 
 pub(super) fn run(
@@ -186,7 +327,7 @@ pub(super) fn run(
     target: &Path,
     original: Option<&Original>,
     progress: excel::Progress,
-) -> anyhow::Result<usize> {
+) -> anyhow::Result<Receipt> {
     validate(xlsx, "xlsx", "XLSX")?;
     validate(target, "xlsm", "XLSM")?;
     let r = route::check(t, xlsx)?;
@@ -235,7 +376,7 @@ pub(super) fn run(
     let file = dir.join("Import.json");
     let blank = dir.join("Startwerte.json");
     store::write(&file, &plan)?;
-    let call = (|| -> anyhow::Result<usize> {
+    let call = (|| -> anyhow::Result<Receipt> {
         store::write(&blank, &checked)?;
         cmd.arg("-Abgleich")
             .arg(&blank)
@@ -264,9 +405,13 @@ pub(super) fn run(
                 "Original · SHA-256"
             );
             let log = store::read(&dir.join("Excel.log"), 4)?;
-            return added_count(&log, o.plan.labels.len() + o.plan.empty.len());
+            return Receipt::parse(
+                &log,
+                o.plan.labels.len() + o.plan.empty.len(),
+                o.plan.weather.is_some(),
+            );
         }
-        Ok(0)
+        Ok(Receipt::default())
     })();
     // Discard only the two literal sets produced by this invocation.
     for path in [&file, &blank] {
@@ -280,6 +425,66 @@ pub(super) fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+    // Use real, verified XLSX/XLSM inputs and a replayed bridge response.
+    // No action in Excel, including saving, is performed by this UI test.
+    impl crate::ui::App {
+        pub(crate) fn test_saved_design_import(&self, pins: &[String]) -> anyhow::Result<()> {
+            let view = &self.climate.local.files;
+            let report = view.check.report.as_ref().context("saved files")?;
+            let a = report.roundtrip.as_ref().context("IMPORTA")?;
+            ensure!(report.export_sha256 == pins[0] && a.original_sha256 == pins[1]);
+            ensure!(report.import_sha256 == pins[2] && a.changed == 0);
+            ensure!((a.equal, a.errors, a.empty, a.different) == (145, 6, 3, 0));
+            ensure!(a.weather.as_ref().is_some_and(|w| w.matches()));
+            Ok(())
+        }
+
+        pub(crate) fn test_import_receipt(
+            &mut self,
+            original: PathBuf,
+            target: PathBuf,
+            log: &[u8],
+        ) -> anyhow::Result<()> {
+            let t = Template::load(None)?;
+            let view = &mut self.climate.local.files;
+            let file = value(&view.export).context("XLSX")?;
+            let review = &mut view.paired.source;
+            let r = review.result.as_ref().context("IMPORTA")?;
+            ensure!(r.excel_import && !review.working());
+            let plan = texts::prepare(&t, &file, &original, &r.export_sha256)?;
+            ensure!(plan.available() == 145 && plan.errors.len() == 6);
+            let files = Files {
+                original: original.clone(),
+                export: file,
+                imported: target.clone(),
+            };
+            let mut unsaved = files.clone();
+            unsaved.imported = t.path.clone();
+            let check = |paths, a: &str, b: &str| {
+                check_saved(&t, paths, a, b, Lang::De)
+                    .err()
+                    .context("unexpected match")
+            };
+            let a = &plan.original_sha256;
+            let b = &plan.export_sha256;
+            ensure!(check(unsaved, a, b)?.to_string().contains("noch leer"));
+            ensure!(check(files.clone(), b, b)?.to_string().contains("geändert"));
+            ensure!(check(files, a, a)?.to_string().contains("geändert"));
+            let receipt = Receipt::parse(
+                log,
+                plan.labels.len() + plan.empty.len(),
+                plan.weather.is_some(),
+            )?;
+            review.texts.ready = Some(Original {
+                file: original,
+                plan,
+            });
+            review.target = Some(target.clone());
+            review.import = Some(work(move || Ok((target, receipt))).map_err(anyhow::Error::msg)?);
+            Ok(())
+        }
+    }
+
     #[test]
     #[ignore = "interactive test only, needs the exact open synthetic project and operator confirmation in Excel"]
     fn operator_import_into_new_marker_project() -> anyhow::Result<()> {
@@ -324,15 +529,20 @@ mod tests {
             "Entwurf · ESPORTA / IMPORTA"
         );
         // Preserve the macro result without any optional text completions.
-        let added = run(&t, &xlsx, &pin, &target, None, excel::Progress::default())?;
-        assert_eq!(added, 0);
+        let receipt = run(&t, &xlsx, &pin, &target, None, excel::Progress::default())?;
+        assert_eq!(receipt.added, 0);
+        assert!(receipt.climate.is_none());
         println!("BP-DESIGN-IMPORTA-{variant} {} {} OK", r.direct, r.decoded);
         Ok(())
     }
 
     #[test]
     fn text_import_requires_a_complete_excel_report() {
-        assert_eq!(added_count(b"IMPORTA-TEXT 7 6 154\r\n", 7).unwrap(), 6);
+        let receipt = |log: &str, weather| Receipt::parse(log.as_bytes(), 7, weather);
+        let text = "IMPORTA-TEXT 7 6 154\r\n";
+        let result = receipt(text, false).unwrap();
+        assert_eq!(result.added, 6);
+        assert!(result.climate.is_none());
         for x in [
             "",
             "IMPORTA-TEXT 7 6 153",
@@ -340,7 +550,27 @@ mod tests {
             "IMPORTA-TEXT 8 6 154",
             "IMPORTA-TEXT 7 7 154\nIMPORTA-TEXT 7 7 154",
         ] {
-            assert!(added_count(x.as_bytes(), 7).is_err());
+            assert!(receipt(x, false).is_err());
+        }
+        let existing = format!("{text}IMPORTA-CLIMA 8760 MATCHED\n");
+        let reloaded = format!("{text}IMPORTA-CLIMA 8760 RELOADED\r\n");
+        assert_eq!(
+            receipt(&existing, true).unwrap().climate,
+            Some(Climate::Matched)
+        );
+        assert_eq!(
+            receipt(&reloaded, true).unwrap().climate,
+            Some(Climate::Reloaded)
+        );
+        assert!(receipt(&reloaded, false).is_err());
+        assert!(receipt(text, true).is_err());
+        for extra in [
+            "IMPORTA-CLIMA 8759 MATCHED",
+            "IMPORTA-CLIMA 8760 UNKNOWN",
+            "IMPORTA-CLIMA 8760 MATCHED extra",
+            "IMPORTA-CLIMA 8760 RELOADED\nIMPORTA-CLIMA 8760 MATCHED",
+        ] {
+            assert!(receipt(&format!("{text}{extra}"), true).is_err());
         }
     }
 
@@ -366,7 +596,7 @@ mod tests {
         );
         let plan = texts::prepare(&t, &xlsx, &file, &r.export_sha256)?;
         let original = Original { file, plan };
-        let count = run(
+        let receipt = run(
             &t,
             &xlsx,
             &r.export_sha256,
@@ -374,6 +604,7 @@ mod tests {
             Some(&original),
             excel::Progress::default(),
         )?;
+        let count = receipt.added;
         assert_eq!(count, if v == "A" { 7 } else { 8 });
         println!("BP-IMPORTA-{v} {} {count} 154 OK", r.direct);
         Ok(())

@@ -12,6 +12,8 @@ In **Apri → Esempi CasaClima → Studi di progetto** trovi [Nature · FV, vent
 
 Su Windows, in **CasaClima → Calcolo → Confronto Excel** puoi scegliere [Calcola copia Excel](KlimaHaus.md#excel-kopie-aus-der-app-prüfen) anche se hai avviato l’app da PowerShell 7. La verifica richiede Excel e ProCasaClima 1.3.7. Il calcolo della copia avviene con le macro disattivate.
 
+Dopo [IMPORTA con confronto originale](KlimaHaus.md#ergebnis-von-importa-lesen), la voce **Dati climatici orari** indica se ProCasaClima ha ricaricato la stazione. Dei 154 campi verificati puoi vedere quanti contengono valori, risultati vuoti o errori Excel. Apri **Celle interessate** per gli indirizzi. Controlla il progetto in Excel e salvalo nello stesso percorso. Scegli **Verifica importazione salvata** per confrontare i tre file senza selezionarli di nuovo.
+
 Nel ramo di sviluppo puoi limitare [il ricambio notturno e l’ombreggiamento](KlimaHaus.md#sommerbetrieb-im-stundenmodell) ai mesi da maggio a settembre in **Locali e zone → Proprietà**. Le due opzioni sono indipendenti e riguardano il calcolo orario. In **CasaClima → Confronto → Ipotesi** vedi il numero di zone interessate.
 
 In **CasaClima → Tavole → Superfici** seleziona **Volumi e solai** per verificare il volume lordo e il volume d’aria di ogni piano. Le tavole distinguono la proiezione orizzontale dalla superficie inclinata del tetto. **Involucro** mostra le pareti con le aperture. Puoi esportare le tavole in PDF e DXF oppure aprire una copia modificabile in KIONOV.plan.

@@ -454,9 +454,19 @@ impl View {
             self.paired.switch(ui,l);
             if self.paired.mode!=0{
                 if self.paired.mode==source::MODE {
+                    #[cfg(windows)]
+                    if let Some(check) = self.paired.source.saved_check(ui) {
+                        self.check = check;
+                        self.paired = Default::default();
+                        ui.ctx().request_repaint();
+                        return;
+                    }
                     if let Some(path)=self.paired.source.show(ui,l,t,&mut self.export,compact) {
                         #[cfg(windows)]
-                        if let Some(original)=self.paired.source.used_original(){set(&mut self.original,original);}
+                        {
+                            self.original = self.paired.source.used_original();
+                            self.check = Default::default();
+                        }
                         set(&mut self.imported,path);
                     }
                 } else {

@@ -1312,14 +1312,38 @@ Die Vorschau führt die Textfelder einzeln auf. **Offenes leeres Projekt · XLSM
 - Vor der Textergänzung vergleicht KIONOV die Eingaben und prüft den Zustand von 154 Kennwerten. Bei den Wohnbeispielen ohne Grundstücks- und Lebenszyklusbilanz sind 145 Ergebnisse verfügbar. Drei leere Formeltexte und sechs genau zugeordnete Excel-Fehler gelten weiterhin als offen. Die Prüfung kontrolliert bei den Fehlern auch Formel, Zelladresse und Fehlerart. Ein Zahlenwert mit demselben internen Fehlercode reicht nicht aus.
 - Auf den Bauteilblättern 1 bis 30 darf nur eine fehlende Bezeichnung in P6 ergänzt werden. Der Typcode in AG6, die Bezeichnung in der Tabelle der Vorlage und der Originaltext müssen übereinstimmen.
 - Bei C12 und F12 in `Allg. Daten - dati generali` kann die App einen wörtlich leeren Text wiederherstellen, sofern er im Original sowie in der Vorlage gespeichert ist und der Export keinen Wert enthält. Excel speichert das dazu verwendete Apostroph getrennt vom Zellinhalt.
-- Bereits passende Texte bleiben stehen. Abweichende Inhalte, gesperrte Zellen und Formeln werden nie überschrieben. Nach dem Ergänzen vergleicht KIONOV die Eingaben und Kennwerte erneut. Bei einem Fehler versucht es, nur die eigenen Ergänzungen zurückzunehmen. Der Makroimport kann die Mappe bereits verändert haben. Bei Abbruch ohne Speichern schließen und mit einem leeren Projekt neu beginnen.
+- Bereits passende Texte bleiben stehen. Abweichende Inhalte, gesperrte Zellen und Formeln werden nie überschrieben. Nach dem Ergänzen vergleicht KIONOV die Eingaben, die Kennwerte und gegebenenfalls alle 8.760 Klimastunden erneut. Bei einem Fehler versucht es, nur die eigenen Ergänzungen zurückzunehmen. Der Makroimport kann die Mappe bereits verändert haben. Bei Abbruch ohne Speichern schließen und mit einem leeren Projekt neu beginnen.
 - Das Speichern und der anschließende Vergleich unter **Original und Import** bleiben eigene Schritte. Erst dieser Vergleich prüft auch den gespeicherten Stand der Formeln. Die App erteilt keine Freigabe zur Einreichung.
+
+### Ergebnis von IMPORTA lesen
+
+Nach **IMPORTA mit Originalabgleich** zeigt die App das Zielprojekt, die Anzahl der ergänzten Texte und den Vergleich mit dem ursprünglichen Projekt. Bei hinterlegten Stundenwerten weist **Stundenklima** aus, was Excel übernommen hat.
+
+| Anzeige | Bedeutung |
+| --- | --- |
+| Bereits passend · 8.760 h | Temperatur und Feuchte haben schon unmittelbar nach dem Makroimport übereingestimmt. |
+| Neu geladen · 8.760 h | Die Vorlage enthielt noch die Startwerte. ProCasaClima hat die Station neu geladen. Die Prüfung aller Stunden war erfolgreich. |
+| 154 Ergebnisfelder geprüft | Werte, leere Ergebnisse und Excel-Fehler entsprechen dem geprüften Original. Unter **Betroffene Zellen** stehen die Adressen und die Fehlerarten. |
+
+Das Zielprojekt in Excel prüfen und am selben Ort speichern. Mit **Gespeicherten Import prüfen** liest die App die drei bereits ausgewählten Dateien erneut. Ist auf der Festplatte noch die leere Vorlage vorhanden, bleibt der Importstatus sichtbar. Nach dem Speichern die Prüfung wiederholen. Die Kontrolle bindet das Original und den Export an ihre bisherigen Prüfsummen. Eine geänderte Datei erfordert eine neue Auswahl. Die App speichert das Projekt in Excel zu keinem Zeitpunkt selbst.
+
+**Beispiel mit den beiden Entwurfsvarianten.** Für Bozen stimmen unmittelbar nach dem Makroimport 17 Ergebnisfelder in A und neun in B noch nicht mit dem Original überein. Nach dem erneuten Laden der Station weicht kein Ergebnisfeld mehr ab. Über den Originalabgleich kommen in A sieben und in B acht Texte hinzu. Die Prüfung meldet für beide Varianten 145 verfügbare Werte, drei leere Ergebnisse und sechs Fehler. `Nature!B22` enthält `#DIV/0!`. In `Wkw-idrico` steht `#N/A` in I71, I79, J79, B83 und G83. Diese Werte fehlen schon im Entwurf. Die fehlenden Fachdaten sind im Projekt nachzutragen.
+
+Für die Überprüfung wurde der reale Import in Schritten gespeichert. Die Wiederholung des Ablaufs mit diesen Zellständen prüft pro Variante 29.752 Eingabestellen direkt nach dem Makro, nach der Stationswahl und nach der Textergänzung. Die 154 Ergebnisfelder werden vor und nach den Textergänzungen verglichen. Eine freigegebene Einreichung lässt sich daraus nicht ableiten.
 
 **Struktur der 1.3.7-Dateien**
 
 Die Prüfung liest die beiden beobachteten XLSX-Pakete vor der Zuordnung der Zellwerte. Jede Blattverknüpfung muss genau ein gültiges Ziel haben. Wiederholte Zelladressen, mehrere Werte in einer Zelle, ungültige Wahrheitswerte, externe Verknüpfungen und Formeln führen zum Abbruch. Das gilt auch für das Erzeugen einer Begleitdatei. Im Kostenblock sind zusätzliche Werte außerhalb der belegbaren Positionen unzulässig. Andere Paketvarianten können abgewiesen werden. In diesem Fall die unveränderte XLSX direkt aus ESPORTA verwenden.
 
-`tests/check_klimahaus_import_source.py` erwartet den Pfad zur App, die lokale Vorlage, die Excel-Exporte R Solar A und B und den Launcher-Export A. Mit `--original-a Original-A.xlsm` prüft es zusätzlich die Zuordnung zum Projekt und das Erzeugen der Begleitdatei. Fehlerhafte XLSX-Dateien entstehen ausschließlich im temporären Testordner und werden nie an Office übergeben. `tests/check_klimahaus_import_texts.ps1` prüft die Textoperation einschließlich der Rücknahme nach einem Teilfehler mit simulierten Zellen ohne Excel. `tests/check_klimahaus_station_hours.ps1` prüft unveränderte, zurückgesetzte und abweichende Stundenreihen.
+`tests/check_klimahaus_import_source.py` erwartet den Pfad zur App, die lokale Vorlage, die Excel-Exporte R Solar A und B und den Launcher-Export A. Mit `--original-a Original-A.xlsm` prüft es zusätzlich die Zuordnung zum Projekt und das Erzeugen der Begleitdatei. Fehlerhafte XLSX-Dateien entstehen ausschließlich im temporären Testordner und werden nie an Office übergeben. `tests/check_klimahaus_import_texts.ps1` prüft mit simulierten Zellen ohne Office den Ablauf ab der Schaltfläche IMPORTA einschließlich Stationswechsel, Textergänzung und Rücknahme. Dazu gehört eine Änderung des letzten Feuchtewerts während der Textergänzung. Den Test mit Windows PowerShell 5.1 und PowerShell 7 ausführen. `tests/check_klimahaus_station_hours.ps1` prüft unveränderte, zurückgesetzte und abweichende Stundenreihen.
+
+Der getrennte Oberflächentest `klimahaus_137_design_import_receipt` liest die beiden Entwurfsvarianten aus lokalen Dateien. Für A und B stehen jeweils `KIONOV_KH_SOURCE_A` für die Original-XLSM, `KIONOV_KH_EXPORT_A` für die exportierte XLSX, `KIONOV_KH_RETURNED_A` für die gespeicherte Empfangs-XLSM und `KIONOV_KH_RECEIPT_A` für das Importprotokoll. Für B das Suffix `_B` verwenden. Der Test erwartet die Entwurfsbeispiele mit Bozner Stationsdaten, neu geladener Station und sieben bzw. acht ergänzten Texten. Das Protokoll ist die `Excel.log` des jeweiligen Laufs in `KlimaHaus/IMPORTA-…` unterhalb des lokalen App-Ordners. Der Test spielt die Antwort der Windows-Anbindung ein und löst den Vergleich der gespeicherten Dateien über die App aus. Excel wird dabei nicht gestartet.
+
+Unter Windows `KIONOV_KH_TEMPLATE` auf die lokale Vorlage setzen. Für `KIONOV_KH_TEST_DIR` einen neuen Ordner für Bildschirmabbilder und für `KIONOV_BP_HOME` ein getrenntes Testverzeichnis verwenden. Dann im App-Verzeichnis ausführen.
+
+```powershell
+cargo test --release --locked --lib klimahaus_137_design_import_receipt -- --ignored --test-threads=1
+```
 
 **Ältere Vergleiche mit dem Launcher**
 

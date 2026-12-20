@@ -705,7 +705,8 @@ function Confirm-ImportStation($Before) {
         throw 'Klima / Clima - IMPORTA - G18'
     }
     $range=$book.Worksheets.Item('Clima Provinz (h)').Range('E34:F8793')
-    if (Test-ImportStationReload $hours $Before $range) {
+    $reload=Test-ImportStationReload $hours $Before $range
+    if ($reload) {
         # Trigger ProCasaClima's own site selection. No weather or formula
         # cell is written by KIONOV. The entered offset must remain identical.
         Write-TransferProgress calculate 0 0
@@ -722,6 +723,8 @@ function Confirm-ImportStation($Before) {
     Assert-KlimaHausStationHours $hours $range
     Assert-ImportSource
     Assert-TextSession
+    if ($reload) {return 'RELOADED'}
+    return 'MATCHED'
 }
 function Invoke-ProjectImport {
     Assert-ImportSource
@@ -750,11 +753,9 @@ function Invoke-ProjectImport {
     Assert-ImportSource
     $verifiedCount=Confirm-ImportInputs $false
     if ($textImport) {
-        if ($null -ne $hours) {Confirm-ImportStation $beforeStation}
-        Complete-ImportTexts
-        if ($null -ne $hours) {
-            Assert-KlimaHausStationHours $hours $book.Worksheets.Item('Clima Provinz (h)').Range('E34:F8793')
-        }
+        if ($null -ne $hours) {$mode=Confirm-ImportStation $beforeStation}
+        Complete-ImportTexts $hours
+        if ($null -ne $hours) {Write-Output "IMPORTA-CLIMA 8760 $mode"}
     }
     Write-Output "IMPORTA - $verifiedCount Eingaben geprueft / dati verificati"
 }
@@ -898,7 +899,7 @@ function Assert-ImportResults {
     }
     if ($count -ne 154) {throw 'Kennwerte / Risultati'}
 }
-function Complete-ImportTexts {
+function Complete-ImportTexts($ExpectedHours=$null) {
     Assert-TextSession
     Assert-ImportResults
     foreach ($key in $texts.Keys) { [void](Test-ImportText $key $texts[$key]) }
@@ -925,6 +926,11 @@ function Complete-ImportTexts {
         Assert-TextSession
         [void](Confirm-ImportInputs $true)
         Assert-ImportResults
+        # A late change in the hourly series invalidates the text operation
+        # too. Keep this final check inside the same rollback boundary.
+        if ($null -ne $ExpectedHours) {
+            Assert-KlimaHausStationHours $ExpectedHours $book.Worksheets.Item('Clima Provinz (h)').Range('E34:F8793')
+        }
         Assert-TextSession
         Assert-ImportSource
         Write-Output "IMPORTA-TEXT $($texts.Count) $($edited.Count) 154"

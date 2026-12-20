@@ -2,6 +2,7 @@
 
 ## In Entwicklung
 
+- **[IMPORTA mit Originalabgleich](Buildingphysics-Rust/KlimaHaus.md#ergebnis-von-importa-lesen)** zeigt unter Windows, ob die Klimastation neu geladen wurde. Die App listet leere Ergebnisse und Excel-Fehler getrennt auf. **Gespeicherten Import prüfen** vergleicht die drei Dateien nach dem Speichern in Excel. Ändert sich die Klimareihe beim Ergänzen von Texten, versucht die App auch in diesem Fall, die eigenen Ergänzungen zurückzunehmen.
 - **[Excel-Abgleich unter Windows](Buildingphysics-Rust/KlimaHaus.md#excel-kopie-aus-der-app-prüfen)** funktioniert auch beim Start aus PowerShell 7. Die Jahresbilanz und der PDF-Bericht zeigen die Heizwärmeklasse direkt bei der Rechenklasse. Ein [Vergleich mit einem Messpunkt der Geräteliste](Buildingphysics-Rust/KlimaHaus.md#gerätepunkt-und-winterklasse-vergleichen) zeigt die Auswirkungen auf Heizwärme und Kühlung.
 - **[Luftwechsel für Nature](Buildingphysics-Rust/KlimaHaus.md#nature-mit-mehr-zuluft-und-pv)** zeigt die fehlende Zuluft und öffnet die betroffene Lüftungsanlage. Eine Rechenprobe lässt sich als Entwurf einsetzen. Die fünfte Planungsstudie verbindet Lüftung, PV-Fläche und monatliche Kühlleistung. Sie erfasst auch die Mehrkosten des zusätzlichen Moduls.
 

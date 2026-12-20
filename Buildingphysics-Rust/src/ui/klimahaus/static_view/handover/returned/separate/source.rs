@@ -20,18 +20,20 @@ pub(super) struct Review {
     #[cfg(windows)]
     target: SelectionPath,
     #[cfg(windows)]
-    import: Option<Job<(PathBuf, usize)>>,
+    import: Option<Job<(PathBuf, windows::Receipt)>>,
     #[cfg(windows)]
     texts: windows::TextReview,
     #[cfg(windows)]
     progress: excel::Progress,
     #[cfg(windows)]
-    completed: bool,
+    completed: Option<windows::Receipt>,
+    #[cfg(windows)]
+    verifying: Option<Job<(Report, Files)>>,
 }
 impl Review {
     pub fn working(&self) -> bool {
         #[cfg(windows)]
-        if self.import.is_some() || self.texts.job.is_some() {
+        if self.import.is_some() || self.texts.job.is_some() || self.verifying.is_some() {
             return true;
         }
         self.checking.is_some() || self.second.job.is_some()
@@ -40,9 +42,33 @@ impl Review {
     pub(super) fn used_original(&self) -> Option<PathBuf> {
         self.texts.ready.as_ref().map(|o| o.file.clone())
     }
+    #[cfg(windows)]
+    pub(super) fn saved_check(&mut self, ui: &Ui) -> Option<ImportCheck> {
+        match poll(ui, &mut self.verifying)? {
+            Ok((report, files)) => {
+                let mut check = ImportCheck {
+                    stamp: report.template_sha256.clone(),
+                    phase: filename(&files.export),
+                    file: filename(&files.imported),
+                    ..Default::default()
+                };
+                check.show_report(Arc::new(report), Some(files));
+                Some(check)
+            }
+            Err(error) => {
+                self.error = error;
+                ui.ctx().request_repaint();
+                None
+            }
+        }
+    }
     pub fn page(&self) -> usize {
         if self.second.active {
             return self.second.page();
+        }
+        #[cfg(windows)]
+        if self.completed.is_some() {
+            return if self.verifying.is_some() { 46 } else { 45 };
         }
         41 + usize::from(self.result.is_some())
     }
@@ -122,6 +148,15 @@ impl Review {
             ui.label(egui::RichText::new(filename(&p)).font(font(13.)).color(INK))
                 .on_hover_text(p.display().to_string());
         }
+        #[cfg(windows)]
+        if self.completed.is_some() {
+            heading(ui, l.t("Nach dem Import", "Dopo l’importazione"));
+            text(ui, l.t(
+                "Das Zielprojekt in Excel prüfen und am selben Ort speichern. Anschließend den gespeicherten Stand vergleichen.",
+                "Controllare il progetto in Excel e salvarlo nello stesso percorso. Poi confrontare la versione salvata.",
+            ));
+            return;
+        }
         text(ui,l.t("Eine XLSX enthält Eingaben. Nur der Vergleich mit dem ursprünglichen Projekt zeigt, was beim Export fehlt.",
             "Un file XLSX contiene dati di ingresso. Solo il confronto con l’originale mostra cosa manca nell’esportazione."));
     }
@@ -193,14 +228,32 @@ impl Review {
         #[cfg(windows)]
         if let Some(result) = poll(ui, &mut self.import) {
             match result {
-                Ok((dest, added)) => {
-                    self.completed = true;
-                    self.texts.added = added;
+                Ok((dest, receipt)) => {
+                    self.completed = Some(receipt);
                     ui.ctx().request_repaint();
                     return Some(dest);
                 }
                 Err(e) => self.error = e,
             }
+        }
+        #[cfg(windows)]
+        if self.verifying.is_some() {
+            heading(
+                ui,
+                l.t(
+                    "Gespeicherten Import prüfen",
+                    "Verifica importazione salvata",
+                ),
+            );
+            text(ui, &r.project);
+            text(
+                ui,
+                l.t(
+                    "KIONOV vergleicht Original, Export und gespeichertes Zielprojekt.",
+                    "KIONOV confronta originale, esportazione e progetto di destinazione salvato.",
+                ),
+            );
+            return None;
         }
         #[cfg(windows)]
         if self.import.is_some() {
@@ -212,17 +265,70 @@ impl Review {
             self.second.show(ui, l, t, &path, r);
             return None;
         }
+        #[cfg(windows)]
+        let completed = self.completed.is_some();
+        #[cfg(not(windows))]
+        let completed = false;
         heading(
             ui,
-            if r.excel_import {
+            if completed {
+                l.t(
+                    "IMPORTA in Excel abgeschlossen",
+                    "IMPORTA in Excel completato",
+                )
+            } else if r.excel_import {
                 l.t("Importweg über Excel", "Importazione da Excel")
             } else {
                 l.t("Neuer Excel-Export nötig", "Esportare di nuovo da Excel")
             },
         );
         text(ui, &r.project);
+        #[cfg(windows)]
+        if let Some(receipt) = &self.completed {
+            if let Some(target) = &self.target {
+                pair(
+                    ui,
+                    l.t("Zielprojekt", "Progetto di destinazione"),
+                    filename(target),
+                );
+            }
+            receipt.show(ui, l, self.texts.ready.as_ref());
+            if !self.error.is_empty() {
+                note(ui, &self.error, true);
+            }
+            if let (Some(original), Some(target)) = (&self.texts.ready, &self.target)
+                && action(
+                    ui,
+                    "kh-check-saved-import",
+                    l.t(
+                        "Gespeicherten Import prüfen",
+                        "Verifica importazione salvata",
+                    ),
+                    "FileSpreadsheet",
+                    true,
+                )
+            {
+                let files = Files {
+                    original: original.file.clone(),
+                    export: path.clone(),
+                    imported: target.clone(),
+                };
+                let original = original.plan.original_sha256.clone();
+                let export = r.export_sha256.clone();
+                let template = t.clone();
+                self.error.clear();
+                match work(move || windows::check_saved(&template, files, &original, &export, l)) {
+                    Ok(job) => self.verifying = Some(job),
+                    Err(e) => self.error = e,
+                }
+                ui.ctx().request_repaint();
+                return None;
+            }
+        }
         pair(ui, l.t("Dateiformat", "Formato"), r.layout.label(l));
-        note(ui, r.guide(l), !r.excel_import);
+        if !completed {
+            note(ui, r.guide(l), !r.excel_import);
+        }
         let missing = l.t("fehlt", "assente");
         pair(
             ui,
@@ -263,7 +369,7 @@ impl Review {
                 .color(DIM),
         )
         .on_hover_text(path.display().to_string());
-        if !self.error.is_empty() {
+        if !completed && !self.error.is_empty() {
             note(ui, &self.error, true);
         }
         if r.excel_import
@@ -284,30 +390,7 @@ impl Review {
         }
         #[cfg(windows)]
         if r.excel_import {
-            if self.completed {
-                if let Some(source) = &self.texts.ready {
-                    pair(
-                        ui,
-                        l.t("Ergänzte Texte", "Testi integrati"),
-                        self.texts.added.to_string(),
-                    );
-                    pair(
-                        ui,
-                        l.t("Übereinstimmende Kennwerte", "Risultati coincidenti"),
-                        format!("{} / 154", source.plan.available()),
-                    );
-                    if let Some(weather) = &source.plan.weather {
-                        pair(ui, l.t("Geprüftes Klima", "Clima verificato"), weather.summary(l));
-                    }
-                } else {
-                    note(ui, l.t(
-                        "Der Ortsname allein bestätigt die Klimadaten nicht. Prüfen Sie die Stundenwerte und die Bauteilnamen vor dem Speichern.",
-                        "Il nome della località non conferma i dati climatici. Controllare i dati orari e i nomi delle strutture prima di salvare.",
-                    ), true);
-                }
-                note(ui,l.t("Die direkt zugeordneten Eingaben stimmen überein. Das Projekt in Excel prüfen und selbst speichern. Dann unter „Original und Import“ die Kennwerte vergleichen.",
-                    "I dati associati direttamente coincidono. Verificare e salvare il progetto in Excel, poi confrontare i risultati in «Originale e importazione»."),false);
-            } else {
+            if !completed {
                 if !ui
                     .push_id("kh-import-texts", |ui| self.texts.show(ui, l, &t, &path, r))
                     .inner
@@ -338,7 +421,10 @@ impl Review {
                         ui,
                         "kh-importa",
                         if self.texts.ready.is_some() {
-                            l.t("IMPORTA mit Originalabgleich", "IMPORTA con confronto originale")
+                            l.t(
+                                "IMPORTA mit Originalabgleich",
+                                "IMPORTA con confronto originale",
+                            )
                         } else {
                             l.t("IMPORTA in Excel starten", "Avvia IMPORTA in Excel")
                         },
@@ -351,7 +437,7 @@ impl Review {
                         self.error.clear();
                         let original = self.texts.ready.clone();
                         match work(move || {
-                            let n = windows::run(
+                            let receipt = windows::run(
                                 &t,
                                 &path,
                                 &pin,
@@ -359,7 +445,7 @@ impl Review {
                                 original.as_ref(),
                                 progress,
                             )?;
-                            Ok((target, n))
+                            Ok((target, receipt))
                         }) {
                             Ok(job) => self.import = Some(job),
                             Err(e) => self.error = e,
