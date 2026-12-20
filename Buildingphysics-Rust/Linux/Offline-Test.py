@@ -2272,8 +2272,8 @@ modprobe virtio_console"""+script.split("modprobe virtio_console",1)[1]
         if series:
             record["planning_series"]=series_assets(assets,series,record["planning_template"])
             if pair:
-                script = "check_klimahaus_return_pair.py"
-                assets.append((script, (PROJECT / "tests" / script).read_bytes()))
+                for script in ("check_klimahaus_return_pair.py", "check_klimahaus_saved_cells.py"):
+                    assets.append((script, (PROJECT / "tests" / script).read_bytes()))
         if not (copy_only or series):
             for script in ("methods","submission","fem","planning_aid"):
                 assets.append((script+".py",(PROJECT/f"tests/check_klimahaus_{script}.py").read_bytes()))

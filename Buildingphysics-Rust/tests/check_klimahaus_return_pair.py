@@ -2,7 +2,9 @@
 
 Run on the directory produced by --kh-check-roundtrip-pair. No macros,
 project writes or software outside the standard library are required.
---pdf also checks visible labels and source checksums using PyMuPDF.
+--sources checks hashes and reads input cells, assigned export cells and the
+saved result values in both projects. --pdf additionally checks the output
+using PyMuPDF.
 """
 import argparse
 import csv
@@ -142,6 +144,104 @@ def same_cell(a, b):
     return type(x) is type(y) and x == y
 
 
+def expected_cells(document, role):
+    """Resolve report addresses before reading the matching workbook."""
+    trip = document["roundtrip"]
+    export = role == "sent"
+    expected, formulas = {}, set()
+    for field in trip["fields"]:
+        key, value = field["xlsx" if export else "xlsm"], field[role]
+        if export and key is None:
+            require(value is None, "value without an export address")
+            continue
+        require(isinstance(key, str) and isinstance(value, dict) and "value" in value,
+                "incomplete cell reference")
+        # A few XLSX cells supply more than one project input.
+        if key in expected:
+            require(export and same_cell(expected[key], value), f"conflicting input {key}")
+        expected[key] = value
+    if export:
+        name = {"value": document["project"]}
+        require(same_cell(expected.get("Daten!C2", name), name), "project name")
+        expected["Daten!C2"] = name
+    else:
+        for metric in trip["results"]:
+            key = metric["xlsm"]
+            require(key not in expected, f"duplicate result {key}")
+            expected[key] = metric[role]["stored"]
+            require("value" in expected[key], f"incomplete result {key}")
+            formulas.add(key)
+    return expected, formulas
+
+
+def check_sheet_values(content, document, role):
+    from io import BytesIO
+    from xml.etree import ElementTree as ET
+    from zipfile import ZipFile
+
+    from check_klimahaus_saved_cells import manifest, stored
+
+    expected, formulas = expected_cells(document, role)
+    export = role == "sent"
+    wanted = {}
+    for key in expected:
+        sheet, cell = key.rsplit("!", 1)
+        wanted.setdefault(sheet, {})[cell] = key
+    errors, found = {}, set()
+    with ZipFile(BytesIO(content)) as book:
+        sheets, strings = manifest(book)
+        require(wanted.keys() <= sheets.keys(), f"{role} sheets")
+        if export:
+            layout = {16: "launcher", 17: "excel"}.get(len(sheets))
+            require(layout is not None and layout == document["layout"], "XLSX layout")
+        for sheet in sheets if export else wanted:
+            keys = wanted.get(sheet, {})
+            with book.open(sheets[sheet]) as stream:
+                for _, el in ET.iterparse(stream):
+                    if el.tag.endswith("}row"):
+                        el.clear()
+                        continue
+                    if not el.tag.endswith("}c"):
+                        continue
+                    ref = el.get("r")
+                    key = keys.get(ref)
+                    if export:
+                        require(el.find("{*}f") is None, f"formula in XLSX {sheet}!{ref}")
+                        if el.get("t") == "e":
+                            errors[f"{sheet}!{ref}"] = el.findtext("{*}v")
+                    if key is not None:
+                        require(key not in found, f"{role} repeated cell {key}")
+                        found.add(key)
+                        require((el.find("{*}f") is not None) == (key in formulas),
+                                f"{role} formula {key}")
+                        kind, value = stored(el, strings)
+                        actual = {"error": value} if kind == "e" else {"value": value}
+                        require(same_cell(expected[key], actual), f"{role} value {key}")
+                    el.clear()
+    if export:
+        require(errors == document["errors"], "XLSX error cells")
+    # Office can omit a blank input entirely. A cached empty string is distinct.
+    for key in expected.keys() - found:
+        require(key not in formulas and same_cell(expected[key], {}), f"{role} missing {key}")
+
+
+def check_sources(sources, reports, pins):
+    sources = list(sources)
+    if len(sources) == 4:
+        sources[3:3] = sources[:2]
+    require(len(sources) == 6, "expected four or six files")
+    roles = ["original", "sent", "received"] * 2
+    for i, (path, role, pin) in enumerate(zip(sources, roles, pins, strict=True)):
+        # Parse exactly the bytes whose digest was verified.
+        content = path.read_bytes()
+        require(hashlib.sha256(content).hexdigest() == pin, f"workbook {i + 1}")
+        side = "AB"[i // 3]
+        try:
+            check_sheet_values(content, reports[i // 3], role)
+        except ValueError as error:
+            raise ValueError(f"{side} · {error}") from error
+
+
 def check_returns(data, reports):
     if data["kind"] == "variants":
         require(data["return_changes"] is None, "no common original")
@@ -220,8 +320,8 @@ def check(folder, sources=None, pdf=False):
         "same_export" if pins[1] == pins[4] else "same_original")
     require(data["kind"] == kind and pins[2] != pins[5], "distinct imports")
     require(all(p not in (pins[0], pins[3]) for p in (pins[2], pins[5])), "roles")
-    if sources:
-        require([hashlib.sha256(path.read_bytes()).hexdigest() for path in sources] == pins, "workbooks")
+    if sources is not None:
+        check_sources(sources, reports, pins)
     check_effect(data, *totals)
     check_returns(data, reports)
     check_basis(data, reports)
@@ -248,8 +348,12 @@ def check(folder, sources=None, pdf=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--sources", type=Path, nargs=6, metavar="FILE")
+    parser.add_argument("--sources", type=Path, nargs="+", metavar="FILE",
+                        help="read two XLSM/XLSX/XLSM triplets or a shared XLSM/XLSX and two imports")
     parser.add_argument("--pdf", action="store_true")
     args = parser.parse_args()
-    pair = check(args.folder, args.sources, args.pdf)
+    try:
+        pair = check(args.folder, args.sources, args.pdf)
+    except ValueError as error:
+        parser.error(str(error))
     print("BP-CHECK-RETURNS", pair["kind"], pair["a"]["different"], pair["b"]["different"], "OK")

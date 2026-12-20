@@ -1906,7 +1906,17 @@ Der folgende Aufruf erzeugt ohne Oberfläche einen Bericht in einem neuen lokale
 python tests/check_klimahaus_return_pair.py $ziel --sources $originalA $exportA $importA $originalB $exportB $importB --pdf
 ```
 
-`Rueckimporte.pdf` erläutert die Auswirkungen. `Rueckimporte.csv` enthält die gespeicherten und die lokal berechneten Kennwerte, `Kostenvergleich.csv` die Beträge und `Rueckimporte.json` die Prüfdaten. Die Einzelberichte liegen in `A` und `B`. Der Prüfer benötigt für `--sources` immer beide vollständigen Dateigruppen, auch bei gemeinsamem Original und Export. Nur die optionale PDF-Prüfung benötigt PyMuPDF. Der Vergleich führt keine Makros aus. Dateien und Studie bleiben unverändert.
+`Rueckimporte.pdf` erläutert die Auswirkungen. `Rueckimporte.csv` enthält die gespeicherten und die lokal berechneten Kennwerte, `Kostenvergleich.csv` die Beträge und `Rueckimporte.json` die Prüfdaten. Die Einzelberichte liegen in `A` und `B`. Nur die optionale PDF-Prüfung benötigt PyMuPDF. Der Vergleich führt keine Makros aus. Dateien und Studie bleiben unverändert.
+
+Ohne `--sources` vergleicht das Prüfskript die Berichte und CSV-Dateien miteinander. Mit `--sources` liest es zusätzlich die XML-Daten der Excel-Dateien. Es prüft die SHA-256-Prüfsummen, die im Bericht genannten Eingaben von Original und Rückimport, die zugeordneten Zellen der XLSX und die gespeicherten Werte der 154 Ergebnisformeln je Projekt. Es unterscheidet leere Zellen, leere Texte, Null, Nein und Excel-Fehler. Bei einem abweichenden Zellwert nennt es die betroffene Seite und die Zelladresse. Die Formelberechnung erfolgt in der App. Das Skript kontrolliert die gespeicherten Werte, ohne Excel aufzurufen.
+
+Bei zwei Importen derselben XLSX genügen für die Quellenprüfung vier Dateien. Bei verschiedenen Exporten sind beide Gruppen vollständig anzugeben, auch wenn sie dasselbe Original haben.
+
+```powershell
+python tests/check_klimahaus_return_pair.py $ziel --sources $originalA $exportA $importA $importB --pdf
+```
+
+Der [Test für die Quellenprüfung](tests/test_klimahaus_return_pair.py) verwendet kleine XML-Beispiele im Arbeitsspeicher. Er läuft ohne ProCasaClima-Dateien mit `python tests/test_klimahaus_return_pair.py`.
 
 ### Kostenblock im Export prüfen
 
