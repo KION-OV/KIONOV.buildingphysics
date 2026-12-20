@@ -2,7 +2,9 @@
 //! Reconcile the reported annual totals without inferring run times or dispatch.
 use super::*;
 use review::renewables::{Service, Summary};
+mod capacity;
 mod checks;
+pub use capacity::Capacity;
 mod export;
 #[cfg(test)]
 mod tests;
@@ -188,6 +190,9 @@ pub struct Balance {
     pub cooling: u8,
     pub inputs: BTreeMap<String, Input>,
     pub values: BTreeMap<String, Input>,
+    /// Supplementary formula cells in the monthly sheet, keyed by address.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub limits: BTreeMap<String, f64>,
     pub missing: Vec<String>,
     pub checks: Vec<Check>,
 }

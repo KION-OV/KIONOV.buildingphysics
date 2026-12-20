@@ -8,6 +8,8 @@ Die folgenden Starter setzen eine gebaute Anwendung voraus. Die öffentlichen Pa
 
 **Entwicklungsstand nach Alpha 12** · Unter **KlimaHaus → Statik → Rückimport prüfen** lassen sich [zwei Rückimporte vergleichen](KlimaHaus.md#zwei-rückimporte-vergleichen). Bei fehlenden Kosten oder geänderten Kennwerten zeigen die Eingaben, wie sich ein Wert zwischen Original, exportierter XLSX und importiertem Projekt verändert.
 
+Über **KlimaHaus → Jahresbilanz → Ungedeckter Kühlbedarf** kannst du [Leistung und Stunden im Monatsmodell nachprüfen](KlimaHaus.md#monatliche-kühlleistung-nachprüfen). Die Rechenprobe bei einer elektrischen Kältemaschine lässt den Entwurf unverändert.
+
 Im Entwicklungsstand unter **Räume und Zonen → Eigenschaften** kannst du für das Stundenmodell die [Monate für Verschattung und Nachtlüftung](KlimaHaus.md#sommerbetrieb-im-stundenmodell) einstellen. **KlimaHaus → Vergleich → Ansätze** zeigt die Zahl der betroffenen Zonen.
 
 Unter **KlimaHaus → Pläne → Flächen** zeigen die [Volumenblätter](KlimaHaus.md#volumen-und-geneigte-dachflächen-nachrechnen) je Geschoss das Höhenprofil, die Teilkörper und die geneigten Dachflächen. Der [Hüllflächenvergleich](KlimaHaus.md#hüllflächen-bis-zur-eingabezeile-verfolgen) führt bis zur Eingabezeile der Berechnung.

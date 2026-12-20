@@ -135,6 +135,58 @@ pub(in crate::klimahaus::static137) fn write(
             }
         }
         f.flush()?;
+        if !b.limits.is_empty() {
+            let mut f = csv("Kaelteleistung.csv")?;
+            f.write_record([
+                l.t("Klima", "Clima"),
+                l.t("Monat", "Mese"),
+                "L38",
+                l.t("Zeile", "Riga"),
+                l.t("Leistungszelle", "Cella potenza"),
+                "kW",
+                "N h",
+                l.t("Faktorspalte", "Colonna fattore"),
+                l.t("Faktor", "Fattore"),
+                l.t("Grenzspalte", "Colonna limite"),
+                l.t("Obergrenze kWh", "Limite kWh"),
+                l.t("Erzeugung kWh", "Produzione kWh"),
+                l.t("Ungedeckt kWh", "Non coperto kWh"),
+                l.t("Rechenprobe J42 kW", "Prova J42 kW"),
+                l.t("Bedarf OV kWh", "Fabbisogno OV kWh"),
+                l.t("Prüfung", "Verifica"),
+            ])?;
+            for (side, id) in [(false, "I"), (true, "J")] {
+                for month in 4..=8 {
+                    let mut row = vec![
+                        id.to_string(),
+                        (month + 1).to_string(),
+                        b.cooling.to_string(),
+                    ];
+                    if let Some(q) = b.capacity(side, month) {
+                        row.extend([
+                            q.row.to_string(),
+                            q.cell.to_string(),
+                            q.power.to_string(),
+                            q.hours.to_string(),
+                            q.factor_column.to_string(),
+                            q.factor.to_string(),
+                            q.limit_column.to_string(),
+                            q.available.to_string(),
+                            q.delivered.to_string(),
+                            q.missing.to_string(),
+                            n(q.trial_kw),
+                            q.demand.to_string(),
+                            "ok".to_string(),
+                        ]);
+                    } else {
+                        row.resize(15, String::new());
+                        row.push("unavailable".to_string());
+                    }
+                    f.write_record(row)?;
+                }
+            }
+            f.flush()?;
+        }
     }
     if b.heating {
         let mut f = csv("BHKW.csv")?;

@@ -2,6 +2,8 @@
 
 ## In Entwicklung
 
+- **Kühlleistung im Monatsmodell** zeigt in der App, im PDF und in der CSV, wie ProCasaClima die monatlich verfügbare Kälte begrenzt. Bei einer elektrischen Kältemaschine mit Fehlmenge zeigt die Ansicht eine separate Rechenprobe für die Leistung J42. Die Eingaben bleiben unverändert.
+
 - **Nachtlüftung und Verschattung** können in der Stundenrechnung unabhängig voneinander auf Mai bis September begrenzt werden. Der [Vergleich der Nutzungsprofile](Buildingphysics-Rust/KlimaHaus.md#sommerbetrieb-im-stundenmodell) zeigt die betroffenen Zonen auch im PDF und in der Raumtabelle. Bestehende Studien behalten den ganzjährigen Betrieb.
 
 - **Planungsstudien** öffnen vier Variantenpaare für Außenmaße, Entwurf, Fachplanung und Nature direkt in der App. Die Ökobilanz und die Wasserberechnung verwenden gekennzeichnete Beispielannahmen.

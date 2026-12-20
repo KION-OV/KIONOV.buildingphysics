@@ -40,6 +40,10 @@ def excel(path, report, data):
         for key, value in data[name].items():
             sheet, addr = key.split("!")
             groups[sheet][addr] = (name == "values", value)
+    supplement = data.get("limits", {})
+    for addr, value in supplement.items():
+        assert addr not in groups[MONTHS]
+        groups[MONTHS][addr] = (True, value)
     with ZipFile(path) as book:
         rels = ET.fromstring(book.read("xl/_rels/workbook.xml.rels"))
         links = {e.attrib["Id"]: e.attrib["Target"] for e in rels}
@@ -59,11 +63,70 @@ def excel(path, report, data):
                 node = cells[addr]
                 if formula:
                     assert node.find("{*}f") is not None, key
-                    assert checks[key] == 1, (key, checks[key])
+                    if title == MONTHS and addr in supplement:
+                        assert report["cells"]["total"]["changed"] == 0
+                    else:
+                        assert checks[key] == 1, (key, checks[key])
                 if isinstance(value, bool):
                     value = int(value)
                 eq(node.findtext("{*}v"), value)
         assert not groups
+
+
+def limits(p, b, require_pdf=False):
+    """Check all summer limits against the exact operands in both monthly series."""
+    mode = b["cooling"]
+    power, factor, bound, main = {
+        1: ("J42", "OX", "OY", "OZ"), 2: ("J51", "PB", "PC", "PD"),
+        3: ("J61", "PF", "PG", "PH"), 4: ("J80", "PQ", "PR", "PW"),
+        5: ("J95", "QD", "QE", "QF"),
+    }[mode]
+    source = b.get("limits", {})
+    assert source, "Missing monthly capacity operands"
+    history = rows(p/"Kaelteleistung.csv")
+    assert len(history) == 10
+    assert {f"{col}{row}" for col in ("N", factor, bound)
+            for start in (162, 180) for row in range(start, start + 5)} == set(source)
+    kw = b["inputs"].get(f"{COOL}!{power}")
+    for index, row in enumerate(history):
+        cell = (162 if index < 5 else 180) + index % 5
+        assert len(row) == 16, 'Monthly demand missing'
+        assert row[:3] == ["I" if index < 5 else "J", str(index % 5 + 5), str(mode)]
+        hours = source[f"N{cell}"]
+        coefficient = source[f"{factor}{cell}"]
+        cap = source[f"{bound}{cell}"]
+        if not kw or coefficient <= 0:
+            assert row[-1] == "unavailable" and not any(row[3:-1])
+            continue
+        assert row[3:5] == [str(cell), power] and row[-1] == "ok"
+        assert row[7] == factor and row[9] == bound
+        eq(row[5], kw)
+        eq(row[6], hours)
+        eq(row[8], coefficient)
+        eq(row[10], cap)
+        eq(cap, kw * coefficient * hours)
+        demand, output, gap = [b["values"][f"{MONTHS}!{col}{cell}"] for col in ("OV", main, "QH")]
+        eq(row[11], output)
+        eq(row[12], gap)
+        eq(row[14], demand)
+        assert cap >= output - 1e-7
+        if mode in (1, 2):
+            eq(output, min(cap, demand))
+        if mode == 1 and gap > 1e-6 and hours > 0:
+            trial = float(row[13])
+            assert trial > kw
+            eq(trial * 100, round(trial * 100))
+            assert trial * hours * coefficient >= demand - 1e-9
+            assert (trial - 0.01) * hours * coefficient < demand
+        else:
+            assert not row[13]
+    if require_pdf:
+        import fitz
+        with fitz.open(p/"Berechnung.pdf") as book:
+            content = " ".join(page.get_text() for page in book)
+            assert "Kaelteleistung.csv" in content
+            if any(row[13] for row in history):
+                assert "Rechenprobe J42" in content or "Prova J42" in content
 
 
 def audit(p, x, flags, idx):
@@ -123,6 +186,7 @@ def audit(p, x, flags, idx):
         assert not (p/"BHKW.csv").exists()
     mode = b["cooling"]
     if mode:
+        limits(p, b, flags.pdf)
         history = rows(p/"Kaeltemonate.csv")
         assert len(history) == 26
         mapping = {

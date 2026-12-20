@@ -143,6 +143,7 @@ pub(in crate::klimahaus::static137) fn read(
         cooling,
         inputs,
         values,
+        limits: capacity::read(t, calc, cooling),
         missing,
         checks: vec![],
     };

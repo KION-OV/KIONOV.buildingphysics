@@ -681,6 +681,34 @@ Unter **Anlagen → Licht, KWK und Kälte** zeigen beide Varianten Monatsprofile
 
 `Beispiel/KlimaHaus-Kraft-Waerme.json` setzt für das synthetische Büro acht Personen und ein Erdgas-BHKW mit 1 kW elektrischer Leistung an. Das Hotel mit zwölf Personen nutzt die Absorptionskälte zu einem vorgegebenen Anteil von 60 % und setzt 3.987 kWh/a Beleuchtung an. Für die Wasserbilanz gelten als Testwerte 783 mm Niederschlag und 5 m³ Speicher. Die Gebäudegeometrie des Prüffalls ist unverändert. Die Nutzungsprofile betreffen die statische Rechnung. Die lokale Stundenrechnung hat eigene Annahmen. Für die Umweltkennwerte sind gesonderte Produktnachweise erforderlich.
 
+### Monatliche Kühlleistung nachprüfen
+
+In der Jahresbilanz die Zeile **Ungedeckter Kühlbedarf** öffnen. Unter **Licht, KWK und Kälte → Monate** zeigt die App den ersten betroffenen Monat. Für einen zweiten Monat den Balken wählen. **Standort** und **Vergleichsklima** bezeichnen zwei eigene Rechnungen. Die Fehlmengen dürfen nicht addiert werden.
+
+Für Mai bis September liest KIONOV die Rechenstunden aus Spalte N des Blatts `monatliche Berechnung`. Die Monatszeilen laufen am Standort von 162 bis 166 und im Vergleichsklima von 180 bis 184. Die folgenden Spalten bezeichnen die Zwischenergebnisse im Monatsblatt. Die Leistung steht im Blatt `Kühlanlagen - Raffrescamento`.
+
+| Kälteerzeugung | Leistung | Faktor | Obergrenze | Erzeugung |
+| --- | --- | --- | --- | --- |
+| Elektrisch | J42 | OX | OY | OZ |
+| Direkt befeuerte Absorption | J51 | PB | PC | PD |
+| Absorption mit KWK | J61 | PF | PG | PH |
+| Solare Absorption | J80 | PQ | PR | PW |
+| Andere Anlagen und Kombinationen | J95 | QD | QE | QF |
+
+Die Leistung multipliziert mit Faktor und Stunden ergibt die rechnerische Obergrenze der Hauptanlage in kWh. KIONOV vergleicht das Produkt mit der entsprechenden Zelle und kontrolliert die Monatsbilanz aus Bedarf, Hauptanlage, gegebenenfalls Zusatzanlage und Fehlmenge. Bei den ersten beiden Systemen begrenzt der Bedarf die Erzeugung zusätzlich. Bei kombinierten Systemen können Deckungsanteil und Wärmeangebot die verfügbare Kälte begrenzen. Die Spalte N enthält die Stunden aus dem Rechenmodell. Ein Rückschluss auf die gemessene Betriebszeit ist damit nicht möglich.
+
+Im synthetischen Entwurf B mit der Station Bozen sind im Mai 48 Stunden und der Faktor 2,6 angesetzt. Die drei Rechnungen verwenden identische 805 weitere Eingaben. Die erste stammt aus dem registrierten ProCasaClima-Projekt. Die beiden Kontrollfälle wurden in getrennten Kopien der Vorlage 1.3.7 in Excel neu berechnet. Der Vergleich prüft jeweils 2.059 verfügbare Ergebniswerte und 811.598 Formelzellen.
+
+| J42 elektrisch | Bedarf OV162 | Grenze OY162 | Erzeugt OZ162 | Offen QH162 | Aufwand PA162 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,60 kW | 242,259 kWh | 199,680 kWh | 199,680 kWh | 42,579 kWh | 76,800 kWh |
+| 1,94 kW | 242,259 kWh | 242,112 kWh | 242,112 kWh | 0,147 kWh | 93,120 kWh |
+| 1,95 kW | 242,259 kWh | 243,360 kWh | 242,259 kWh | 0,000 kWh | 93,177 kWh |
+
+**Rechenprobe J42** erscheint nur bei einer Fehlmenge der elektrischen Kältemaschine und prüfbaren Werten für den gewählten Monat. Der Bedarf geteilt durch Faktor und Stunden ergibt 1,94118 kW. Auf volle Hundertstel aufgerundet sind das 1,95 kW. Der Wert gilt für die angegebenen Monatsbedingungen. Für die Auswahl eines Geräts ist eine eigene Kühllastberechnung erforderlich. **Elektrische Leistung J42 prüfen** öffnet die Eingaben, ohne eine Änderung zu übernehmen. Eine geänderte Kopie benötigt eine eigene Excel-Referenz und gegebenenfalls einen neuen offiziellen Export.
+
+`Kaelteleistung.csv` und die PDF-Seite **Kühlleistung im Monatsmodell** enthalten die fünf Monate beider Klimata. Die CSV führt die Spalten und Zeilennummern sowie die Rechenprobe auf. `ok` bestätigt die Rechenprüfung und kann auch bei einer Fehlmenge erscheinen. `unavailable` bedeutet, dass die Grenze nicht belastbar berechnet werden konnte. Für ältere Berichte die Statik neu rechnen. `Kaeltemonate.csv` enthält weiterhin die zwölf Monate und die Jahressummen. Die zusätzlichen Zwischenwerte lassen sich mit `python tests/check_klimahaus_production.py <Ordner> --general --pdf --excel <Excel-Ordner>` in beiden Excel-Kopien prüfen. Der Excel-Ordner benötigt je eine `V01/KIONOV-Entwurf.xlsm` und `V02/KIONOV-Entwurf.xlsm`.
+
 ## Verteilung und elektrische Hilfsenergie
 
 Unter **Anlagen → Hilfsenergie** die pauschale oder detaillierte Berechnung wählen. Bei Einzelgeräten die Leistung in Watt, Drehzahl und Betriebsweise je Zeile festlegen. Bei der Warmwasserzirkulation zählt die tägliche Laufzeit. Für die Speicher unter **Anlagentechnik** den Standort, das Volumen, die Dämmdicke in cm und die Betriebsdaten angeben.

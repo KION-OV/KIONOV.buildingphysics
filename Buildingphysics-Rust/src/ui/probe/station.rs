@@ -220,7 +220,27 @@ fn klimahaus_137_design_examples_and_cooling() -> Result<()> {
         }
         q.click_label(notice)?;
         kh_wait_for(&mut q, l.t("Monat 05", "Mese 05"), 30)?;
+        let step = l.t("Rechenprobe J42 · 1,95 kW", "Prova J42 · 1,95 kW");
+        reveal(&mut q, step)?;
+        let detail = l.t(
+            "Bedarf 242,26 kWh · ungedeckt 42,58 kWh",
+            "Fabbisogno 242,26 kWh · scoperti 42,58 kWh",
+        );
+        ensure!(
+            q.labels.iter().any(|(t, _)| t == detail),
+            "monthly values {tag}"
+        );
+        let case = store::fingerprint(q.app.study.case());
         q.save(&dir, &format!("Kuehlung-{tag}"))?;
+        let edit = l.t(
+            "Elektrische Leistung J42 prüfen",
+            "Verifica la potenza elettrica J42",
+        );
+        reveal(&mut q, edit)?;
+        q.click_label(edit)?;
+        kh_wait_for(&mut q, l.t("Elektrische Leistung", "Potenza elettrica"), 15)?;
+        q.save(&dir, &format!("Kuehlung-Eingabe-{tag}"))?;
+        ensure!(store::fingerprint(q.app.study.case()) == case, "view only");
         ensure!(store::file_hash(&source)? == pin, "source untouched");
         eprintln!("BP-STUDY-ENTRY {tag} {w} {h} OK");
     }

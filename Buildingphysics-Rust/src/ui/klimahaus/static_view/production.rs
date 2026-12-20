@@ -172,6 +172,7 @@ impl View {
             chip(&mut u, &tabs, &mut self.tab, "production-tabs");
         }
         u.add_space(6.);
+        let mut focus = None;
         ScrollArea::vertical()
             .id_salt(("production-scroll", variant, self.tab))
             .auto_shrink([false, false])
@@ -202,11 +203,11 @@ impl View {
                     1 => self.heating(ui, l, b),
                     2 => self.duration(ui, l, b),
                     3 => self.cooling(ui, l, b),
-                    4 => self.months(ui, l, b),
+                    4 => focus = self.months(ui, l, b),
                     _ => self.checks(ui, l, b),
                 }
             });
-        None
+        focus
     }
     fn lighting(&mut self, ui: &mut Ui, l: Lang, b: &Balance) {
         let x = &b.lighting;
@@ -462,10 +463,15 @@ impl View {
             "ProCasaClima 1.3.7   ·   Kühlanlagen - Raffrescamento   ·   L38",
         );
     }
-    fn months(&mut self, ui: &mut Ui, l: Lang, b: &Balance) {
+    fn months(
+        &mut self,
+        ui: &mut Ui,
+        l: Lang,
+        b: &Balance,
+    ) -> Option<(&'static str, &'static str)> {
         if !b.has_months() {
             text(ui, b.cooling_title(l));
-            return;
+            return None;
         }
         chip(
             ui,
@@ -493,6 +499,39 @@ impl View {
         if !plant::summer((self.month + 1) as u8) {
             note(ui,l.t("Außerhalb Mai bis September. Die folgenden Rechenwerte zählen nicht zur Jahreskälte.","Fuori da maggio a settembre. Questi dati di calcolo sono esclusi dal totale annuo."),false);
         }
+        if let Some(cap) = b.capacity(side, self.month) {
+            let r = cap.row;
+            let source = format!("N{r} · {}{r} · {}{r}", cap.factor_column, cap.limit_column);
+            heading(ui, &cap.monthly_totals(l));
+            text(
+                ui,
+                &format!(
+                    "{} · {}",
+                    l.t("Obergrenze Hauptanlage", "Limite impianto principale"),
+                    cap.formula(l)
+                ),
+            );
+            if let Some(trial) = cap.trial(l) {
+                heading(ui, &trial);
+            }
+            text(ui, cap.explanation(l));
+            pair(ui, l.t("Monatsblatt", "Foglio mensile"), source);
+            if cap.cell == "J42"
+                && action(
+                    ui,
+                    "kh-cooling-electrical",
+                    l.t(
+                        "Elektrische Leistung J42 prüfen",
+                        "Verifica la potenza elettrica J42",
+                    ),
+                    "Pencil",
+                    false,
+                )
+            {
+                return Some((COOL, "J42"));
+            }
+            ui.separator();
+        }
         let labels = [
             l.t("Kältebedarf", "Fabbisogno di freddo"),
             l.t("Hauptanlage", "Impianto principale"),
@@ -513,6 +552,7 @@ impl View {
             l.t("Im Jahr ungedeckt", "Quota annua non coperta"),
             kwh(l, b.period(side, 12).unmet),
         );
+        None
     }
     fn checks(&self, ui: &mut Ui, l: Lang, b: &Balance) {
         let list = |ok| {

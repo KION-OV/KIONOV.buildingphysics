@@ -3,6 +3,110 @@ use kh::{
     COOL, HEAT,
     production::{Balance, Pair, Status},
 };
+
+fn capacity(b: &mut Book, q: &Balance, l: Lang) {
+    if q.limits.is_empty() {
+        return;
+    }
+    b.page(l.t(
+        "Kühlleistung im Monatsmodell",
+        "Potenza frigorifera nel calcolo mensile",
+    ));
+    b.sub(q.cooling_title(l));
+    b.para(l.t("Die Obergrenze der Hauptanlage ergibt sich aus der Leistung, dem Faktor und den Stunden in Spalte N des Monatsblatts. Sie beschreibt die maximal verfügbare Kälte vor Begrenzung auf Bedarf und Deckungsanteil.",
+        "Il limite dell’impianto principale deriva dalla potenza, dal fattore e dalle ore in colonna N del foglio mensile. Indica il massimo prima dei limiti legati al fabbisogno e alla quota di copertura."),SLATE);
+    let mut trial = None;
+    let mut zero = false;
+    for (side, title) in [
+        (false, l.t("Standort", "Località")),
+        (true, l.t("Vergleichsklima", "Clima di confronto")),
+    ] {
+        let first = (4..=8).find_map(|i| q.capacity(side, i));
+        let Some(first) = first else {
+            b.sub(title);
+            b.para(
+                l.t(
+                    "Monatsgrenzen nicht prüfbar.",
+                    "Limiti mensili non verificabili.",
+                ),
+                AMBER,
+            );
+            continue;
+        };
+        let start = if side { 180 } else { 162 };
+        let caption = format!(
+            "{title}   /   {} × {} × N   /   {}{start}–{}{}",
+            first.cell,
+            first.factor_column,
+            first.limit_column,
+            first.limit_column,
+            start + 4
+        );
+        b.sub(&caption);
+        let cols = [40., 43., 50., 52., 66., 71., 68., 62., 65.];
+        let h = [
+            l.t("Monat", "Mese"),
+            "N h",
+            "kW",
+            l.t("Faktor", "Fattore"),
+            l.t("Bedarf", "Fabbisogno"),
+            l.t("Grenze", "Limite"),
+            l.t("Erzeugt", "Prodotto"),
+            l.t("Offen", "Scoperto"),
+            l.t("Probe kW", "Prova kW"),
+        ];
+        b.row(&h, &cols, true);
+        for i in 4..=8 {
+            let m = format!("{:02}", i + 1);
+            let Some(cap) = q.capacity(side, i) else {
+                b.row(&[&m, "–", "–", "–", "–", "–", "–", "–", "–"], &cols, false);
+                continue;
+            };
+            let candidate = cap
+                .trial_kw
+                .map(|x| l.num(x, 2))
+                .unwrap_or_else(|| "–".to_string());
+            b.row(
+                &[
+                    &m,
+                    &l.num(cap.hours, 1),
+                    &l.num(cap.power, 3),
+                    &l.num(cap.factor, 3),
+                    &l.num(cap.demand, 2),
+                    &l.num(cap.available, 2),
+                    &l.num(cap.delivered, 2),
+                    &cap.residual(l),
+                    &candidate,
+                ],
+                &cols,
+                false,
+            );
+            if cap.hours == 0. && cap.missing > 1e-6 {
+                zero = true;
+            }
+            if cap.trial_kw.is_some() && trial.is_none() {
+                trial = Some(cap);
+            }
+        }
+    }
+    b.para(l.t("Bedarf, Grenze, erzeugte Kälte der Hauptanlage und Fehlmenge in kWh. Die Stunden sind Rechenwerte. Zusatzanlagen und verfügbare Solarwärme können die Deckung verändern.",
+        "Fabbisogno, limite, produzione principale e quota scoperta in kWh. Le ore sono dati di calcolo. L’integrazione e il calore solare disponibile possono cambiare la copertura."),SLATE);
+    if let Some(cap) = trial {
+        b.sub(l.t("Rechenprobe J42", "Prova J42"));
+        b.para(cap.explanation(l), SLATE);
+    }
+    if zero {
+        b.para(
+            l.t(
+                "Bei null Stunden reicht eine höhere Leistung allein nicht aus.",
+                "Con zero ore il solo aumento della potenza non basta.",
+            ),
+            AMBER,
+        );
+    }
+    b.para("Kaelteleistung.csv", PET);
+}
+
 fn pairs(b: &mut Book, l: Lang, rows: Vec<Pair>) {
     let headers = [
         l.t("Jahreswerte", "Valori annui"),
@@ -236,6 +340,7 @@ pub(super) fn append(b: &mut Book, report: Option<&Balance>, l: Lang) {
         }
         b.para(l.t("Für die Jahreskälte zählt Mai bis September. Kaeltemonate.csv enthält die Monatswerte beider Klimata mit Kennzeichnung der anrechenbaren Monate.","Per il totale di raffrescamento valgono i mesi da maggio a settembre. Kaeltemonate.csv distingue i mesi conteggiati nei due climi."),SLATE);
     }
+    capacity(b, q, l);
     let warnings = q
         .checks
         .iter()
