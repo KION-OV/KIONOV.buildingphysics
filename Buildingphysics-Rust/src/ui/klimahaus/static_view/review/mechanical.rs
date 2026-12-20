@@ -40,6 +40,7 @@ impl Editor {
         let Some(s) = run.result.review.mechanical.as_ref() else {
             return;
         };
+        let current = a == &cfg.audit;
         let devices = &mut a.mechanical.devices;
         if self.device == 0 {
             self.device = s.rows.first().map_or(1, |r| r.number);
@@ -62,7 +63,14 @@ impl Editor {
                 .iter()
                 .find(|r| r.number == n)
                 .and_then(|r| r.flow)
-                .map_or_else(String::new, |v| format!(" · {} m³/h", l.num(v, 1)));
+                .map_or_else(String::new, |v| {
+                    let source = if current {
+                        ""
+                    } else {
+                        l.t("Bilanz ", "Bilancio ")
+                    };
+                    format!(" · {source}{} m³/h", l.num(v, 1))
+                });
             format!("V{n} · G{} · {desc}{rate}", kh::services::VENT_ROWS[i] + 1)
         };
         ComboBox::from_id_salt("kh-vent-id")
@@ -107,7 +115,14 @@ impl Editor {
                     else{text(ui,l.t("Anzahl und Nutzung unter Anlagentechnik → Lüftung angeben. Hier Messpunkt und Luftmenge wählen.","Impostare numero e utilizzo in Impianti tecnici → Ventilazione. Scegliere qui punto di prova e portata."));}
                 }
                 1=>self.source(ui,l,&mut d,hp,i,&mut a.measures),
-                2=>air(ui,l,c,&other,&mut d,s,v),
+                2=>{
+                    if let Some(v) = v {
+                        let row = kh::services::VENT_ROWS[i] + 1;
+                        let manual = cfg.fields.contains_key(&format!("{}!G{row}", kh::AIR));
+                        nature_control(ui,l,&mut d,v,current,manual);
+                    }
+                    air(ui,l,c,&other,&mut d,s,v);
+                }
                 _=>{
                     if s.dwelling&&s.new{
                         count(ui,l,l.t("Wohnungen mit Gerät","Alloggi dotati di VMC"),&mut a.mechanical.equipped,0,100000);
@@ -180,6 +195,89 @@ fn overview(ui: &mut Ui, l: Lang, v: &Reading, s: &Summary, filter: &mut usize) 
     list.extend_from_slice(&s.checks);
     generator::findings(ui, l, &list, filter);
 }
+fn nature_control(ui: &mut Ui, l: Lang, d: &mut Unit, v: &Reading, current: bool, manual: bool) {
+    let Some(air) = &v.nature else { return };
+    let Some(volume) = v.volume else { return };
+    if !current {
+        if let Some(q) = d.gross_flow.filter(|_| d.kind() != Kind::Unknown)
+            && d.kind() == v.kind
+            && let Some(start) = v.flow
+            && (q * d.kind().factor() - start).abs() > 1e-8
+        {
+            pair(
+                ui,
+                l.t("Entwurf · Zuluft", "Bozza · immissione"),
+                format!("{} m³/h", l.num(q * d.kind().factor(), 2)),
+            );
+            text(ui, l.t(
+                "Nach dem Übernehmen die Raumzuordnung und das Stundenmodell gesondert prüfen.",
+                "Dopo l’applicazione verificare separatamente i locali associati e il modello orario.",
+            ));
+        }
+        return;
+    }
+    let val = |q| l.num(q, 3);
+    pair(
+        ui,
+        l.t("Nature · Mindeststrom", "Nature · portata minima"),
+        format!("{} m³ × 0,4 1/h ≈ {} m³/h", val(volume), val(air.minimum)),
+    );
+    if let Some(reference) = air.effective_reference {
+        pair(
+            ui,
+            l.t(
+                "Wirksamer Referenzstrom",
+                "Portata di riferimento effettiva",
+            ),
+            format!("{} m³/h", val(reference)),
+        );
+    }
+    if air.shortfall > 0. {
+        pair(
+            ui,
+            l.t("Fehlende Zuluft", "Portata mancante"),
+            format!("{} m³/h", air.shortfall_label(l)),
+        );
+        if let Some(gross) = air.trial_gross {
+            let flow = l.num(gross, 0);
+            let name = match l {
+                Lang::De => format!("{flow} m³/h als Entwurf einsetzen"),
+                Lang::It => format!("Inserisci {flow} m³/h nella bozza"),
+            };
+            if manual {
+                text(
+                    ui,
+                    l.t(
+                        "Die Luftmenge steht unter Anlagentechnik. Dort die Zuluft prüfen.",
+                        "La portata è nei dati impianto. Verificare lì la portata di immissione.",
+                    ),
+                );
+            } else if d.kind() == v.kind && d.kind() != Kind::Unknown {
+                if row(ui, "kh-vmc-trial", "Pencil", &name) {
+                    d.gross_flow = Some(gross);
+                }
+                text(ui, air.caution(l, v.kind));
+            } else {
+                text(
+                    ui,
+                    l.t(
+                        "Zuerst die Geräteart unter Messpunkt prüfen.",
+                        "Verificare prima il tipo di unità in Punto di prova.",
+                    ),
+                );
+            }
+        } else {
+            text(
+                ui,
+                l.t(
+                    "Anzahl, Geräteart, Referenz- und Maximalvolumenstrom prüfen.",
+                    "Verificare quantità, tipo e portate di riferimento e massima.",
+                ),
+            );
+        }
+    }
+}
+
 fn air(
     ui: &mut Ui,
     l: Lang,

@@ -1,4 +1,4 @@
-"""Independently check the two local technical design examples and the cost ledger."""
+"""Independently check the local technical design examples and the cost ledger."""
 from argparse import ArgumentParser
 from collections import defaultdict
 from csv import reader
@@ -20,7 +20,7 @@ def rows(path):
         return list(values)
 
 
-def quantities(case, review):
+def quantities(case, review, systems=False):
     # Derive the target quantities from a separate take-off of the
     # construction materials. Glass itself covers only part of a window.
     materials = review["materials"]
@@ -49,15 +49,15 @@ def quantities(case, review):
     close(amount[9], 248.767228 if b else 246.40678)
     close(amount[18], 95.3296)
     close(amount[22], 95.3296)
-    close(amount[154], 5.6 if b else 4)
+    close(amount[154], (6.0 if systems else 5.6) if b else 4)
     assert (14 in amount) == b
     if b:
         close(amount[14], 44.0675)
     return amount
 
 
-def budget(folder, case, cfg, inputs, review):
-    expected = quantities(case, review)
+def budget(folder, case, cfg, inputs, review, systems=False):
+    expected = quantities(case, review, systems)
     econ = review["economics"]
     linked = {q["row"]: q for q in econ["linked"]}
     positions = {q["row"]: q for q in econ["items"]}
@@ -104,7 +104,7 @@ def budget(folder, case, cfg, inputs, review):
     return econ
 
 
-def services(case, cfg, inputs, review):
+def services(case, cfg, inputs, review, systems=False):
     audit = cfg["audit"]
     assert audit["legal"]["application"] == "2026-12-10"
     assert not audit.get("evidence") and not audit.get("facts")
@@ -120,7 +120,8 @@ def services(case, cfg, inputs, review):
     volume = fsum(z["volume"] for z in zones)
     close(volume * case["usage"]["air_change"], device["gross_flow"])
     close(case["usage"]["recovery"], 0.7)
-    for cell, expected in (("G13", 160), ("G14", 70), ("G16", 0), ("G17", 0.4),
+    flow = 176 if systems and case["name"] == "B" else 160
+    for cell, expected in (("G13", flow), ("G14", 70), ("G16", 0), ("G17", 0.4),
                            ("G18", volume), ("G19", 24)):
         assert VENT + cell not in cfg["fields"]
         close(inputs[VENT + cell], expected)
@@ -143,7 +144,7 @@ def services(case, cfg, inputs, review):
     assert states.get("moisture-scope") in (None, "met")
 
 
-def inventory(folder, cfg, inputs, calc, improved, pdf):
+def inventory(folder, cfg, inputs, calc, improved, pdf, systems=False):
     """Check the no-credit Nature design independently of the workbook's totals."""
     rv = calc["review"]
     vals = calc["values"]
@@ -190,9 +191,11 @@ def inventory(folder, cfg, inputs, calc, improved, pdf):
     checks = {q["id"]: q["outcome"] for q in rv["checks"]}
     assert checks["nature-icc"] == checks["nature-program"] == "missing"
     assert checks["nature-water-input"] == "missing" and checks["nature-water-ratio"] == "met"
-    assert checks["nature-pv"] == checks["nature-vent-13"] == "failed"
+    expected = "met" if improved and systems else "failed"
+    assert checks["nature-pv"] == checks["nature-vent-13"] == expected
     if improved:
-        assert {k for k, v in checks.items() if v == "failed"} == {"nature-pv", "nature-vent-13"}
+        failures = set() if systems else {"nature-pv", "nature-vent-13"}
+        assert {k for k, v in checks.items() if v == "failed"} == failures
     if pdf:
         import fitz
 
@@ -205,7 +208,8 @@ def inventory(folder, cfg, inputs, calc, improved, pdf):
     print("BP-DESIGN-NATURE", calc["variant"], len(cfg["environment"]), vals["water"], vals["icc"], "OK")
 
 
-def check(study, root, references=None, pdf=False, nature=False):
+def check(study, root, references=None, pdf=False, nature=False, systems=False):
+    nature = nature or systems
     data = read(study)["data"]
     project = data["project"]
     assert [q["name"] for q in project["cases"]] == ["A", "B"]
@@ -219,26 +223,33 @@ def check(study, root, references=None, pdf=False, nature=False):
         calc = read(folder / "Statik.json")
         assert calc["variant"] == case["name"] and calc["example"]
         assert calc["version"] == "1.3.7" and calc["seasonal_sum_ok"]
-        check_station(folder, cfg, calc, b)
+        check_station(folder, cfg, calc, b and not systems)
         if pdf:
             check_station_pdf(folder, calc, references)
         assert calc["elevation"] == dict(reference_m=262, offset_m=0, building_m=262)
         review = calc["review"]
         assert review["preliminary"]
         inputs = read(folder / "Eingabeplan.json")["Eingaben"]
-        title = "KIONOV Hof Bilanz " if nature else "KIONOV Hof Planung "
+        title = "KIONOV Hof Technik " if systems else ("KIONOV Hof Bilanz " if nature else "KIONOV Hof Planung ")
         assert inputs["Allg. Daten - dati generali!E13"] == title + case["name"]
         if nature:
-            inventory(folder, cfg, inputs, calc, b, pdf)
+            inventory(folder, cfg, inputs, calc, b, pdf, systems)
         plan = read(root / "Plaene" / variant / "Einreichplan/Plan.json")
         check_sun(case, cfg, b)
-        check_geometry(case, plan, inputs, review, b, nature)
-        services(case, cfg, inputs, review)
-        econ = budget(folder, case, cfg, inputs, review)
+        check_geometry(case, plan, inputs, review, b, nature, systems)
+        services(case, cfg, inputs, review, systems)
+        econ = budget(folder, case, cfg, inputs, review, systems)
         vals = calc["values"]
-        assert vals["rating"] == vals["winter_class"] == ("A" if b else "B")
-        close(vals["heat"], 4556.93769863 if b else 5330.98998797)
-        close(vals["cool"], 748.99076661 if b else 4364.189387106)
+        assert vals["rating"] == ("A" if b else "B")
+        assert vals["winter_class"] == ("A" if b and not systems else "B")
+        if b and systems:
+            close(vals["heat"], 4653.55131313)
+            close(vals["cool"], 712.48138921)
+            close(econ["initial"], 99987.928548)
+            close(econ["total"], 143441.21666424)
+        else:
+            close(vals["heat"], 4556.93769863 if b else 5330.98998797)
+            close(vals["cool"], 748.99076661 if b else 4364.189387106)
         close(vals["hot_water"], 2237.52615181)
         h = next(q["result"]["values"] for q in data["records"]
                  if q["case"] == i and q["result"]["method"] == "Energy")
@@ -257,5 +268,6 @@ if __name__ == "__main__":
     parser.add_argument("--references", nargs=2, type=Path, metavar=("XLSM_A", "XLSM_B"))
     parser.add_argument("--pdf", action="store_true")
     parser.add_argument("--nature", action="store_true")
+    parser.add_argument("--systems", action="store_true")
     args = parser.parse_args()
-    check(args.study, args.dossier, args.references, args.pdf, args.nature)
+    check(args.study, args.dossier, args.references, args.pdf, args.nature, args.systems)

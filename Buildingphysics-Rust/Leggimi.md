@@ -8,6 +8,8 @@ Verifica il codice SHA-256 dell’archivio prima di estrarlo. I pacchetti pubbli
 
 Da **CasaClima → Bilancio annuale → Freddo non coperto** puoi verificare [potenza e ore di calcolo del mese](KlimaHaus.md#monatliche-kühlleistung-nachprüfen). Per un refrigeratore elettrico la prova sulla cella J42 lascia invariati i dati del progetto.
 
+In **Apri → Esempi CasaClima → Studi di progetto** trovi [Nature · FV, ventilazione e raffrescamento](KlimaHaus.md#nature-mit-mehr-zuluft-und-pv). Nel bilancio annuale scegli **Verifiche → Ricambio · unità 1 → Modifica portata**. Puoi provare un valore nella bozza e confermarlo con **Applica e verifica**. Controlla la classe invernale. Può cambiare anche se la classe complessiva resta invariata.
+
 Nel ramo di sviluppo puoi limitare [il ricambio notturno e l’ombreggiamento](KlimaHaus.md#sommerbetrieb-im-stundenmodell) ai mesi da maggio a settembre in **Locali e zone → Proprietà**. Le due opzioni sono indipendenti e riguardano il calcolo orario. In **CasaClima → Confronto → Ipotesi** vedi il numero di zone interessate.
 
 In **CasaClima → Tavole → Superfici** seleziona **Volumi e solai** per verificare il volume lordo e il volume d’aria di ogni piano. Le tavole distinguono la proiezione orizzontale dalla superficie inclinata del tetto. **Involucro** mostra le pareti con le aperture. Puoi esportare le tavole in PDF e DXF oppure aprire una copia modificabile in KIONOV.plan.

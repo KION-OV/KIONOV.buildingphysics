@@ -1,5 +1,81 @@
 use super::*;
 #[test]
+fn nature_flow_rounds_the_design_once_and_keeps_reference_capacity_separate() {
+    let v = Reading {
+        number: 1,
+        kind: Kind::Central,
+        volume: Some(439.6031000000001),
+        flow: Some(160.),
+        count: Some(1.),
+        maximum: Some(300.),
+        reference: Some(210.),
+        ..Default::default()
+    };
+    let x = v.nature_flow().unwrap();
+    assert!((x.minimum - 175.84124).abs() < 1e-8);
+    assert!((x.shortfall - 15.84124).abs() < 1e-8);
+    assert_eq!(x.effective_reference, Some(210.));
+    assert_eq!(x.trial_gross, Some(176.));
+    let mut met = v.clone();
+    met.flow = Some(176.);
+    let y = met.nature_flow().unwrap();
+    assert_eq!(y.shortfall, 0.);
+    assert_eq!(y.trial_gross, None);
+    met.volume = Some(440.);
+    met.flow = Some(175.99);
+    assert_eq!(met.nature_flow().unwrap().trial_gross, Some(176.));
+}
+
+#[test]
+fn nature_flow_compares_only_effective_flows_for_alternating_groups() {
+    let v = Reading {
+        number: 2,
+        kind: Kind::Alternating,
+        count: Some(4.),
+        volume: Some(201.25),
+        flow: Some(60.),
+        reference: Some(45.),
+        maximum: Some(70.),
+        ..Default::default()
+    };
+    let p = v.nature_flow().unwrap();
+    assert_eq!(p.minimum, 80.5);
+    assert_eq!(p.shortfall, 20.5);
+    assert_eq!(p.effective_reference, Some(90.));
+    assert_eq!(p.trial_gross, Some(161.));
+    for (count, reference, maximum) in [
+        (Some(1.), Some(180.), Some(300.)),
+        (Some(4.), Some(40.), Some(70.)),
+        (Some(4.), Some(45.), Some(64.)),
+        (Some(4.), None, Some(70.)),
+        (Some(4.), Some(45.), None),
+        (Some(4.5), Some(45.), Some(70.)),
+        (None, Some(45.), Some(70.)),
+    ] {
+        let x = Reading {
+            count,
+            reference,
+            maximum,
+            ..v.clone()
+        };
+        assert_eq!(x.nature_flow().unwrap().trial_gross, None);
+    }
+    for volume in [Some(0.), Some(-1.), Some(f64::NAN), None] {
+        assert!(
+            Reading {
+                volume,
+                ..v.clone()
+            }
+            .nature_flow()
+            .is_none()
+        );
+    }
+    for flow in [Some(0.), Some(-1.), Some(f64::INFINITY), None] {
+        assert!(Reading { flow, ..v.clone() }.nature_flow().is_none());
+    }
+}
+
+#[test]
 #[ignore = "uses the public agency list from a local file"]
 fn public_device_tables() -> Result<()> {
     let p = std::env::var("KIONOV_KH_VMC")?;

@@ -26,6 +26,7 @@ pub enum HouseExample {
     Design,
     Engineering,
     Balance,
+    NatureSystems,
     Residential,
     Renovation,
     Nature,
@@ -118,14 +119,24 @@ impl HouseExample {
 
     fn prepare(self, mut s: Study) -> Result<Study> {
         match &self {
-            Self::Exterior | Self::Design | Self::Engineering | Self::Balance => {
+            Self::Exterior
+            | Self::Design
+            | Self::Engineering
+            | Self::Balance
+            | Self::NatureSystems => {
                 let mut study =
                     wohnen::configure(dach::slabs_from(s)?, !matches!(self, Self::Exterior))?;
-                if matches!(self, Self::Engineering | Self::Balance) {
+                if matches!(
+                    self,
+                    Self::Engineering | Self::Balance | Self::NatureSystems
+                ) {
                     study = planung::configure(study)?;
                 }
-                if matches!(self, Self::Balance) {
+                if matches!(self, Self::Balance | Self::NatureSystems) {
                     balance::add_inventory(&mut study)?;
+                }
+                if matches!(self, Self::NatureSystems) {
+                    balance::revise_systems(&mut study)?;
                 }
                 study.preset()?;
                 study.validate()?;

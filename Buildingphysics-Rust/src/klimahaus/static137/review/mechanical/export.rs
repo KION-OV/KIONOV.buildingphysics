@@ -33,6 +33,19 @@ pub(in super::super) fn write(
         "qv,test m³/h",
         "SHA-256",
         l.t("Verweis", "Riferimento"),
+        l.t(
+            "Nature 4.1 Mindeststrom m³/h",
+            "Nature 4.1 portata minima m³/h",
+        ),
+        l.t("Fehlende Zuluft m³/h", "Portata mancante m³/h"),
+        l.t(
+            "Wirksamer Referenzstrom m³/h",
+            "Portata di riferimento effettiva m³/h",
+        ),
+        l.t(
+            "Rechenprobe Zuluft vor Reduktion m³/h",
+            "Prova prima della riduzione m³/h",
+        ),
     ])?;
     let mut checks = csv::WriterBuilder::new()
         .delimiter(b';')
@@ -69,6 +82,10 @@ pub(in super::super) fn write(
             n(p.and_then(|v| v.flow)),
             p.map(|v| v.sha256.clone()).unwrap_or_default(),
             d.reference,
+            n(v.nature.as_ref().map(|q| q.minimum)),
+            n(v.nature.as_ref().map(|q| q.shortfall)),
+            n(v.nature.as_ref().and_then(|q| q.effective_reference)),
+            n(v.nature.as_ref().and_then(|q| q.trial_gross)),
         ])?;
     }
     for f in s

@@ -25,7 +25,7 @@ Unter **Öffnen → KlimaHaus-Beispiele** eine Studie wählen. Die App startet i
 | KlimaHaus R · Sockel und Wärmebrücken | R Solar mit detaillierter Bodenplatte F2 und konservativem Ansatz für 122 Anschlüsse | `--kh-r-a11-example` |
 | Nature mit zentraler Lüftung | Eine private Wohnung in Bozen, zwei unterschiedliche Betriebspunkte und Auslegung nach Raumvolumen | `--kh-nature-ventilation <Geräteliste>` |
 
-Unter **Planungsstudien** stehen vier weitere Variantenpaare zur Wahl. Haben die App und die lokale Vorlage Zugriff auf `clima/clima_Bolzano.csv`, ist **Stationsdaten für Bozen aus ProCasaClima 1.3.7 laden** vorausgewählt. Diese Option betrifft beide Varianten. Das Wetterjahr der separaten Stundenrechnung ist unabhängig davon wählbar.
+Unter **Planungsstudien** stehen fünf weitere Variantenpaare zur Wahl. Haben die App und die lokale Vorlage Zugriff auf `clima/clima_Bolzano.csv`, ist **Stationsdaten für Bozen aus ProCasaClima 1.3.7 laden** vorausgewählt. Diese Option betrifft beide Varianten. Das Wetterjahr der separaten Stundenrechnung ist unabhängig davon wählbar.
 
 | Planungsstudie | Inhalt | Option für die Kommandozeile |
 | --- | --- | --- |
@@ -33,8 +33,9 @@ Unter **Planungsstudien** stehen vier weitere Variantenpaare zur Wahl. Haben die
 | Entwurf mit Sonnenschutz | Außenjalousien, Dämmung, Fenster, Nachtlüftung und PV | `--kh-design-example` |
 | Fachplanung mit Anlagen und Kosten | Wärmepumpe, Lüftung, Bauteilmengen und 30 Jahre Kosten | `--kh-engineering-example` |
 | Fachplanung mit Nature und Wasser | Dieselbe Planung mit Grundstück, Sanitärdaten und Ökobilanz über 100 Jahre | `--kh-balance-example` |
+| [Nature · PV, Lüftung und Kühlung](#nature-mit-mehr-zuluft-und-pv) | Ein zusätzliches PV-Modul, mehr Zuluft und eine höhere elektrische Kühlleistung in B | `--kh-nature-systems-example` |
 
-Für eine neue lokale Kopie kann man die Bauteilstudie mit einem der vier Schalter öffnen. Zur Berechnung mit den [Stundenwerten aus der Station](#stundenklima-aus-procasaclima-verwenden) den Schalter `--kh-station-hours` ergänzen. Speichern und Export sind zwei Aufrufe.
+Für eine neue lokale Kopie kann man die Bauteilstudie mit einem der fünf Schalter öffnen. Zur Berechnung mit den [Stundenwerten aus der Station](#stundenklima-aus-procasaclima-verwenden) den Schalter `--kh-station-hours` ergänzen. Speichern und Export sind zwei Aufrufe.
 
 ```powershell
 & $bp ./Beispiel/Bauteile.kionovbp --kh-balance-example --kh-station-hours --save ./Bilanz.kionovbp --de
@@ -2840,6 +2841,45 @@ python tests/check_klimahaus_water.py ./Bilanz-Mappe --mode planning --parcel --
 python tests/check_klimahaus_parcel.py ./Bilanz-Mappe --cad --pdf
 python tests/check_klimahaus_products.py ./Bilanz-Mappe/Berechnung --general --pdf
 python tests/check_klimahaus_materials.py ./Bilanz-Mappe/Berechnung --general --pdf
+```
+
+### Nature mit mehr Zuluft und PV
+
+**Öffnen → KlimaHaus-Beispiele → Planungsstudien → Nature · PV, Lüftung und Kühlung** öffnet eine eigene Kopie. A behält die Annahmen der Nature-Studie mit Wasser. In B ändert die App drei Angaben zusammen. Das erste PV-Feld mit 14 Modulen bleibt auf dem Dach. Ein weiteres Modul mit 400 W belegt eine freie Position. Die Investitionsmenge folgt der neuen PV-Leistung. Das zentrale Lüftungsgerät versorgt alle neun Zonen mit 176 m³/h. Die elektrische Leistung der Kältemaschine steigt auf 2,07 kW.
+
+| Vergleich für B mit Stationsdaten Bozen | Nature und Wasser | PV, Lüftung und Kühlung |
+| --- | ---: | ---: |
+| PV auf 95,3296 m² Dachprojektion | 5,60 kWp | 6,00 kWp |
+| Zuluft bei 439,6031 m³ Nettovolumen | 160 m³/h | 176 m³/h |
+| Elektrische Kühlleistung J42 | 1,60 kW | 2,07 kW |
+| Fehlende Kälte im Mai | 42,58 kWh | 0 kWh |
+| Heizwärme statisch / stündlich, kWh/a | 4.556,94 / 2.258,21 | 4.653,55 / 2.315,84 |
+| Sensible Kühlung statisch / Kühlung stündlich, kWh/a | 748,99 / 2.638,62 | 712,48 / 2.630,22 |
+| Gesamtklasse AL24 / Winterklasse G15 | A / A | A / B |
+| Primärenergie, kWh/a | 12.435,52 | 12.914,25 |
+| Erstinvestition | 99.507,93 € | 99.987,93 € |
+| Gesamtkosten über 30 Jahre | 142.810,75 € | 143.441,22 € |
+
+Die [Nature-Richtlinie zur PV-Leistung](https://www.klimahaus.it/smartedit/documents/inhalte/_Inhalte_Downloads/_published/technische-richtlinie-nature_anlage-2_de.pdf#page=3) ergibt hier 5,719776 kWp. Für [Abschnitt 4.1](https://www.klimahaus.it/smartedit/documents/inhalte/_Inhalte_Downloads/_published/technische-richtlinie-nature_anlage-2_de.pdf#page=11) ergibt der Ansatz von 0,4 pro Stunde mindestens 175,84124 m³/h. Das Beispiel nimmt 210 m³/h Referenzluftstrom, 300 m³/h maximalen Volumenstrom und den [Ersatzwert für die Wärmerückgewinnung](https://www.klimahaus.it/smartedit/documents/inhalte/_Inhalte_Downloads/_published/technische-richtlinie_neubau-sanierung-bestand_anlage-8_de.pdf#page=55) von 70 % an. Bei 175 m³/h bleibt die Anforderung offen. Bei 176 m³/h steigt der Heizwärmebedarf. Die beiden Excel-Felder `Klasse-Classe!AL24` und `Zusamm-riepilogo!G15` zeigen deshalb unterschiedliche Klassen.
+
+In der ursprünglichen Studie unter **Jahresbilanz → Prüfpunkte → Luftwechsel · Gerät 1 → Luftmenge bearbeiten** die Differenz prüfen. **176 m³/h als Entwurf einsetzen** füllt die Eingabe aus. Erst **Übernehmen und prüfen** ändert das Gerät. Den Luftwechsel im separaten Stundenmodell bei manueller Änderung eigens prüfen. Die neue Beispielstudie verwendet den geänderten Luftwechsel in beiden Rechnungen.
+
+Die Gerätezeile zeigt die erste ganze Zuluftmenge, die den geprüften Luftwechsel erreicht und in den verfügbaren Referenzluftstrom passt. Bei dezentralen Wechselgeräten vom Typ B zählt die halbe Zuluft. Der Eingabewert gilt vor der Halbierung. Zuordnung, Betrieb und Verteilung je Wohnung bleiben zu prüfen. Die vier letzten Spalten von `Lueftungsgeraete.csv` dokumentieren Mindestwert, Fehlmenge, wirksamen Referenzluftstrom und bei Bedarf die Rechenprobe. Der Jahresbericht führt die Werte beim jeweiligen Gerät auf.
+
+Mit mehr Zuluft beträgt der Bedarf der Kältemaschine im Mai 257,137 kWh. Die elektrische Leistung von 1,6 kW reicht für 199,68 kWh in 48 Stunden bei einem Faktor von 2,6. Bei 2,06 kW fehlen 0,049 kWh. Bei 2,07 kW entfällt die Fehlmenge im [Monatsmodell](#monatliche-kühlleistung-nachprüfen). Die Auslegung für Lastspitzen erfordert eine eigene Prüfung.
+
+Der Beispielpreis von 1.200 €/kWp erhöht die PV-Investition um 480 €. Lüftung und Kühlung behalten die bisherigen Pauschalen. Für eine belastbare Wirtschaftlichkeitsrechnung sind Angebote und Betriebskosten zu aktualisieren. Die Beispielrechnung ergibt Mehrkosten von 630,47 € über 30 Jahre.
+
+Zwei getrennt nachgerechnete Excel-Kontrollkopien mit deaktivierten Makros bestätigen 2.186 bzw. 2.194 Ergebniswerte. Die 8.760 Stunden der separaten Stundenrechnung verwenden das Wetterjahr aus der Studie. Der offizielle Transfer über ESPORTA und IMPORTA ist für den Entwurf dokumentiert. **Nature bleibt offen.** In B zeigt Excel 514 Punkte und `Non soddisfatto`. Die Vorprüfung führt 86 offene Punkte einschließlich möglicher Ausnahmen. Produktbelege, Wasserbestätigung und Nachweise für das Gebäude bleiben erforderlich.
+
+Für den Test die Bauteilstudie mit einem vollständigen Wetterjahr verwenden. Die Vergleichsmappe `Bilanz-Mappe` aus dem vorigen Abschnitt muss mit denselben Stationsdaten berechnet sein. `--references` ist beim ersten Python-Test optional.
+
+```powershell
+& $bp ./Bauteile-mit-Wetter.kionovbp --kh-nature-systems-example --kh-station-hours --save ./Technik.kionovbp --de
+& $bp ./Technik.kionovbp --kh-dossier ./Technik-Mappe --de
+& $bp --kh-verify-dossier ./Technik-Mappe
+python tests/check_klimahaus_model_amounts.py ./Technik.kionovbp ./Technik-Mappe --systems --pdf
+python tests/check_klimahaus_nature_systems.py ./Technik-Mappe/Berechnung --baseline ./Bilanz-Mappe/Berechnung --pdf
 ```
 
 ### Gleiche Anschlüsse mit und ohne A.11-Ersatzwert vergleichen

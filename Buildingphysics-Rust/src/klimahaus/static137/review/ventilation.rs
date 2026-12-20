@@ -43,7 +43,7 @@ pub(super) fn audit(
 ) -> usize {
     let m = a.cfg;
     let min = if dwelling {
-        0.4
+        flow::RESIDENTIAL_RATE
     } else {
         1.5_f64.max(m.value("air_minimum").unwrap_or_default())
     };
@@ -60,6 +60,12 @@ pub(super) fn audit(
         count += 1;
         let number = i + 1;
         let row = start + 1;
+        if dwelling
+            && let Some(group) = &mut a.report.mechanical
+            && let Some(device) = group.rows.iter_mut().find(|r| r.number as usize == number)
+        {
+            device.nature = device.nature_flow();
+        }
         a.limit(
             &format!("vent-{row}"),
             "4.1",

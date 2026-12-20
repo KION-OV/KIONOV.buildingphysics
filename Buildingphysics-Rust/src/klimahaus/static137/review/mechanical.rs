@@ -7,6 +7,8 @@ pub mod catalogue;
 mod checks;
 mod export;
 mod feed;
+mod nature;
+pub use nature::NatureFlow;
 #[cfg(test)]
 mod tests;
 pub(super) use audit::audit;
@@ -242,6 +244,8 @@ pub struct Reading {
     pub stations: Vec<(String, f64, f64)>,
     pub checks: Vec<Finding>,
     pub indicators: BTreeMap<String, f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nature: Option<NatureFlow>,
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Summary {

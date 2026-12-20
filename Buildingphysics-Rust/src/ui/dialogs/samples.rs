@@ -209,6 +209,15 @@ impl App {
                         "Progetto con Nature e acqua",
                     ),
                 ),
+                (
+                    HouseExample::NatureSystems,
+                    "kh-sample-nature-systems",
+                    "wind",
+                    l.t(
+                        "Nature · PV, Lüftung und Kühlung",
+                        "Nature · FV, ventilazione e raffrescamento",
+                    ),
+                ),
             ];
             let choices = if picker.group == 0 {
                 &original[..]

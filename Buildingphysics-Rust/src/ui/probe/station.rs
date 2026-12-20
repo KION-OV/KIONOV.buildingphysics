@@ -125,15 +125,88 @@ fn klimahaus_137_station_selection() -> Result<()> {
 }
 
 #[test]
+#[ignore = "UI · unlinked synthetic water study with the 1.3.7 station climate"]
+fn klimahaus_137_nature_flow_from_check() -> Result<()> {
+    let source = std::path::PathBuf::from(std::env::var("KIONOV_KH_TEST_STUDY")?);
+    let pin = store::file_hash(&source)?;
+    let dir = std::path::PathBuf::from(std::env::var("KIONOV_KH_TEST_DIR")?);
+    std::fs::create_dir_all(&dir)?;
+    for (l, tag, w, h) in [(Lang::De, "DE", 1440, 980), (Lang::It, "IT", 720, 780)] {
+        let mut study = Study::open(&source)?;
+        study.lang = l;
+        study.selected = 1;
+        ensure!(study.project.sample && study.project.cases.len() == 2);
+        let before = study.case().kh_static.clone().context("KlimaHaus")?;
+        let initial = store::fingerprint(&study.project.cases[0]);
+        let hours = store::fingerprint(&study.case().usage);
+        ensure!(before.reference.is_none() && before.audit.evidence.is_empty());
+        ensure!(before.audit.mechanical.devices[&1].gross_flow == Some(160.));
+        let mut q = Rig::new(study);
+        q.width = w;
+        q.height = h;
+        q.idle();
+        q.nav(Page::Climate)?;
+        let list = l.t("Prüfpunkte", "Verifiche");
+        kh_wait_for(&mut q, list, 150)?;
+        q.click_label(list)?;
+        q.idle();
+        q.idle();
+        q.save(&dir, &format!("Pruefliste-{tag}"))?;
+        let item = l.t("Luftwechsel · Gerät 1", "Ricambio · unità 1");
+        reveal(&mut q, item)?;
+        q.click_label(item)?;
+        q.idle();
+        q.idle();
+        q.save(&dir, &format!("Pruefpunkt-{tag}"))?;
+        let edit = l.t("Luftmenge bearbeiten", "Modifica portata");
+        reveal(&mut q, edit)?;
+        q.click_label(edit)?;
+        let test = l.t(
+            "176 m³/h als Entwurf einsetzen",
+            "Inserisci 176 m³/h nella bozza",
+        );
+        reveal(&mut q, test)?;
+        q.save(&dir, &format!("Luftwechsel-{tag}"))?;
+        q.click_label(test)?;
+        q.idle();
+        q.idle();
+        ensure!(q.app.study.case().kh_static.as_ref() == Some(&before));
+        ensure!(!q.labels.iter().any(|(s, _)| s.trim() == test));
+        q.save(&dir, &format!("Entwurf-{tag}"))?;
+        let apply = l.t("Übernehmen und prüfen", "Applica e verifica");
+        reveal(&mut q, apply)?;
+        q.click_label(apply)?;
+        let mut expected = before;
+        expected
+            .audit
+            .mechanical
+            .devices
+            .get_mut(&1)
+            .unwrap()
+            .gross_flow = Some(176.);
+        q.idle();
+        q.idle();
+        ensure!(q.app.study.case().kh_static.as_ref() == Some(&expected));
+        ensure!(store::fingerprint(&q.app.study.case().usage) == hours);
+        ensure!(store::fingerprint(&q.app.study.project.cases[0]) == initial);
+        ensure!(store::file_hash(&source)? == pin);
+        eprintln!("BP-NATURE-FLOW {tag} {w} {h} 160 176 OK");
+    }
+    Ok(())
+}
+
+#[test]
 #[ignore = "UI · synthetic projects with both station files and a complete local weather year"]
 fn klimahaus_137_design_examples_and_cooling() -> Result<()> {
     let source = std::path::PathBuf::from(std::env::var("KIONOV_KH_RESIDENTIAL_BASE")?);
     let pin = store::file_hash(&source)?;
     let dir = std::path::PathBuf::from(std::env::var("KIONOV_KH_TEST_DIR")?);
     std::fs::create_dir_all(&dir)?;
-    for (l, tag, w, h, full) in [
-        (Lang::De, "DE", 1440, 980, false),
-        (Lang::It, "IT", 720, 780, true),
+    for (l, tag, w, h, full, systems) in [
+        (Lang::De, "DE", 1440, 980, false, false),
+        (Lang::It, "IT", 720, 780, true, false),
+        (Lang::De, "Technik-DE", 1440, 980, true, true),
+        (Lang::It, "Technik-IT", 720, 780, true, true),
     ] {
         let mut study = Study::open(&source)?;
         let weather = study.project.weather.digest.clone();
@@ -152,7 +225,12 @@ fn klimahaus_137_design_examples_and_cooling() -> Result<()> {
         q.idle();
         q.idle();
         q.save(&dir, &format!("Studien-{tag}"))?;
-        let title = if full {
+        let title = if systems {
+            l.t(
+                "Nature · PV, Lüftung und Kühlung",
+                "Nature · FV, ventilazione e raffrescamento",
+            )
+        } else if full {
             l.t(
                 "Fachplanung mit Nature und Wasser",
                 "Progetto con Nature e acqua",
@@ -183,6 +261,27 @@ fn klimahaus_137_design_examples_and_cooling() -> Result<()> {
             "Ungedeckter Kühlbedarf · Mai · 42,58 kWh",
             "Freddo non coperto · Maggio · 42,58 kWh",
         );
+        if systems {
+            let study = &q.app.study;
+            let cfg = study.case().kh_static.as_ref().unwrap();
+            let device = &cfg.audit.mechanical.devices[&1];
+            ensure!(device.gross_flow == Some(176.));
+            ensure!(cfg.solar.arrays.len() == 2 && !cfg.solar.confirmed);
+            ensure!(cfg.fields["Kühlanlagen - Raffrescamento!J42"].number() == Some(2.07));
+            ensure!(study.case().usage.air_change == 176. / device.volume(study.case()).unwrap());
+            let score = l.t(
+                "Nature · ICC 514 > 250 Punkte · Vorprüfung",
+                "Nature · ICC 514 > 250 punti · Verifica preliminare",
+            );
+            kh_wait_for(&mut q, score, 150)?;
+            q.save(&dir, &format!("Bilanz-{tag}"))?;
+            let counts = l.t("0 verfehlt   ·   86 offen", "0 non conformi   ·   86 aperte");
+            ensure!(q.labels.iter().any(|(s, _)| s == counts), "Nature {tag}");
+            ensure!(!q.labels.iter().any(|(s, _)| s == notice));
+            ensure!(store::file_hash(&source)? == pin);
+            eprintln!("BP-STUDY-SYSTEMS {tag} {w} {h} OK");
+            continue;
+        }
         kh_wait_for(&mut q, notice, 160)?;
         q.save(&dir, &format!("Bilanz-{tag}"))?;
         if full {

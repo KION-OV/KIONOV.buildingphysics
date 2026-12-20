@@ -73,6 +73,40 @@ pub(super) fn append(b: &mut Book, cfg: &Survey, s: Option<&Summary>, l: Lang) {
             ),
             DARK,
         );
+        if let Some(q) = &v.nature {
+            b.space(if q.trial_gross.is_some() { 82. } else { 42. });
+            let required = l.num(q.minimum, 3);
+            let short = q.shortfall_label(l);
+            let reference = fmt(q.effective_reference);
+            b.para(
+                &format!(
+                    "Nature 4.1   /   0,4 1/h × VN ≈ {required} m³/h   /   {} {short} m³/h",
+                    l.t("Fehlmenge", "Portata mancante"),
+                ),
+                PET,
+            );
+            b.para(
+                &format!(
+                    "{} {reference} m³/h",
+                    l.t(
+                        "Wirksamer Referenzstrom",
+                        "Portata di riferimento effettiva"
+                    ),
+                ),
+                DARK,
+            );
+            if let Some(gross) = q.trial_gross {
+                b.para(
+                    &format!(
+                        "{} {} m³/h   /   {}",
+                        l.t("Rechenprobe Zuluft", "Prova di immissione"),
+                        l.num(gross, 0),
+                        q.caution(l, v.kind),
+                    ),
+                    SLATE,
+                );
+            }
+        }
         if v.kind == Kind::Alternating {
             b.para(
                 &format!(

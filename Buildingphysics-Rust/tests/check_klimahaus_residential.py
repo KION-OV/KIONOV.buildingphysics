@@ -50,7 +50,7 @@ def check_sun(case, config, improved):
                 assert [l["mm"] for l in part["layers"] if l["material"] == material] == [mm]
 
 
-def check_geometry(case, plan, inputs, review, improved, nature=False):
+def check_geometry(case, plan, inputs, review, improved, nature=False, systems=False):
     # L-shaped building, flat roof. All dimensions include the full envelope.
     footprint = 12.36 * 8.36 - 4.0 * 2.0
     perimeter = 2 * (12.36 + 8.36)
@@ -90,19 +90,26 @@ def check_geometry(case, plan, inputs, review, improved, nature=False):
         close(q["used_delta_mm"], 0)
     solar = review["solar"]
     assert solar["pv"] and not solar["confirmed"] and not solar["issues"]
-    assert len(solar["layout"]["fields"]) == 1
+    extra = improved and systems
+    fields = solar["layout"]["fields"]
+    assert len(fields) == (2 if extra else 1)
+    modules = 14 if improved else 10
+    count = modules + int(extra)
+    peak = 0.4 * count
     assert len(solar["limits"]) == (2 if nature else 1)
     if nature:
         requirement = solar["limits"][1]
         assert requirement["nature"] and requirement["density"] == 60
         close(requirement["required"], 0.06 * footprint)
-        close(requirement["gap"], 0.06 * footprint - (5.6 if improved else 4))
-        assert requirement["outcome"] == "failed"
-    field = solar["layout"]["fields"][0]
-    modules = 14 if improved else 10
-    peak = 0.4 * modules
+        close(requirement["gap"], max(0, 0.06 * footprint - peak))
+        assert requirement["outcome"] == ("met" if extra else "failed")
+    field = fields[0]
     assert field["count"] == modules and field["module"]["peak_w"] == 400
-    close(field["kw"], peak)
+    close(field["kw"], 0.4 * modules)
+    if extra:
+        assert fields[1]["count"] == 1 and fields[1]["module"]["peak_w"] == 400
+        close(fields[1]["kw"], 0.4)
+    close(solar["inputs"]["G40"], 2 * count)
     close(solar["inputs"]["J40"], footprint)
     close(solar["inputs"]["G42"], peak)
     limit = solar["limits"][0]
@@ -199,7 +206,7 @@ def check_reference(folder, refs, index, linked=None):
               "water_impact", "water_reference", "water_fraction", "water", "water_gain"}
     ids = {item["id"] for item in results}
     title = inputs["Allg. Daten - dati generali!E13"]
-    if title == "KIONOV Hof Bilanz " + variant:
+    if title in ("KIONOV Hof Bilanz " + variant, "KIONOV Hof Technik " + variant):
         assert not report["missing"] and absent <= ids
         expected = (2186, 2194)
     else:

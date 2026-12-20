@@ -10,6 +10,8 @@ Die folgenden Starter setzen eine gebaute Anwendung voraus. Die öffentlichen Pa
 
 Über **KlimaHaus → Jahresbilanz → Ungedeckter Kühlbedarf** kannst du [Leistung und Stunden im Monatsmodell nachprüfen](KlimaHaus.md#monatliche-kühlleistung-nachprüfen). Die Rechenprobe bei einer elektrischen Kältemaschine lässt den Entwurf unverändert.
 
+Unter **Öffnen → KlimaHaus-Beispiele → Planungsstudien** gibt es eine [Nature-Studie zu PV, Lüftung und Kühlung](KlimaHaus.md#nature-mit-mehr-zuluft-und-pv). In der Jahresbilanz führt **Prüfpunkte → Luftwechsel · Gerät 1** zur Luftmenge. Du kannst einen Wert als Entwurf einsetzen und die Bilanz nach dem Übernehmen neu berechnen. Achte beim Vergleich auf die Winterklasse. Sie kann trotz gleicher Gesamtklasse abweichen.
+
 Im Entwicklungsstand unter **Räume und Zonen → Eigenschaften** kannst du für das Stundenmodell die [Monate für Verschattung und Nachtlüftung](KlimaHaus.md#sommerbetrieb-im-stundenmodell) einstellen. **KlimaHaus → Vergleich → Ansätze** zeigt die Zahl der betroffenen Zonen.
 
 Unter **KlimaHaus → Pläne → Flächen** zeigen die [Volumenblätter](KlimaHaus.md#volumen-und-geneigte-dachflächen-nachrechnen) je Geschoss das Höhenprofil, die Teilkörper und die geneigten Dachflächen. Der [Hüllflächenvergleich](KlimaHaus.md#hüllflächen-bis-zur-eingabezeile-verfolgen) führt bis zur Eingabezeile der Berechnung.

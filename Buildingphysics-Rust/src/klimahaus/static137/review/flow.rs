@@ -4,6 +4,8 @@
 use super::*;
 use air::{Route, Unit};
 
+pub(super) const RESIDENTIAL_RATE: f64 = 0.4;
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ZoneFlow {
     pub unit: u32,
@@ -43,7 +45,7 @@ pub fn unit_flow(c: &Case, u: &Unit) -> ZoneFlow {
         && list.zones.len() == u.zones.len()
         && list.volume_m3 > 0.
         && list.volume_m3.is_finite();
-    list.demand_m3h = list.volume_m3 * 0.4;
+    list.demand_m3h = list.volume_m3 * RESIDENTIAL_RATE;
     if list.valid && u.route == Route::Mechanical && !u.supply.is_empty() {
         let q = u.supply.values().sum::<f64>();
         list.design_m3h = Some(q);
@@ -53,11 +55,16 @@ pub fn unit_flow(c: &Case, u: &Unit) -> ZoneFlow {
     list
 }
 pub(super) fn available(m: &Audit, index: usize, number: Option<f64>) -> Option<f64> {
-    let capacity = m.capacity(index, false)?;
     let factor = if m.alternating(index) { 0.5 } else { 1. };
+    effective(number, m.capacity(index, false), factor)
+}
+
+pub(super) fn effective(number: Option<f64>, reference: Option<f64>, factor: f64) -> Option<f64> {
+    let capacity = reference?;
     number
         .filter(|n| n.is_finite() && *n > 0. && n.fract() == 0.)
         .map(|n| n * factor * capacity)
+        .filter(|v| v.is_finite())
 }
 fn concise(values: &[usize]) -> String {
     values

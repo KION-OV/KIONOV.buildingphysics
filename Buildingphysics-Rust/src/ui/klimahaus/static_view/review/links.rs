@@ -85,6 +85,15 @@ impl<'a> Destination<'a> {
                     _ => return None,
                 }
             }
+            _ if id.starts_with("nature-vent-") => {
+                let rows = &report.mechanical.as_ref()?.rows;
+                let unit = rows.iter().find(|r| {
+                    let i = usize::from(r.number);
+                    i > 0 && kh::services::VENT_ROWS.get(i - 1)
+                        .is_some_and(|start| id == format!("nature-vent-{}", start + 1))
+                })?;
+                Ventilation(unit.number, 2)
+            }
             _ if id.starts_with("vmc-") => {
                 let unit = report
                     .mechanical
