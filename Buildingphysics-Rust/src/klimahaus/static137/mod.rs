@@ -19,6 +19,7 @@ pub mod boundary;
 pub mod balcony;
 mod building;
 pub mod cladding;
+pub mod climate;
 pub mod dimensions;
 pub mod district;
 pub mod dossier;
@@ -163,6 +164,9 @@ impl From<bool> for Input {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct Settings {
+    /// An installed station file selected for this variant. Absent for legacy controls.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weather: Option<climate::Source>,
     /// Explicit example inputs. Never inferred from a site name.
     pub example: bool,
     pub fields: BTreeMap<String, Input>,

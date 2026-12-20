@@ -3,8 +3,8 @@ use super::*;
 use crate::klimahaus::static137::{self as kh, Comparison, Input, Run, Settings, review::Outcome};
 
 mod adjacent;
-mod bridges;
 mod automation;
+mod bridges;
 mod cladding;
 mod dimensions;
 mod district;
@@ -84,6 +84,17 @@ pub fn render(
             SLATE
         },
     );
+    if let Some(weather) = &r.weather {
+        b.para(&weather.summary(l), PET);
+    } else {
+        b.para(
+            l.t(
+                "Stundenklima · Vorlagenwerte. Für den Abgleich die Klimastation prüfen.",
+                "Dati orari del modello. Verificare la stazione per il confronto.",
+            ),
+            AMBER,
+        );
+    }
     if cfg.example {
         b.para(l.t("Synthetisches Projekt mit Beispielannahmen. Die Werte dienen zur Prüfung der Software.","Progetto sintetico con ipotesi di esempio. Valori per la verifica del software."),AMBER);
     }
@@ -114,6 +125,19 @@ pub fn render(
             b.para(q.explanation(l), SLATE);
         }
     }
+    if let Some(gap) = r.review.production.as_ref().and_then(|b| b.cooling_gap()) {
+        b.para(&gap.label(l), AMBER);
+    }
+    if let Some(label) = r.review.icc_summary(l) {
+        b.para(
+            &label,
+            if r.review.preliminary || r.num("icc").is_none_or(|v| v > 250.) {
+                AMBER
+            } else {
+                SLATE
+            },
+        );
+    }
     b.sub(l.t("Abgleich und Voraussetzungen", "Confronto e condizioni"));
     if let Some(q) = reference {
         b.para(
@@ -132,6 +156,12 @@ pub fn render(
             ),
             if q.matches() { PET } else { AMBER },
         );
+        if let Some(weather) = &q.weather {
+            b.para(
+                &weather.detail(l),
+                if weather.matches() { SLATE } else { AMBER },
+            );
+        }
         if let Some(audit) = &q.cells {
             let c = &audit.total;
             b.para(
@@ -483,6 +513,14 @@ pub fn render(
     ] {
         b.sub(k);
         b.para(v, SLATE);
+    }
+    if let Some(weather) = &r.weather {
+        b.sub(&format!(
+            "{} · clima_{}.csv",
+            l.t("Klimadatei", "File climatico"),
+            weather.source.station
+        ));
+        b.para(&weather.source.sha256, SLATE);
     }
     if let Some(q) = reference {
         b.sub(l.t("Vergleichsmappe", "File di confronto"));

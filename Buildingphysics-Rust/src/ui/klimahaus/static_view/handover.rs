@@ -2,10 +2,10 @@ use super::*;
 #[cfg(windows)]
 mod excel;
 mod returned;
-pub(super) use returned::ReturnFiles;
 use crate::study::Study;
 #[cfg(windows)]
 use anyhow::{Context, ensure};
+pub(super) use returned::ReturnFiles;
 
 #[derive(Default)]
 pub(super) struct Handover {
@@ -84,7 +84,9 @@ impl Handover {
         let stamp = &run.result.model_sha256;
         if let Some(res) = poll(ui, &mut self.job) {
             match res {
-                Ok((info, settings)) if &self.stamp == stamp && (!pending || settings.is_none()) => {
+                Ok((info, settings))
+                    if &self.stamp == stamp && (!pending || settings.is_none()) =>
+                {
                     self.info = info;
                     if settings.is_some() {
                         return settings;
@@ -303,6 +305,9 @@ fn execute(
                 "Valori annuali mancanti o totali incoerenti. Controllare modello e avvisi."
             )
         );
+        if let Some(w) = &checked.weather {
+            ensure!(w.matches(), "{}", w.detail(l));
+        }
         ensure!(
             checked.matches(),
             "{} · {} / {} / {}",

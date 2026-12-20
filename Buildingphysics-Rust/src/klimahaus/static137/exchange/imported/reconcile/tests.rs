@@ -15,6 +15,12 @@ fn field(key: &str, src: Input) -> Field {
     }
 }
 #[test]
+fn local_export_trials_never_authorize_an_excel_write() {
+    for source in [Source::XlsxArea, Source::XlsxPublicUse] {
+        assert!(Action::try_from(source).is_err());
+    }
+}
+#[test]
 fn empty_text_is_distinct_from_a_missing_cell_and_zero() {
     for (name, slot) in [("C12", "C406"), ("F12", "C407")] {
         let v = Input::Text(String::new());

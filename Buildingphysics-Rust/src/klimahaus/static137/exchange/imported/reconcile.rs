@@ -76,16 +76,20 @@ impl Action {
         matches!(self, Self::Transfer | Self::Windows | Self::ElectricOff)
     }
 }
-impl From<Source> for Action {
-    fn from(value: Source) -> Self {
-        match value {
+impl TryFrom<Source> for Action {
+    type Error = anyhow::Error;
+    fn try_from(value: Source) -> Result<Self> {
+        Ok(match value {
             Source::Transfer => Self::Transfer,
             Source::MarketRate => Self::MarketRate,
             Source::Area => Self::Area,
             Source::RenewableFactor => Self::RenewableFactor,
             Source::EfficientDistrict => Self::EfficientDistrict,
             Source::PublicUse => Self::PublicUse,
-        }
+            Source::XlsxArea | Source::XlsxPublicUse => {
+                bail!("Nur lokale Probe / Solo prova locale")
+            }
+        })
     }
 }
 
@@ -349,6 +353,10 @@ fn audited(r: &Report) -> Result<&roundtrip::Audit> {
         "ProCasaClima 1.3.7 · Struktur prüfen / Verificare struttura"
     );
     ensure!(
+        !a.weather_changed(),
+        "Stundenklima in ProCasaClima prüfen / Verificare il clima orario in ProCasaClima"
+    );
+    ensure!(
         export_ok(r.layout, &r.errors),
         "XLSX enthält Fehler / Il file XLSX contiene errori"
     );
@@ -465,7 +473,7 @@ fn collect(layout: Layout, a: &roundtrip::Audit) -> Result<Vec<Entry>> {
                 "XLSX · {}",
                 x.xlsm
             );
-            add(&mut entries, entry(f, x.source.into(), &x.value)?)?;
+            add(&mut entries, entry(f, x.source.try_into()?, &x.value)?)?;
         }
     }
     if let Some(t) = &a.targeted {

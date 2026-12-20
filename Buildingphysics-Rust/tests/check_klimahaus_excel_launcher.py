@@ -75,6 +75,23 @@ def check(directory, source, export, back):
     assert sheets == 17 and fields["Daten!C2"] == r["project"]
     assert errors == {"Daten!B402": "#VALUE!"}
     check_mixed_report(r)
+    from check_klimahaus_return_pair import check_trial
+    check_trial(r)
+    local = rt["preview"]
+    variant_a = r["project"].endswith("A")
+    assert not local["blocked"] and len(local["changes"]) == 111
+    assert [(s["source"], s["added"], s["equal"]) for s in local["stages"]] == [
+        ("transfer", 109, 154), ("xlsx_area", 1, 154), ("xlsx_public_use", 1, 154)]
+    area, public = local["changes"][-2:]
+    assert area["xlsx"] == "Solaranlage - Impianti solari!C19" and area["value"] == 95.3296
+    assert public["xlsx"] == "Daten!E42" and public["value"] is variant_a
+    assert rt["replay"]["outside_preview"] == (26 if variant_a else 27)
+    remaining = rt["cells"]["preview"]
+    assert remaining["total"]["changed"] == (18 if variant_a else 21)
+    assert {s["sheet"]: s["counts"]["changed"] for s in remaining["sheets"] if s["counts"]["changed"]} == {
+        "aussen-ext": 4 if variant_a else 5, "T-diff": 1, "Elektr Ener - Ausil elettrici": 2,
+        "monatliche Berechnung": 1, "Konstruktionen": 10 if variant_a else 12,
+    }
     check_tables(directory)
     for side, expected in (("original", (0, 0)), ("import_cache", (6, 5))):
         c = rt["cells"][side]["total"]

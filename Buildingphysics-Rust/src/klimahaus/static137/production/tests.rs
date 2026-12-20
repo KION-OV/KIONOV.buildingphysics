@@ -37,6 +37,43 @@ fn sample() -> Balance {
     b
 }
 #[test]
+fn cooling_gap_uses_the_summer_sum_and_separates_the_two_climates() {
+    let mut b = sample();
+    b.cooling = 1;
+    let at = |r| format!("{MONTHLY}!QH{r}");
+    b.values.insert(at(161), Input::Number(125.88));
+    b.values.insert(at(170), Input::Number(0.));
+    assert!(b.cooling_gap().is_none());
+    b.values.insert(at(180), Input::Number(20.));
+    b.values.insert(at(188), Input::Number(20.));
+    let comparison = b.cooling_gap().unwrap();
+    assert!(comparison.comparison && comparison.label(Lang::De).contains("Vergleichsklima"));
+    b.values.insert(at(162), Input::Number(42.579080704968476));
+    b.values.insert(at(170), Input::Number(42.579080704968476));
+    let gap = b.cooling_gap().unwrap();
+    assert!(!gap.comparison);
+    assert_eq!(gap.first_month, Some(4));
+    assert_eq!(
+        gap.label(Lang::De),
+        "Ungedeckter Kühlbedarf · Mai · 42,58 kWh"
+    );
+    assert_eq!(
+        gap.label(Lang::It),
+        "Freddo non coperto · Maggio · 42,58 kWh"
+    );
+    b.values.insert(at(166), Input::Number(1.));
+    b.values.insert(at(170), Input::Number(43.579080704968476));
+    assert!(
+        b.cooling_gap()
+            .unwrap()
+            .label(Lang::De)
+            .contains("2 Monate")
+    );
+    b.cooling = 0;
+    assert!(!b.unmet());
+}
+
+#[test]
 fn zero_overrides_standard_raw_annual_value_and_does_not_replace_leni() {
     let mut b = sample();
     assert!(b.verified());

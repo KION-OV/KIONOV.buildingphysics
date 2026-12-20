@@ -71,7 +71,18 @@ fn design(c: &mut Case) -> Result<()> {
 }
 
 pub fn build(source: &Path, improved: bool) -> Result<Study> {
-    let mut s = dach::slabs(source)?;
+    let s = dach::slabs(source)?;
+    ensure!(
+        s.project.weather.hours.len() == 8760,
+        "Wetterjahr / Anno meteo"
+    );
+    let mut s = configure(s, improved)?;
+    s.preset()?;
+    Ok(s)
+}
+
+/// The caller checks the weather source and computes the final records once.
+pub fn configure(mut s: Study, improved: bool) -> Result<Study> {
     let p = &s.project;
     ensure!(
         s.link.is_none()
@@ -81,7 +92,7 @@ pub fn build(source: &Path, improved: bool) -> Result<Study> {
             && p.site.use_case == "residential"
             && p.site.oriented
             && p.site.north.abs() < 1e-9
-            && p.weather.hours.len() == 8760
+            && p.cases.len() == 2
             && p.cases[0].name == "A"
             && p.cases[1].name == "B"
             && p.cases.iter().all(|c| c.per_zone.is_empty()),
@@ -203,6 +214,5 @@ pub fn build(source: &Path, improved: bool) -> Result<Study> {
             c.name
         );
     }
-    s.preset()?;
     Ok(s)
 }

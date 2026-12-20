@@ -5,6 +5,8 @@ mod envelope;
 
 #[derive(Deserialize)]
 pub(super) struct Transfer {
+    #[serde(rename = "Stundenklima", default)]
+    weather: Option<climate::Profile>,
     #[serde(rename = "Eingaben")]
     pub fields: Fields,
     #[serde(rename = "Quellen")]
@@ -173,6 +175,9 @@ pub(super) fn write(
             && transfer.template == r.template_sha256
             && transfer.study == store::fingerprint(s)
             && transfer.version == VERSION
+            && transfer.weather == r.weather
+            && transfer.weather.as_ref().map(|w| &w.source)
+                == Settings::for_case(&s.project, case).weather.as_ref()
             && store::fingerprint(&transfer.fields) == r.input_sha256,
         "Flächen · abweichender Stand / Superfici · revisione diversa · {key}"
     );

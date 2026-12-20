@@ -196,6 +196,8 @@ impl CostImpact {
 pub struct Audit {
     pub cells: Coverage,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub weather: Option<climate::Audit>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub targeted: Option<targeted::Trial>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub costs: Option<CostImpact>,
@@ -242,6 +244,7 @@ impl Measure {
 }
 pub(super) struct Snapshot {
     pub(super) sha256: String,
+    station: Option<climate::Series>,
     inputs: BTreeMap<Key, Value>,
     outputs: Vec<Measure>,
     report: cells::Audit,
@@ -268,6 +271,11 @@ impl Snapshot {
                 inputs.insert(k, value);
             }
         }
+        let station = if received {
+            None
+        } else {
+            climate::original(t, book)?
+        };
         let mut calculation = book.calculation();
         let mut outputs = Vec::with_capacity(metrics().len() + 12 * report::SERIES.len());
         let mut read = |id: String,
@@ -322,6 +330,7 @@ impl Snapshot {
         let (report, cache) = saved.compare(book, calculation, received)?;
         Ok(Self {
             sha256,
+            station,
             inputs,
             outputs,
             report,
@@ -393,6 +402,7 @@ pub(super) fn audit(
         before.outputs.len() == after.outputs.len(),
         "Ergebnisse / Risultati"
     );
+    let weather = climate::returned(t, before.station.as_ref(), received)?;
     let preview = preview::derive(t, received, layout, &fields, &before.outputs);
     let replay = replay::derive(t, received, &fields, &before.outputs, preview.as_ref());
     let cells = Coverage::check(
@@ -445,6 +455,7 @@ pub(super) fn audit(
     Ok(Audit {
         schema: "kionov.klimahaus.roundtrip/1",
         cells,
+        weather,
         targeted,
         preview,
         replay,
@@ -574,6 +585,48 @@ impl Audit {
 mod tests {
     use super::*;
     use kionov_rechenblatt::Fault;
+    #[test]
+    #[ignore = "local 1.3.7 station project, ESPORTA and unmodified IMPORTA"]
+    fn import_keeps_the_place_but_can_reset_every_hour() -> Result<()> {
+        let t = Template::load(None)?;
+        let file = |id: &str| -> Result<PathBuf> {
+            Ok(std::env::var_os(format!("KIONOV_KH_WEATHER_{id}"))
+                .context("ProCasaClima 1.3.7")?
+                .into())
+        };
+        let report = super::super::compare_with(
+            &t,
+            Some(&file("ORIGINAL")?),
+            &file("EXPORT")?,
+            &file("RETURN")?,
+        )?;
+        let trip = report.roundtrip.context("IMPORTA")?;
+        assert_eq!(report.differences, 0);
+        let value = serde_json::to_value(&trip)?;
+        let site = &value["weather"];
+        assert_eq!(site["profile"]["source"]["station"], "Bolzano");
+        assert_eq!(site["profile"]["correction_m"], 0.);
+        assert_eq!(site["hours"], 8760);
+        let reset = std::env::var("KIONOV_KH_WEATHER_PHASE")? == "raw";
+        let audit = trip.weather.as_ref().context("Klima / Clima")?;
+        assert_eq!(trip.weather_changed(), reset);
+        for lang in [Lang::De, Lang::It] {
+            let detail = audit.detail(lang);
+            assert!(detail.contains("Bolzano") && detail.contains("8.760"));
+            assert_eq!(detail.contains("E34:F34"), reset);
+        }
+        if reset {
+            assert_eq!(site["changed"], 8760);
+            assert_eq!(site["first_hour"], 1);
+            assert!(trip.different > 0);
+        } else {
+            assert_eq!(site["changed"], 0);
+            assert!(site["first_hour"].is_null());
+            assert_eq!(trip.different, 0);
+        }
+        Ok(())
+    }
+
     #[test]
     fn unavailable_values_cannot_inflate_coverage() {
         use Value::{Bool, Empty, Error, Number};

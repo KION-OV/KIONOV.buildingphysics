@@ -5,7 +5,7 @@ from io import BytesIO
 from unittest import TestCase, main
 from zipfile import ZipFile
 
-from check_klimahaus_return_pair import check_sheet_values, check_sources
+from check_klimahaus_return_pair import check_sheet_values, check_sources, check_trial
 
 
 def package(sheets):
@@ -26,8 +26,9 @@ def package(sheets):
     return stream.getvalue()
 
 
-def project(change="", result='<f>NA()</f><v>#N/A</v>'):
-    return package({"Daten-Dati": f"""
+def project(change="", result='<f>NA()</f><v>#N/A</v>', weather=None):
+    extra = {} if weather is None else {"Clima Provinz (h)": weather}
+    return package({**extra, "Daten-Dati": f"""
       <row r="20"><c r="D20">{change}<v>30</v></c>
         <c r="E20" t="b"><v>0</v></c><c r="F20" t="inlineStr"><is><t/></is></c>
         <c r="H20" t="e">{result}</c></row>"""})
@@ -67,7 +68,75 @@ class ReadOnly:
         return self.content
 
 
+class LocalTrial(TestCase):
+    def setUp(self):
+        project_cell = "Objektdaten - dati dell'oggetto!J6"
+        export_cell = "Daten!E42"
+        self.data = {"layout": "excel", "roundtrip": {
+            "fields": [{"xlsm": project_cell, "xlsx": export_cell,
+                        "original": {"value": False}, "sent": {"value": False},
+                        "received": {"value": None}, "state": "different", "export_status": "equal"}],
+            "results": [{"id": "test", "original": {"calculated": {"value": 20.0}}}],
+            "preview": {"schema": "kionov.klimahaus.import-preview/1",
+                        "written": False, "approved": False, "blocked": [],
+                        "changes": [{"xlsm": project_cell, "xlsx": export_cell,
+                                     "source": "xlsx_public_use", "value": False}],
+                        "stages": [{"source": "xlsx_public_use", "added": 1,
+                                    "equal": 1, "different": 0, "errors": 0, "empty": 0,
+                                    "readings": [{"id": "test", "state": "equal", "value": {"value": 20}}]}]}
+        }}
+
+    def test_trial_does_not_replace_a_boolean_with_zero(self):
+        check_trial(self.data)
+        p = self.data["roundtrip"]["preview"]
+        p["changes"][0]["value"] = 0
+        with self.assertRaises(ValueError):
+            check_trial(self.data)
+
+    def test_source_address_is_not_interchangeable(self):
+        for item in (self.data["roundtrip"]["fields"][0],
+                     self.data["roundtrip"]["preview"]["changes"][0]):
+            item["xlsx"] = "Daten!E43"
+        with self.assertRaises(ValueError):
+            check_trial(self.data)
+
+    def test_trial_cannot_hide_a_difference_or_claim_a_write(self):
+        for key, value in (("approved", True), ("written", True), ("stages", [])):
+            other = deepcopy(self.data)
+            other["roundtrip"]["preview"][key] = value
+            with self.assertRaises(ValueError):
+                check_trial(other)
+        p = self.data["roundtrip"]["preview"]
+        p["stages"][0]["readings"][0]["value"] = {"value": 19}
+        with self.assertRaises(ValueError):
+            check_trial(self.data)
+
+
 class SourceCells(TestCase):
+    def test_return_must_account_for_every_hour_even_if_all_metrics_match(self):
+        body = "".join(
+            f'<row r="{n}"><c r="E{n}"><v>-3.5</v></c><c r="F{n}"><v>0.0021</v></c></row>'
+            for n in range(34, 8794))
+        original = project(weather=body)
+        altered = body.replace('r="F8793"><v>0.0021', 'r="F8793"><v>0.0022')
+
+        def verify(hourly, observation):
+            docs = [report(), report()]
+            if observation is not None:
+                docs[1]["roundtrip"]["weather"] = observation
+            files = [original, export(), original, project(weather=hourly)]
+            pins = [sha256(f).hexdigest() for f in [*files[:3], *files[:2], files[3]]]
+            check_sources(list(map(ReadOnly, files)), docs, pins)
+
+        correct = {"hours": 8760, "changed": 1, "first_hour": 8760, "profile": None}
+        verify(altered, correct)
+        for bad in (None, dict(correct, changed=0, first_hour=None), dict(correct, first_hour=1)):
+            with self.assertRaisesRegex(ValueError, "B .*hours"):
+                verify(altered, bad)
+        for bad in (body.replace('r="E35"', 'r="E34"'), body.replace('r="E35"><v>', 'r="E35"><f>0</f><v>')):
+            with self.assertRaisesRegex(ValueError, "B .*hours"):
+                verify(bad, None)
+
     def test_six_files_and_four_file_shorthand(self):
         triplet = [ReadOnly(project()), ReadOnly(export()), ReadOnly(project())]
         pins = [sha256(f.content).hexdigest() for f in triplet] * 2

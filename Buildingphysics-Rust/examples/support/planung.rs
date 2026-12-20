@@ -72,7 +72,12 @@ fn costs(cfg: &mut Settings, name: &str) -> Result<()> {
 }
 
 pub fn build(source: &Path) -> Result<Study> {
-    let mut study = wohnen::build(source, true)?;
+    let mut study = configure(wohnen::build(source, true)?)?;
+    study.preset()?;
+    Ok(study)
+}
+
+pub fn configure(mut study: Study) -> Result<Study> {
     study.project.name = "Haus am Hof · Fachplanung / Casa al maso · Impianti e costi".into();
     for c in &mut study.project.cases {
         let b = c.name == "B";
@@ -142,7 +147,6 @@ pub fn build(source: &Path) -> Result<Study> {
             "Muster / Esempio"
         );
     }
-    study.preset()?;
     Ok(study)
 }
 

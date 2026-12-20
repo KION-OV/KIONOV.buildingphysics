@@ -5,7 +5,7 @@ from csv import reader
 from math import fsum
 from pathlib import Path
 
-from check_klimahaus_residential import check_geometry, check_sun, close, read
+from check_klimahaus_residential import check_geometry, check_reference, check_station, check_station_pdf, check_sun, close, read
 
 BUDGET = "Investition-Investimento!"
 ECON = "Daten-Dati!"
@@ -143,29 +143,96 @@ def services(case, cfg, inputs, review):
     assert states.get("moisture-scope") in (None, "met")
 
 
-def check(study, root):
+def inventory(folder, cfg, inputs, calc, improved, pdf):
+    """Check the no-credit Nature design independently of the workbook's totals."""
+    rv = calc["review"]
+    vals = calc["values"]
+    assert cfg["audit"]["target"] == "nature" and not cfg["audit"]["facts"]
+    assert not cfg["audit"]["evidence"] and not calc["errors"]
+    assert len(vals) == 82 and all(v is not None and v != "" for v in vals.values())
+    assert inputs["Objektdaten - dati dell'oggetto!J8"] == 6
+    w = rv["water"]
+    assert not w["confirmed"] and not w["errors"] and not w["unused"]
+    assert len(w["fixtures"]) == 5 and len(w["checks"]) == 45 and all(q["equal"] for q in w["checks"])
+    assert w["dwelling"] and w["use_kind"] == 4 and w["values"]["I40"] == 4
+    roof = 12.36 * 8.36 - 8
+    for key, value in (("area_m2", 420), ("reference_m2", 420), ("projection_m2", roof), ("roofs_m2", roof)):
+        close(w["parcel"][key], value)
+    for n, value in enumerate([420 - roof - 30 - 32, 30, roof, 32], 14):
+        close(inputs["Wkw-idrico!I" + str(n)], value)
+    close(w["inputs"]["I41"], 350)
+    close(w["inputs"]["I45"], 783)
+    close(w["inputs"]["I46"], 12 if improved else 5)
+    close(w["inputs"].get("I48", 0), 10.8 if improved else 0)
+    for col, key in (("I", "water_impact"), ("J", "water_reference")):
+        close(fsum(w["values"][col + str(n)] for n in range(71, 77)), vals[key])
+    ratio = 1 - vals["water_impact"] / vals["water_reference"]
+    close(w["improvement_pct"], 100 * ratio)
+    close(vals["water"], round(ratio, 2))
+    close(vals["water_fraction"], 0.63 if improved else 0.53)
+    close(vals["drinking_water"], 175.48907704 if improved else 280)
+    assert vals["water_gain"] == "Soddisfatto"
+    materials = rv["materials"]
+    products = rv["products"]
+    assert materials["period"] == 100 and not materials["problems"]
+    assert len(materials["entries"]) == (88 if improved else 76)
+    assert len(materials["checks"]) == 10 and all(q["equal"] for q in materials["checks"])
+    assert products["reconciled"] and not products["unmapped"] and not products["unused"]
+    assert len(cfg["environment"]) == len(products["positions"]) == (45 if improved else 34)
+    assert all("ohne EPD" in e["source"] for e in cfg["environment"].values())
+    close(materials["lifecycle"]["gwp"] / 152.7692, vals["gwp_lifecycle"])
+    close(vals["gwp_lifecycle"], 538.94625431646 if improved else 409.83457419021)
+    close(vals["nature_bonus"], 0)
+    close(vals["icc"], 514 if improved else 389)
+    close(vals["nature_lifecycle"], vals["icc"])
+    close(products["values"]["L53"], vals["icc"])
+    assert vals["nature_state"] == "Non soddisfatto"
+    checks = {q["id"]: q["outcome"] for q in rv["checks"]}
+    assert checks["nature-icc"] == checks["nature-program"] == "missing"
+    assert checks["nature-water-input"] == "missing" and checks["nature-water-ratio"] == "met"
+    assert checks["nature-pv"] == checks["nature-vent-13"] == "failed"
+    if improved:
+        assert {k for k, v in checks.items() if v == "failed"} == {"nature-pv", "nature-vent-13"}
+    if pdf:
+        import fitz
+
+        with fitz.open(folder / "Berechnung.pdf") as document:
+            first = " ".join(document[0].get_text().split())
+            text = " ".join(page.get_text() for page in document)
+        assert f'ICC {vals["icc"]:.0f} > 250' in first
+        for name in ("Nature-Punkte.csv", "Nature-Produkte.csv", "Nature-Belege.csv", "K41", "K45"):
+            assert name in text, name
+    print("BP-DESIGN-NATURE", calc["variant"], len(cfg["environment"]), vals["water"], vals["icc"], "OK")
+
+
+def check(study, root, references=None, pdf=False, nature=False):
     data = read(study)["data"]
     project = data["project"]
     assert [q["name"] for q in project["cases"]] == ["A", "B"]
     for i, case in enumerate(project["cases"]):
         b = i == 1
         cfg = case["kh_static"]
-        assert cfg["example"] and not cfg["surfaces_confirmed"] and not cfg.get("reference")
+        assert cfg["example"] and not cfg["surfaces_confirmed"]
         variant = "V0" + str(i + 1)
         folder = root / "Berechnung" / variant
-        assert not (folder / "ProCasaClima").exists()
+        check_reference(folder, references, i, cfg.get("reference"))
         calc = read(folder / "Statik.json")
         assert calc["variant"] == case["name"] and calc["example"]
         assert calc["version"] == "1.3.7" and calc["seasonal_sum_ok"]
-        assert set(calc["issues"]) == {"example", "contour"}
+        check_station(folder, cfg, calc, b)
+        if pdf:
+            check_station_pdf(folder, calc, references)
         assert calc["elevation"] == dict(reference_m=262, offset_m=0, building_m=262)
         review = calc["review"]
         assert review["preliminary"]
         inputs = read(folder / "Eingabeplan.json")["Eingaben"]
-        assert inputs["Allg. Daten - dati generali!E13"] == "KIONOV Hof Planung " + case["name"]
+        title = "KIONOV Hof Bilanz " if nature else "KIONOV Hof Planung "
+        assert inputs["Allg. Daten - dati generali!E13"] == title + case["name"]
+        if nature:
+            inventory(folder, cfg, inputs, calc, b, pdf)
         plan = read(root / "Plaene" / variant / "Einreichplan/Plan.json")
         check_sun(case, cfg, b)
-        check_geometry(case, plan, inputs, review, b)
+        check_geometry(case, plan, inputs, review, b, nature)
         services(case, cfg, inputs, review)
         econ = budget(folder, case, cfg, inputs, review)
         vals = calc["values"]
@@ -187,5 +254,8 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("study", type=Path)
     parser.add_argument("dossier", type=Path)
+    parser.add_argument("--references", nargs=2, type=Path, metavar=("XLSM_A", "XLSM_B"))
+    parser.add_argument("--pdf", action="store_true")
+    parser.add_argument("--nature", action="store_true")
     args = parser.parse_args()
-    check(args.study, args.dossier)
+    check(args.study, args.dossier, args.references, args.pdf, args.nature)

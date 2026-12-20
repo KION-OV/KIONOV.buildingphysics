@@ -30,6 +30,8 @@ pub struct ResultRow {
 
 #[derive(Serialize)]
 pub struct Review {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weather: Option<climate::Audit>,
     pub schema: &'static str,
     pub version: &'static str,
     pub layout: Layout,
@@ -111,7 +113,7 @@ fn rebuild(
     restored: &Reconstruction,
     expected_count: usize,
 ) -> Result<(cells::SavedResults, Vec<Reading>)> {
-    let mut calc = t.evaluate(&restored.fields)?;
+    let mut calc = restored.evaluate(t)?;
     let metrics = readings(t, &mut calc)?;
     let sections = report::evaluate_sections(&t.book, &mut calc);
     ensure!(
@@ -209,6 +211,8 @@ pub fn check(
         "XLSM · Abweichende Formelstruktur / Struttura delle formule diversa"
     );
     let (inputs, fields) = inputs(t, &restored, layout, &book)?;
+    let weather = climate::compare_hours(t, &restored.fields, restored.weather.as_ref(), &book)?;
+    let station_matches = weather.as_ref().is_none_or(climate::Audit::matches);
     let (saved, rows) = rebuild(t, &restored, expected_count)?;
     let mut calc = book.calculation();
     let results = results(t, &saved, rows, &book, &mut calc)?;
@@ -239,6 +243,7 @@ pub fn check(
         "Quelle geändert / Origine modificata"
     );
     let r = Review {
+        weather,
         schema: "kionov.klimahaus.paired-import/1",
         version: VERSION,
         layout,
@@ -247,8 +252,8 @@ pub fn check(
         imported_sha256,
         approved: false,
         original_checked: false,
-        within_tolerance: inputs.different == 0 && metrics.different == 0 && formulas.matches(),
-        stored_within_tolerance: cached_metrics.different == 0 && cached_formulas.matches(),
+        within_tolerance: station_matches && inputs.different == 0 && metrics.different == 0 && formulas.matches(),
+        stored_within_tolerance: station_matches && cached_metrics.different == 0 && cached_formulas.matches(),
         absolute: matching::ABSOLUTE,
         relative: matching::RELATIVE,
         export_errors,

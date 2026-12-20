@@ -20,6 +20,8 @@ pub struct Check {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Comparison {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weather: Option<climate::Audit>,
     pub schema: String,
     pub project: String,
     pub variant: String,
@@ -68,6 +70,7 @@ impl Comparison {
     }
     fn named_agree(&self) -> bool {
         self.annual_complete
+            && self.weather.as_ref().is_none_or(climate::Audit::matches)
             && self
                 .structure
                 .as_ref()
@@ -174,6 +177,7 @@ pub fn compare(t: &Template, run: &Run, source: &Path) -> Result<Comparison> {
     );
     let r = &run.result;
     let mut report = Comparison {
+        weather: climate::check(t, run, &reference)?,
         schema: "kionov.klimahaus.compare/1".into(),
         project: r.project.clone(),
         variant: r.variant.clone(),

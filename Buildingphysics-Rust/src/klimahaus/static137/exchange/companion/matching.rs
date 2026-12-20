@@ -126,6 +126,10 @@ impl Row {
 
 #[derive(Serialize)]
 pub struct Review {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub study_weather: Option<climate::Profile>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub paired_weather: Option<climate::Profile>,
     pub schema: &'static str,
     pub version: &'static str,
     pub layout: Layout,
@@ -331,7 +335,7 @@ pub fn check(
 
     let fields = inputs(t, &run.plan, &restored)?;
     let model = cells::SavedResults::from_run(&t.book, run.evaluated_cells)?;
-    let mut calc = t.evaluate(&restored.fields)?;
+    let mut calc = restored.evaluate(t)?;
     let results = results(t, &model, &mut calc)?;
     let address = format!("{OBJECT}!G18");
     let offset = t.input(&address)?;
@@ -364,6 +368,7 @@ pub fn check(
     let inputs = Counts::from_rows(&fields);
     let metrics = Counts::from_rows(&results);
     let within_tolerance = inputs.different == 0
+        && r.weather == restored.weather
         && metrics.different == 0
         && formulas.matches()
         && formulas.total.evaluated == r.evaluated;
@@ -372,6 +377,8 @@ pub fn check(
         "Quelle geändert / Origine modificata"
     );
     let review = Review {
+        study_weather: r.weather.clone(),
+        paired_weather: restored.weather.clone(),
         schema: "kionov.klimahaus.study-pair/1",
         version: VERSION,
         layout,

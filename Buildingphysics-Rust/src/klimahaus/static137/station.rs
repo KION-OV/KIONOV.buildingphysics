@@ -25,7 +25,7 @@ const GROUPS: &[(&str, &str, &str, u32)] = &[
     ("Dampfdruck", "Pressione del vapore", "Pa", 136),
     ("Heiztage", "Giorni di riscaldamento", "d", 181),
 ];
-const MONTHS: [(&str, &str); 12] = [
+pub(super) const MONTHS: [(&str, &str); 12] = [
     ("Januar", "Gennaio"),
     ("Februar", "Febbraio"),
     ("März", "Marzo"),

@@ -69,6 +69,10 @@ fn klimahaus_pair_text_fields() -> Result<()> {
     q.width = 1440;
     q.height = 900;
     visible(&mut q, "Abweichende Eingaben prüfen")?;
+    ensure!(
+        !q.labels.iter().any(|(t, _)| t == "Probe"),
+        "Textvergleich ohne Ergänzungsprobe"
+    );
     q.save(&out, "Texte-AB")?;
     q.click_label("Eingaben")?;
     for (tag, n) in [("A", 7), ("B", 8)] {
@@ -171,6 +175,54 @@ fn klimahaus_two_returns() -> Result<()> {
     q.click_label("Quellen")?;
     visible(&mut q, "SHA-256")?;
     q.save(&out, "Zwei-Quellen")?;
+    q.click_label("Probe")?;
+    q.height = 900;
+    for (lang, code) in [(Lang::De, "DE"), (Lang::It, "IT")] {
+        q.app.study.lang = lang;
+        visible(
+            &mut q,
+            lang.t("Import ohne Ergänzung", "Importazione iniziale"),
+        )?;
+        visible(&mut q, lang.t("+ 109 Kostenfelder", "+ 109 dati di costo"))?;
+        visible(&mut q, "146 / 154")?;
+        visible(&mut q, "154 / 154")?;
+        visible(&mut q, "123.909,86 €")?;
+        visible(&mut q, "130.599,75 €")?;
+        visible(
+            &mut q,
+            lang.t("C19 → J40 · PV 95,3296 m²", "C19 → J40 · FV 95,3296 m²"),
+        )?;
+        visible(
+            &mut q,
+            lang.t("E42 → J6 · Öffentlich · Ja", "E42 → J6 · Pubblico · Sì"),
+        )?;
+        visible(
+            &mut q,
+            lang.t("E42 → J6 · Öffentlich · Nein", "E42 → J6 · Pubblico · No"),
+        )?;
+        q.save(&out, &format!("Zwei-Probe-{code}"))?;
+        q.width = 660;
+        q.height = 540;
+        visible(&mut q, "154 / 154")?;
+        q.save(&out, &format!("Zwei-Probe-Klein-{code}"))?;
+        q.width = 1280;
+        q.height = 900;
+    }
+    q.app.study.lang = Lang::De;
+    q.idle();
+    q.click_label("B einzeln prüfen")?;
+    visible(&mut q, "B   ·   Rückimport aus Dateien")?;
+    visible(&mut q, "+ Öffentliche Nutzung · XLSX E42 → J6   Nein")?;
+    visible(&mut q, "Original   130.599,75 €   ·   Import   15.150,33 €")?;
+    ensure!(
+        q.labels
+            .iter()
+            .any(|(t, _)| t.ends_with("G45 · PV · keine Anforderung")),
+        "PV-Angabe auf Deutsch"
+    );
+    q.save(&out, "Zwei-Probe-B")?;
+    q.key(Key::Escape, false);
+    visible(&mut q, "E42 → J6 · Öffentlich · Nein")?;
     q.click_label("Überblick")?;
     q.click_label("Bericht speichern")?;
     finish(&mut q)?;
@@ -540,8 +592,8 @@ fn klimahaus_import_source() -> Result<()> {
         q.app.study.lang = Lang::De;
         #[cfg(windows)]
         if excel {
-            visible(&mut q, "Fehlende Texte mit dem Original abgleichen")?;
-            q.click_label("Fehlende Texte mit dem Original abgleichen")?;
+            visible(&mut q, "Klimastation und Texte mit dem Original abgleichen")?;
+            q.click_label("Klimastation und Texte mit dem Original abgleichen")?;
             visible(&mut q, "Original zur XLSX")?;
             q.save(&out, &format!("Original-{name}-DE"))?;
             q.click_label("Zurück zu IMPORTA ohne Ergänzungen")?;

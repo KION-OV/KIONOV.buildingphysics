@@ -2,14 +2,7 @@
 use super::*;
 use roundtrip::{Cell, ResultRow, State};
 
-fn money(v: Option<f64>, l: Lang) -> String {
-    let Some(v) = v else { return "–".to_owned() };
-    let cell = Cell::new(v.into());
-    let amount = checklist::numbers(&cell, &cell, "€", l)
-        .map(|pair| pair.0)
-        .unwrap_or_else(|| l.num(v, 2));
-    format!("{amount} €")
-}
+use checklist::money;
 
 impl Gap {
     fn display(gap: Option<&Self>, l: Lang) -> String {
@@ -45,7 +38,17 @@ impl Comparison {
         }
     }
 
+    fn weather_changed(&self) -> bool {
+        self.sides().iter().any(|(_, s)| s.audit().weather_changed())
+    }
+
     pub fn headline(&self, l: Lang) -> &'static str {
+        if self.weather_changed() {
+            return l.t(
+                "Das Stundenklima weicht vom Original ab",
+                "I dati climatici orari differiscono dall’originale",
+            );
+        }
         match &self.cost {
             Effect::Returns { .. } if self.kind == Kind::SameExport => {
                 if self
@@ -146,6 +149,7 @@ impl Comparison {
 
     pub fn caution(&self) -> bool {
         !self.complete_basis()
+            || self.weather_changed()
             || self.sides().into_iter().any(|(_, s)| {
                 let a = s.audit();
                 !s.checked()
@@ -157,6 +161,12 @@ impl Comparison {
     }
 
     pub fn next_step(&self, l: Lang) -> &'static str {
+        if self.weather_changed() {
+            return l.t(
+                "In ProCasaClima die Station und den Höhenversatz prüfen. Die Klimadaten neu laden, das Projekt neu berechnen und den Vergleich wiederholen.",
+                "Verificare la stazione e il dislivello in ProCasaClima. Ricaricare i dati climatici, ricalcolare il progetto e ripetere il confronto.",
+            );
+        }
         if self
             .sides()
             .iter()
@@ -406,6 +416,10 @@ impl Side {
                 a.empty,
                 l.t("leer", "vuoti")
             ));
+        }
+        if let Some(w) = &a.weather {
+            line.push_str("   ·   ");
+            line.push_str(&w.detail(l));
         }
         line
     }

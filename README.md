@@ -8,7 +8,7 @@ Die Desktop-App rechnet lokal. Die Oberfläche lässt sich zwischen Deutsch und 
 
 ![Das Beispiel Haus am Hof mit ausgewähltem Fenster und Varianten A und B](Buildingphysics-Rust/Einblick/01-Gebaeude.png)
 
-Auf `main` kannst du seit dem ersten Vorabrelease zusätzlich [zwei Rückimporte aus ProCasaClima vergleichen](Buildingphysics-Rust/KlimaHaus.md#zwei-rückimporte-vergleichen). Diese Funktion ist im Quellcode verfügbar. Die folgenden Downloads enthalten Alpha 12.
+Auf `main` kannst du [Planungsstudien zu Haus am Hof öffnen](Buildingphysics-Rust/KlimaHaus.md#haus-am-hof-als-eigene-kopie-öffnen), die Stundenwerte der gewählten Klimastation berücksichtigen und [zwei Rückimporte aus ProCasaClima vergleichen](Buildingphysics-Rust/KlimaHaus.md#zwei-rückimporte-vergleichen). Diese Erweiterungen sind im Quellcode verfügbar. Die folgenden Downloads enthalten Alpha 12.
 
 ## Fertige Downloads
 
@@ -61,6 +61,8 @@ Für Italienisch ersetze `--de` durch `--it`. Zum Speichern deiner eigenen Studi
 ## KlimaHaus und KIONOV.plan
 
 Für den Einstieg in die KlimaHaus-Ansicht hänge an einen der Startbefehle `--klimahaus --kh-residential-example` an. Das Beispiel enthält Annahmen zu Gebäude und Nutzung. Für den vollständigen lokalen Abgleich mit ProCasaClima 1.3.7 brauchst du eine eigene passende Arbeitsmappe. Das Rechenblatt liest die gespeicherten Tabellen und wertet Formeln lokal aus. Es führt keine VBA-Makros aus.
+
+Im Entwicklungsstand auf `main` findest du unter **Öffnen → KlimaHaus-Beispiele → Planungsstudien** vier Variantenpaare. Für die Jahresbilanz mit [Stationsdaten](Buildingphysics-Rust/KlimaHaus.md#stundenklima-aus-procasaclima-verwenden) gehört der lokale Ordner `clima` neben die eigene 1.3.7-Vorlage. Das separate Stundenmodell benötigt für einen Jahresvergleich ein vollständiges Wetterjahr.
 
 Für den offiziellen Export brauchst du unter Windows eine gesonderte ProCasaClima-Installation und Excel Desktop. Der [ältere Excel-Entwurf](Buildingphysics-Rust/KlimaHaus-Vergleich.md) benötigt zusätzlich PowerShell ab 7.2. **Für die geprüften Beispiele mit Kostenfeldern verwende ESPORTA und IMPORTA in Excel.** Beim Import über den Launcher gingen in den untersuchten Fällen Kostenangaben verloren. Vergleiche die zurückgelesenen Eingaben und Ergebnisse vor jeder Weiterverwendung.
 

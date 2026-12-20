@@ -29,7 +29,7 @@ impl Action {
             Self::Empty=>l.t("Mappe ist leer und bereit für die Übernahme.","Progetto vuoto e pronto per il trasferimento.").to_owned(),
             Self::Fill=>format!("{} · {n}   /   {}",l.t("Geprüfte Eingaben","Dati verificati"),l.t("In Excel kontrollieren und speichern.","Controllare e salvare in Excel.")),
             Self::Compare=>l.t("Gespeicherte Eingaben und Ergebnisse stimmen mit der geöffneten Mappe überein.","Dati e risultati salvati corrispondono alla cartella aperta.").to_owned(),
-            Self::Export=>l.t("Exportdialog beendet. Die neue Datei im Zielordner prüfen und hier zuordnen.","Finestra di esportazione chiusa. Verificare e associare qui il nuovo file.").to_owned()
+            Self::Export=>l.t("Export in Excel angefordert. Dort den Ordner benennen und die Bestätigung abwarten. Die Datei mit der Endung _EXPORT.xlsx hier prüfen.","Esportazione richiesta in Excel. Assegnare un nome alla cartella e attendere la conferma. Verificare qui il file che termina in _EXPORT.xlsx.").to_owned()
         }
     }
 }
@@ -46,6 +46,7 @@ enum Step {
     Verify,
     Results,
     Dialog,
+    Notice,
     Import,
     Rollback,
 }
@@ -70,6 +71,7 @@ impl State {
             "verify" => Step::Verify,
             "results" => Step::Results,
             "dialog" => Step::Dialog,
+            "notice" => Step::Notice,
             "import" => Step::Import,
             "rollback" => Step::Rollback,
             _ => return None,
@@ -106,6 +108,7 @@ impl State {
             ),
             Step::Verify => l.t("Eingaben werden zurückgelesen", "Rilettura dei dati"),
             Step::Results => l.t("Ergebnisse werden verglichen", "Confronto dei risultati"),
+            Step::Notice => l.t("Meldung in Excel prüfen", "Verificare il messaggio in Excel"),
             Step::Dialog => l.t(
                 "Export in Excel abschließen",
                 "Completare l’esportazione in Excel",
@@ -140,14 +143,15 @@ impl Progress {
             }
             ui.add_space(12.);
             let tip=match q.step{
+                Step::Notice=>l.t("Bitte die Meldung in Excel lesen. Die Übertragung wartet, bis das Dialogfenster geschlossen ist.","Leggere il messaggio in Excel. Il trasferimento attende la chiusura della finestra di dialogo."),
                 Step::Import=>l.t("Im Fenster von ProCasaClima die angezeigte Datei wählen. Die Hinweise in Excel prüfen und die Mappe geöffnet lassen.","Nella finestra di ProCasaClima scegliere il file indicato. Controllare i messaggi in Excel e lasciare aperto il progetto."),
-                Step::Dialog=>l.t("In Excel den Zielordner wählen und die Abschlussmeldung prüfen.","In Excel scegliere la destinazione e verificare il messaggio finale."),
-                Step::Fill|Step::Calculate=>l.t("Excel kann zwischen den Eingaben neu rechnen. Die Mappe bis zum Abschluss der Prüfung geöffnet lassen und erst danach speichern.",
-                    "Excel può ricalcolare i valori durante il trasferimento. Tenere aperta la cartella e salvarla solo al termine della verifica."),
+                Step::Dialog=>l.t("In Excel einen neuen Ordner ohne Dateiendung benennen. Die XLSX liegt anschließend darin.","In Excel indicare il nome di una nuova cartella senza estensione. Il file XLSX verrà salvato al suo interno."),
+                Step::Fill|Step::Calculate=>l.t("Excel und die Bearbeitungsleiste sichtbar lassen. Während der Übertragung keine Zellen bearbeiten. Erst nach der Prüfung speichern.",
+                    "Lasciare visibili Excel e la barra della formula. Durante il trasferimento non modificare celle. Salvare solo dopo la verifica."),
                 _=>l.t("Die Mappe in Excel geöffnet lassen und während der Prüfung nicht bearbeiten.",
                         "Lasciare aperta la cartella in Excel senza modificarla durante la verifica.")
             };
-            note(ui,tip,q.step==Step::Rollback);
+            note(ui,tip,matches!(q.step, Step::Rollback | Step::Notice));
         });
     }
     pub fn run(&self, cmd: &mut Command, dir: &std::path::Path) -> anyhow::Result<()> {
@@ -197,6 +201,7 @@ mod tests {
     fn actual_counts_only() {
         let q = State::parse(b"KH-STATUS fill 375 906\r\n").unwrap();
         assert_eq!((q.step, q.done, q.total), (Step::Fill, 375, 906));
+        assert_eq!(State::parse(b"KH-STATUS notice 0 0").unwrap().step, Step::Notice);
         for line in [
             "",
             "KH-STATUS unknown 1 4",

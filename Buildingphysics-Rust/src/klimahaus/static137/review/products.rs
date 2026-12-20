@@ -392,6 +392,29 @@ pub struct Decision {
     pub answer: Option<bool>,
     pub outcome: Outcome,
 }
+impl Review {
+    /// Distinguish a computed score from the evidence check. An unverified
+    /// inventory keeps its open status even when Excel returns a number.
+    pub fn icc_summary(&self, l: Lang) -> Option<String> {
+        let check = self.checks.iter().find(|q| q.id == "nature-icc")?;
+        let data = self.products.as_ref()?;
+        let score = data.score("L53")?;
+        if !data.reconciled || !score.is_finite() {
+            return None;
+        }
+        let sign = if score > 250. { ">" } else { "≤" };
+        let mut label = format!(
+            "Nature · ICC {} {sign} 250 {}",
+            l.num(score, 0),
+            l.t("Punkte", "punti")
+        );
+        if self.preliminary || matches!(check.outcome, Outcome::Missing | Outcome::Review) {
+            label.push_str(l.t(" · Vorprüfung", " · Verifica preliminare"));
+        }
+        Some(label)
+    }
+}
+
 impl Summary {
     pub fn score(&self, key: &str) -> Option<f64> {
         self.values.get(key).copied()

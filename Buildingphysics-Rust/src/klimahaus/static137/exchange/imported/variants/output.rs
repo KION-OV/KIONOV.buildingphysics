@@ -8,7 +8,7 @@ use roundtrip::{Cell, ResultRow};
 fn summary(side: &Side) -> serde_json::Value {
     let a = side.audit();
     let r = &side.report;
-    serde_json::json!({
+    let mut summary = serde_json::json!({
         "project": r.project, "export_layout":r.layout, "export_version": r.version,
         "original_sha256": a.original_sha256, "export_sha256": r.export_sha256,
         "import_sha256": r.import_sha256, "xlsx_errors":r.errors,
@@ -17,7 +17,11 @@ fn summary(side: &Side) -> serde_json::Value {
         "export_differences":a.export_differences, "equal":a.equal, "different":a.different,
         "empty":a.empty, "errors":a.errors, "cache_differences":a.cache_differences,
         "cache_missing":a.cache_missing, "pv_area_missing_from_export": a.pv_area_missing_from_export,
-    })
+    });
+    if let Some(w) = &a.weather {
+        summary["weather"] = serde_json::json!(w);
+    }
+    summary
 }
 
 fn raw(cell: &Cell) -> String {

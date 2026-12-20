@@ -1,6 +1,6 @@
 //! Windows-only hand-off to the operator's open, blank 1.3.7 project.
-//! The official picker stays visible. Only an explicit second option may fill
-//! missing original texts. Never grant trust or save the operator's project.
+//! The official picker stays visible. The optional original comparison
+//! can reload the station and fill missing labels. No trust or save action.
 use super::super::super::super::{bridge_command, excel};
 use super::*;
 use anyhow::{Context, ensure};
@@ -54,8 +54,8 @@ impl TextReview {
                 "kh-text-enable",
                 "FileSpreadsheet",
                 l.t(
-                    "Fehlende Texte mit dem Original abgleichen",
-                    "Confronta i testi mancanti con l’originale",
+                    "Klimastation und Texte mit dem Original abgleichen",
+                    "Confronta stazione e testi con l’originale",
                 ),
             ) {
                 self.enabled = true;
@@ -122,8 +122,29 @@ impl TextReview {
             l.t("Zu prüfende Textfelder", "Campi di testo da verificare"),
             n.to_string(),
         );
-        text(ui,l.t("Nach IMPORTA prüft KIONOV alle Eingaben und 154 Kennwerte. Nur leere Felder für Bauteilnamen und leere Originaltexte werden bei Bedarf ergänzt.",
-            "Dopo IMPORTA KIONOV verifica i dati e 154 risultati. Se necessario completa solo le celle vuote con i nomi delle strutture e i testi vuoti dell’originale."));
+        if let Some(weather) = &plan.weather {
+            pair(ui, l.t("Standort", "Località"), weather.summary(l));
+            text(ui, l.t(
+                "Bleibt nach IMPORTA das Stundenklima der Vorlage stehen, lädt ProCasaClima die Station über den unveränderten Höhenversatz neu. KIONOV prüft jede der 8.760 Stunden.",
+                "Se dopo IMPORTA rimangono i dati orari del modello, ProCasaClima ricarica la stazione con lo stesso dislivello. KIONOV verifica tutte le 8.760 ore.",
+            ));
+        }
+        let available = plan.available();
+        if available < 154 {
+            note(
+                ui,
+                &format!(
+                    "{} · {} / 154",
+                    l.t("Im Original verfügbar", "Disponibili nell’originale"),
+                    available
+                ),
+                true,
+            );
+        }
+        text(ui, l.t(
+            "KIONOV prüft alle Eingaben und 154 Ergebnisfelder. Leere Ergebnisse und Excel-Fehler müssen mit dem Original übereinstimmen. Ergänzt werden nur fehlende Bauteilnamen und leere Originaltexte.",
+            "KIONOV verifica tutti i dati e 154 campi di risultato. I valori vuoti e gli errori Excel devono coincidere con l’originale. Vengono completati solo i nomi mancanti delle strutture e i testi vuoti dell’originale.",
+        ));
         ui.collapsing(l.t("Textfelder anzeigen", "Mostra campi di testo"), |ui| {
             for (k, v) in &plan.labels {
                 pair(ui, k, v);
@@ -278,6 +299,34 @@ mod tests {
             None,
             excel::Progress::default(),
         )?;
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "interactive IMPORTA, only in a freshly registered synthetic recipient"]
+    fn operator_import_design_export() -> anyhow::Result<()> {
+        let variant = std::env::var("KIONOV_KH_DESIGN_VARIANT")?;
+        ensure!(matches!(variant.as_str(), "A" | "B"), "A / B");
+        let target = PathBuf::from(std::env::var_os("KIONOV_KH_DESIGN_RECIPIENT").context("XLSM")?);
+        let xlsx = PathBuf::from(std::env::var_os("KIONOV_KH_DESIGN_EXPORT").context("XLSX")?);
+        let pin = std::env::var("KIONOV_KH_DESIGN_SHA256")?;
+        let t = Template::load(None)?;
+        let r = route::check(&t, &xlsx)?;
+        ensure!(
+            r.excel_import
+                && r.project == format!("KIONOV Hof Entwurf {variant}")
+                && r.export_sha256 == pin
+                && xlsx.file_name().and_then(|s| s.to_str())
+                    == Some(format!("{}_EXPORT.xlsx", r.project).as_str())
+                && target.file_name().and_then(|s| s.to_str())
+                    == Some(format!("KIONOV Hof Empfang {variant}.xlsm").as_str())
+                && store::file_hash(&target)? == t.sha256,
+            "Entwurf · ESPORTA / IMPORTA"
+        );
+        // Preserve the macro result without any optional text completions.
+        let added = run(&t, &xlsx, &pin, &target, None, excel::Progress::default())?;
+        assert_eq!(added, 0);
+        println!("BP-DESIGN-IMPORTA-{variant} {} {} OK", r.direct, r.decoded);
         Ok(())
     }
 

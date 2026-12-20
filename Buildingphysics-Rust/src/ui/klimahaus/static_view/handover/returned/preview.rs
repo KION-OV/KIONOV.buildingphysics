@@ -1,4 +1,5 @@
 use super::*;
+use imported::checklist::{money, result_code};
 use imported::roundtrip::preview::{Preview, Source};
 
 fn label(source: Source, l: Lang) -> &'static str {
@@ -24,7 +25,9 @@ pub(super) fn lost_inputs(ui: &mut Ui, rep: &Report, l: Lang) {
         .fields
         .iter()
         .filter_map(|f| {
-            let source = f.missing_declaration(rep.layout)?;
+            let source = f
+                .missing_declaration(rep.layout)
+                .or_else(|| f.exported_declaration(rep.layout))?;
             Some(format!("{}   {}", label(source, l), cell(&f.original, l)))
         })
         .collect::<Vec<_>>();
@@ -85,16 +88,17 @@ pub(super) fn steps(ui: &mut Ui, l: Lang, full: &imported::roundtrip::Audit, p: 
         return;
     }
     if let Some(cost) = &full.costs
+        && cost.original > 0
         && let (Some(a), Some(b)) = (cost.original_total, cost.imported_total)
     {
         text(
             ui,
             &format!(
-                "{}   {} €   ·   {}   {} €",
+                "{}   {}   ·   {}   {}",
                 l.t("Original", "Originale"),
-                l.num(a, 2),
+                money(Some(a), l),
                 l.t("Import", "Importazione"),
-                l.num(b, 2)
+                money(Some(b), l)
             ),
         );
     }
@@ -114,27 +118,38 @@ pub(super) fn steps(ui: &mut Ui, l: Lang, full: &imported::roundtrip::Audit, p: 
                     3
                 )
             ),
+            Source::XlsxPublicUse => format!(
+                "+ {}   {}",
+                l.t(
+                    "Öffentliche Nutzung · XLSX E42 → J6",
+                    "Uso pubblico · XLSX E42 → J6"
+                ),
+                value(&change.map(|c| c.value.clone()), l)
+            ),
             Source::PublicUse | Source::RenewableFactor | Source::EfficientDistrict => format!(
                 "+ {}   {}",
                 label(stage.source, l),
                 value(&change.map(|c| c.value.clone()), l)
             ),
-            Source::Area => format!(
+            Source::Area | Source::XlsxArea => format!(
                 "+ {}   {} m²",
-                l.t("PV-Fläche J40", "Superficie FV J40"),
+                if stage.source == Source::XlsxArea {
+                    l.t(
+                        "PV-Fläche · XLSX C19 → J40",
+                        "Superficie FV · XLSX C19 → J40",
+                    )
+                } else {
+                    l.t("PV-Fläche J40", "Superficie FV J40")
+                },
                 l.num(change.and_then(|c| c.value.number()).unwrap_or_default(), 4)
             ),
         };
-        let result = if stage.source == Source::Area {
-            stage
-                .item("pv_verification")
-                .map(|r| match cell(&r.value, l).to_lowercase().as_str() {
-                    "soddisfatto" => l.t("G45 · PV erfüllt", "G45 · FV soddisfatto").to_owned(),
-                    "non soddisfatto" => l
-                        .t("G45 · PV nicht erfüllt", "G45 · FV non soddisfatto")
-                        .to_owned(),
-                    _ => cell(&r.value, l),
-                })
+        let result = if matches!(stage.source, Source::Area | Source::XlsxArea) {
+            stage.item("pv_verification").map(|r| {
+                let raw = cell(&r.value, l);
+                let status = result_code(&r.id, &raw, l).unwrap_or(&raw);
+                format!("G45 · {} · {status}", l.t("PV", "FV"))
+            })
         } else if matches!(
             stage.source,
             Source::RenewableFactor | Source::EfficientDistrict
@@ -143,7 +158,7 @@ pub(super) fn steps(ui: &mut Ui, l: Lang, full: &imported::roundtrip::Audit, p: 
                 .item("renewable")
                 .and_then(|r| r.value.value.as_ref()?.number())
                 .map(|x| format!("{} {} kWh/a", l.t("erneuerbar", "rinnovabile"), l.num(x, 2)))
-        } else if stage.source == Source::PublicUse {
+        } else if matches!(stage.source, Source::PublicUse | Source::XlsxPublicUse) {
             Some(format!(
                 "{} {}",
                 stage.different,
@@ -153,7 +168,7 @@ pub(super) fn steps(ui: &mut Ui, l: Lang, full: &imported::roundtrip::Audit, p: 
             stage
                 .item("global_cost")
                 .and_then(|r| r.value.value.as_ref()?.number())
-                .map(|x| format!("{} €", l.num(x, 2)))
+                .map(|x| money(Some(x), l))
         };
         text(
             ui,

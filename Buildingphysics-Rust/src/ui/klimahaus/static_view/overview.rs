@@ -531,6 +531,11 @@ impl App {
                     &p.site.city,
                 );
                 text(ui, &r.elevation.summary(l));
+                if let Some(w) = &r.weather {
+                    text(ui, &w.summary(l));
+                } else {
+                    note(ui, l.t("Statik mit Stundenwerten der Vorlage. Unter Klimastandort und Nutzung die Stationsdatei prüfen.", "Calcolo statico con i dati orari del modello. Verificare il file della stazione in Località climatica e uso."), true);
+                }
                 if let Some(problem) = r.elevation.issue() {
                     note(ui, &kh::issue(l, problem), true);
                 }

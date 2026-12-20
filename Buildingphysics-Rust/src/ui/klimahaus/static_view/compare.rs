@@ -393,6 +393,7 @@ impl Verify {
         } else if let Some((dir, report)) = &self.result {
             let strip = boxat(r.left(), r.top(), r.width(), 39.);
             let mut u = sub(ui, strip, "kh-137-check-results");
+            let climate_changed = report.weather.as_ref().is_some_and(|w| !w.matches());
             let deviations = report.deviations + report.extra.len() + report.caption_count();
             let cell_diff = report.cells.as_ref().map_or(0, |a| a.total.differences());
             let mut status = format!(
@@ -404,7 +405,9 @@ impl Verify {
                 l.t("Ergebnisse", "risultati"),
             );
             if deviations > 0
-                || (cell_diff == 0 && report.structure.as_ref().is_some_and(|s| s.matches()))
+                || (!climate_changed
+                    && cell_diff == 0
+                    && report.structure.as_ref().is_some_and(|s| s.matches()))
             {
                 status.push_str(&format!(
                     " · {} {}",
@@ -436,6 +439,12 @@ impl Verify {
                     f.differences()
                 );
             }
+            if climate_changed {
+                status = format!(
+                    "{} · {status}",
+                    l.t("Stundenklima prüfen", "Verificare il clima orario")
+                );
+            }
             if dir.as_os_str().is_empty() {
                 text(&mut u, &status);
             } else if row(&mut u, "kh-137-open", "Folder", &status) {
@@ -449,6 +458,35 @@ impl Verify {
                 r.min.y += 41.;
             }
             let mut rows = Vec::new();
+            if let Some(w) = &report.weather {
+                let name = w
+                    .profile
+                    .as_ref()
+                    .map(|p| p.source.station.as_str())
+                    .unwrap_or_else(|| l.t("Vorlage", "Modello"));
+                rows.push(vec![
+                    format!("{} · {name}", l.t("Stundenklima", "Clima orario")),
+                    format!("{} h", w.hours),
+                    format!(
+                        "{} h {}",
+                        w.hours.saturating_sub(w.changed),
+                        l.t("gleich", "uguali")
+                    ),
+                    if w.matches() {
+                        "=".into()
+                    } else {
+                        format!("{} h", w.changed)
+                    },
+                ]);
+                if let Some((h, range)) = w.first_difference() {
+                    rows.push(vec![
+                        l.t("Erste Abweichung", "Prima differenza").into(),
+                        format!("{} {h}", l.t("Stunde", "Ora")),
+                        range,
+                        "!".into(),
+                    ]);
+                }
+            }
             if !report.annual_complete {
                 rows.push(vec![
                     l.t("Jahresbilanz unvollständig", "Bilancio annuale incompleto")

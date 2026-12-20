@@ -87,6 +87,12 @@ impl Editor {
     pub(super) fn pending(&self, s: &Study) -> super::pending::Owners {
         super::pending::Owners::from_drafts(s, &self.variants, |d, _| d.dirty())
     }
+    pub(super) fn show_score(&mut self, s: &Study) {
+        let d = self.variants.entry(key(s)).or_default();
+        d.tab = 0;
+        d.focus(None);
+    }
+
     pub(super) fn product(&mut self, s: &Study, product: &str) {
         let d = self.variants.entry(key(s)).or_default();
         d.tab = 1;

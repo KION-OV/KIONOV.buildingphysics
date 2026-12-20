@@ -62,10 +62,12 @@ def checked_total(trip, key):
 
 def check_summary(data, side, report):
     trip = report["roundtrip"]
+    check_trial(report)
     s = data[side]
     require(s["project"] == report["project"] and s["export_layout"] == report["layout"],
             f"{side} source")
     require(s["xlsx_errors"] == report["errors"], f"{side} XLSX errors")
+    require(s.get("weather") == trip.get("weather"), f"{side} hourly climate")
     for key in ["template_sha256", "export_sha256", "import_sha256"]:
         require((data if key == "template_sha256" else s)[key] == report[key], key)
     for key in ["original_sha256", "changed", "different", "empty", "equal", "errors",
@@ -144,6 +146,76 @@ def same_cell(a, b):
     return type(x) is type(y) and x == y
 
 
+def check_trial(document):
+    """Tie cumulative local results to the reported inputs without trusting the labels."""
+    trip = document["roundtrip"]
+    trial = trip.get("preview")
+    if trial is None:
+        return
+    require(trial["schema"] == "kionov.klimahaus.import-preview/1"
+            and trial["written"] is False and trial["approved"] is False, "local trial")
+    fields = {f["xlsm"]: f for f in trip["fields"]}
+    slots = set()
+    added = {}
+    solar = "Solaranlage - Impianti solari!"
+    declarations = {"xlsx_public_use": ("Objektdaten - dati dell'oggetto!J6", "Daten!E42"),
+                    "xlsx_area": (solar + "J40", solar + "C19")}
+    for change in trial["changes"]:
+        key, src = change["xlsm"], change["source"]
+        require(key in fields and key not in slots, f"trial field {key}")
+        slots.add(key)
+        f = fields[key]
+        require(f["state"] == "different" and f["received"] == {"value": None}
+                and f["xlsx"] == change["xlsx"], f"trial destination {key}")
+        if src in declarations or src == "transfer":
+            require(f["export_status"] == "equal" and f["sent"] is not None
+                    and same_cell(f["original"], f["sent"]), f"trial export {key}")
+            source = f["sent"]
+            if src in declarations:
+                value = source.get("value")
+                valid = type(value) is bool if src == "xlsx_public_use" else (
+                    number(source) is not None and value > 0)
+                require(document["layout"] == "excel" and valid and f["original"] == source
+                        and (key, f["xlsx"]) == declarations[src], f"trial declaration {key}")
+            else:
+                require(isinstance(f["xlsx"], str) and f["xlsx"].startswith("Costi-Benefici!"),
+                        f"trial cost {key}")
+        else:
+            require(document["layout"] == "launcher" and src in {
+                "area", "market_rate", "public_use", "renewable_factor", "efficient_district"
+            }, f"original-only trial {key}")
+            source = f["original"]
+        value = change["value"]
+        require(value is not None and not source.get("error")
+                and same_cell({"value": value}, source) and value == source["value"],
+                f"trial value {key}")
+        added[src] = added.get(src, 0) + 1
+
+    order = ("transfer", "market_rate", "area", "xlsx_area", "renewable_factor",
+             "efficient_district", "public_use", "xlsx_public_use")
+    sequence = [src for src in order if src in added]
+    steps = trial["stages"]
+    require([s["source"] for s in steps] == sequence[:len(steps)]
+            and (len(steps) == len(sequence) or trial["blocked"]), "trial sequence")
+    for step in steps:
+        require(step["added"] == added[step["source"]], "trial changes")
+        require(len(step["readings"]) == len(trip["results"]), "trial readings")
+        counts = {"equal": 0, "different": 0, "errors": 0, "empty": 0}
+        for row, metric in zip(step["readings"], trip["results"], strict=True):
+            original = metric["original"]["calculated"]
+            state = "different"
+            if same_cell(original, row["value"]):
+                if original.get("error"):
+                    state = "error"
+                elif original["value"] in ("", None):
+                    state = "empty"
+                else:
+                    state = "equal"
+            require(row["id"] == metric["id"] and row["state"] == state, f"trial {metric['id']}")
+            counts["errors" if state == "error" else state] += 1
+        require(all(step[key] == n for key, n in counts.items()), "trial counts")
+
+
 def expected_cells(document, role):
     """Resolve report addresses before reading the matching workbook."""
     trip = document["roundtrip"]
@@ -188,8 +260,13 @@ def check_sheet_values(content, document, role):
         sheet, cell = key.rsplit("!", 1)
         wanted.setdefault(sheet, {})[cell] = key
     errors, found = {}, set()
+    station = "Clima Provinz (h)"
+    hourly = {}
     with ZipFile(BytesIO(content)) as book:
         sheets, strings = manifest(book)
+        if not export and (station in sheets or "weather" in document["roundtrip"]):
+            require(station in sheets, f"{role} hours sheet")
+            wanted.setdefault(station, {})
         require(wanted.keys() <= sheets.keys(), f"{role} sheets")
         if export:
             layout = {16: "launcher", 17: "excel"}.get(len(sheets))
@@ -205,6 +282,12 @@ def check_sheet_values(content, document, role):
                         continue
                     ref = el.get("r")
                     key = keys.get(ref)
+                    if (not export and sheet == station and ref and ref[0] in "EF"
+                            and ref[1:].isdigit() and 34 <= int(ref[1:]) <= 8793):
+                        require(ref not in hourly and el.find("{*}f") is None, f"{role} hours {ref}")
+                        kind, value = stored(el, strings)
+                        require(kind == "n" and math.isfinite(value), f"{role} hours {ref}")
+                        hourly[ref] = value
                     if export:
                         require(el.find("{*}f") is None, f"formula in XLSX {sheet}!{ref}")
                         if el.get("t") == "e":
@@ -223,6 +306,29 @@ def check_sheet_values(content, document, role):
     # Office can omit a blank input entirely. A cached empty string is distinct.
     for key in expected.keys() - found:
         require(key not in formulas and same_cell(expected[key], {}), f"{role} missing {key}")
+    if not export and station in wanted:
+        require(len(hourly) == 17520 and all(f"{c}{n}" in hourly for n in range(34, 8794) for c in "EF"),
+                f"{role} hours range")
+    return hourly
+
+
+def check_hours(before, after, data):
+    """Count changed pairs from the two input files, independently of formula caches."""
+    require(before.keys() == after.keys(), "hours missing")
+    if not before:
+        require(data is None, "hours missing")
+        return
+    changed = [n - 33 for n in range(34, 8794)
+               if any(not math.isclose(before[f"{c}{n}"], after[f"{c}{n}"],
+                                       abs_tol=1e-11, rel_tol=1e-13) for c in "EF")]
+    if data is None:
+        require(not changed, "hours omitted")
+        return
+    first = data["first_hour"]
+    require(type(data["hours"]) is int and data["hours"] == 8760
+            and type(data["changed"]) is int and data["changed"] == len(changed)
+            and (first is None if not changed else type(first) is int and first == changed[0]),
+            "hours count or first difference")
 
 
 def check_sources(sources, reports, pins):
@@ -237,7 +343,11 @@ def check_sources(sources, reports, pins):
         require(hashlib.sha256(content).hexdigest() == pin, f"workbook {i + 1}")
         side = "AB"[i // 3]
         try:
-            check_sheet_values(content, reports[i // 3], role)
+            values = check_sheet_values(content, reports[i // 3], role)
+            if role == "original":
+                before = values
+            elif role == "received":
+                check_hours(before, values, reports[i // 3]["roundtrip"].get("weather"))
         except ValueError as error:
             raise ValueError(f"{side} · {error}") from error
 
@@ -332,6 +442,20 @@ def check(folder, sources=None, pdf=False):
             text = "".join(page.get_text() for page in doc)
             require(all(pin in text for pin in pins + [data["template_sha256"]]), "PDF digests")
             require("D20" in text and "D22" in text and "R45" in text, "PDF cells")
+            for r in reports:
+                weather = r["roundtrip"].get("weather")
+                if weather is not None:
+                    require("Stundenklima" in text or "Clima orario" in text, "PDF hours")
+                    if weather["first_hour"] is not None:
+                        n = weather["first_hour"] + 33
+                        require(f"E{n}:F{n}" in text, "PDF first hour")
+            sources_in_trials = {step["source"] for report in reports
+                                 for step in report["roundtrip"].get("preview", {}).get("stages", [])}
+            if sources_in_trials & {"xlsx_area", "xlsx_public_use"}:
+                require("Lokale Probe" in text or "Prova locale" in text, "local trial in PDF")
+                for src, cells in (("xlsx_area", ("C19", "J40")), ("xlsx_public_use", ("E42", "J6"))):
+                    if src in sources_in_trials:
+                        require(all(cell in text for cell in cells), f"trial addresses {src}")
             require(("B − A" in text) == (kind == "variants"), "PDF comparison scope")
             marker = sum(cell["received"]["stored"].get("error") == "#NAME?"
                          for r in reports for cell in r["roundtrip"]["results"])

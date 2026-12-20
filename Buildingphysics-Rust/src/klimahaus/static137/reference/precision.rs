@@ -142,7 +142,7 @@ impl Precision {
                 *v = windows_decimal(*v);
             }
         }
-        let check = cells::control(t, &fields, reference)?;
+        let check = cells::control(t, &fields, reference, run.result.weather.as_ref())?;
         self.encoded = encoded;
         self.control_input_sha256 = Some(store::fingerprint(&fields));
         self.control = Some(check);

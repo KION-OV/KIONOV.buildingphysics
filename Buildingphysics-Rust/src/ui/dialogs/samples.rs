@@ -11,6 +11,8 @@ pub(in crate::ui) struct HousePicker {
     list: Option<PathBuf>,
     loading: Option<Receiver<Result<Study, String>>>,
     pick_list: bool,
+    group: usize,
+    station: bool,
 }
 
 impl App {
@@ -22,6 +24,9 @@ impl App {
                 year,
                 use_year: year.is_some(),
                 list: HouseExample::ventilation_list(),
+                station: crate::klimahaus::static137::find_template()
+                    .and_then(|f| f.parent().map(|p| p.join("clima/clima_Bolzano.csv")))
+                    .is_some_and(|p| p.is_file()),
                 ..Default::default()
             };
         }
@@ -114,12 +119,22 @@ impl App {
                 return Ok(());
             }
         } else {
+            if chip(
+                ui,
+                &[
+                    l.t("Beispiele", "Esempi"),
+                    l.t("Planungsstudien", "Studi di progetto"),
+                ],
+                &mut picker.group,
+                "kh-house-group",
+            ) {
+                self.problem.clear();
+            }
             text(ui,l.t(
-                "Haus am Hof in Bozen · Je zwei Varianten mit vier Personen. Die Beispiele öffnen sich als Kopie. Die Jahresrechnung benötigt die lokale ProCasaClima-Vorlage 1.3.7.",
-                "Casa al maso a Bolzano · Due varianti con quattro persone. Gli esempi si aprono come copie. Il calcolo annuale richiede il modello locale ProCasaClima 1.3.7."
+                "Haus am Hof · Bozen · Zwei Varianten für vier Personen. Alle Studien öffnen als Kopie.",
+                "Casa al maso · Bolzano · Due varianti per quattro persone. Gli studi si aprono come copie."
             ));
-            ui.add_space(6.);
-            for (demo, id, icon, title) in [
+            let original = [
                 (
                     HouseExample::Residential,
                     "kh-sample-house",
@@ -162,12 +177,65 @@ impl App {
                         "CasaClima R · Basamento e ponti termici",
                     ),
                 ),
-            ] {
+            ];
+            let planning = [
+                (
+                    HouseExample::Exterior,
+                    "kh-sample-exterior",
+                    "Layers",
+                    l.t("Außenmaße und Gebäudehülle", "Misure esterne e involucro"),
+                ),
+                (
+                    HouseExample::Design,
+                    "kh-sample-design",
+                    "sun",
+                    l.t("Entwurf mit Sonnenschutz", "Progetto con schermature"),
+                ),
+                (
+                    HouseExample::Engineering,
+                    "kh-sample-engineering",
+                    "wind",
+                    l.t(
+                        "Fachplanung mit Anlagen und Kosten",
+                        "Progetto con impianti e costi",
+                    ),
+                ),
+                (
+                    HouseExample::Balance,
+                    "kh-sample-balance",
+                    "ClipboardList",
+                    l.t(
+                        "Fachplanung mit Nature und Wasser",
+                        "Progetto con Nature e acqua",
+                    ),
+                ),
+            ];
+            let choices = if picker.group == 0 {
+                &original[..]
+            } else {
+                &planning[..]
+            };
+            for (demo, id, icon, title) in choices {
                 if row(ui, id, icon, title) {
-                    selected = Some(demo);
+                    selected = Some(demo.clone());
                 }
             }
-            if row(
+            if picker.group == 1 {
+                heading(ui, l.t("Jahresbilanz", "Bilancio annuale"));
+                ui.checkbox(
+                    &mut picker.station,
+                    l.t(
+                        "Stationsdaten für Bozen aus ProCasaClima 1.3.7 laden",
+                        "Carica i dati orari di Bolzano da ProCasaClima 1.3.7",
+                    ),
+                );
+                if !picker.station {
+                    text(ui,l.t(
+                        "Ohne Klimadatei verwendet die Jahresbilanz die Werte der lokalen Vorlage.",
+                        "Senza file climatico il bilancio annuale usa i dati del modello locale.",
+                    ));
+                }
+            } else if row(
                 ui,
                 "kh-sample-air",
                 "wind",
@@ -221,6 +289,7 @@ impl App {
                 l.t("Lauf zuerst beenden", "Terminare il calcolo")
             );
             let weather = picker.use_year.then(|| self.study.project.weather.clone());
+            let use_station = picker.group == 1 && picker.station;
             let (tx, rx) = mpsc::channel();
             let ctx = ui.ctx().clone();
             std::thread::Builder::new()
@@ -229,9 +298,14 @@ impl App {
                 .spawn(move || {
                     let result = demo
                         .detached(weather)
-                        .map(|mut study| {
+                        .and_then(|mut study| {
                             study.lang = l;
-                            study
+                            if use_station {
+                                use crate::klimahaus::static137::{Template, climate};
+                                let t = Template::load(None)?;
+                                climate::bind(&mut study, &t)?;
+                            }
+                            Ok(study)
                         })
                         .map_err(|e| format!("{e:#}"));
                     let _ = tx.send(result);

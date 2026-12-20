@@ -30,6 +30,61 @@ function Get-KlimaHausPlanNumber {
     }
     return $exact
 }
+# Both adapters resolve the same local resource. Only the macro-disabled
+# read-only draft needs a write to E:F. In the Launcher, VBA loads the hours.
+function Get-KlimaHausStationHours($Document,[string]$Directory) {
+    $record=$Document.PSObject.Properties['Stundenklima']
+    if ($null -eq $record) {return}
+    $name=$record.Value.source.station
+    $digest=$record.Value.source.sha256
+    $height=[double]$record.Value.correction_m
+    if ($name -isnot [string] -or $name.Length -gt 100 -or $name -cne $name.Trim() -or
+        $name -cnotmatch "^[\p{L} '-]+$" -or $name -eq 'User' -or
+        $digest -cnotmatch '^[a-f0-9]{64}$' -or [double]::IsNaN($height) -or
+        [math]::Abs($height) -gt 19000 -or $Directory.StartsWith('\\')) {throw 'Klima / Clima'}
+    $file=Get-Item -LiteralPath (Join-Path $Directory "clima_$name.csv")
+    if ($file.Length -gt 2MB -or $file.Attributes -band [IO.FileAttributes]::ReparsePoint -or
+        $file.Directory.Attributes -band [IO.FileAttributes]::ReparsePoint) {throw 'Klima / Clima'}
+    $raw=[IO.File]::ReadAllBytes($file.FullName)
+    $sha=[Security.Cryptography.SHA256]::Create()
+    try { $actual=[BitConverter]::ToString($sha.ComputeHash($raw)).Replace('-','') } finally { $sha.Dispose() }
+    if ($actual -ne $digest) {throw 'Klima / Clima - SHA256'}
+    $rows=[Array]::CreateInstance([object],[int[]]@(8760,2))
+    $reader=[IO.StringReader]::new([Text.Encoding]::UTF8.GetString($raw).TrimStart([char]0xfeff))
+    $culture=[Globalization.CultureInfo]::InvariantCulture
+    $month=1
+    try {
+        for ($i=0;$i -lt 8760;$i++) {
+            $line=$reader.ReadLine()
+            $n=$i+1
+            if ($n -in 744,1440,2184,2904,3648,4368,5112,5856,6576,7320,8040) {$month++}
+            if ($null -eq $line) {throw 'Klima / Clima - 8760'}
+            $v=$line.Split(';')
+            if ($v.Length -ne 26 -or $v[0] -cne [string]$month -or $v[1] -cne [string]$n) {throw "Klima / Clima - $n"}
+            $a=[double]::Parse($v[2].Replace(',','.'),[Globalization.NumberStyles]::Float,$culture)
+            $b=[double]::Parse($v[3].Replace(',','.'),[Globalization.NumberStyles]::Float,$culture)
+            if ([double]::IsNaN($a) -or [double]::IsNaN($b) -or [math]::Abs($a) -gt 100 -or
+                $b -lt -0.01 -or $b -gt 0.1) {throw "Klima / Clima - $n"}
+            $rows[$i,0]=$a-0.0065*$height
+            $rows[$i,1]=$b
+        }
+        if ($null -ne $reader.ReadLine()) {throw 'Klima / Clima - 8760'}
+    } finally { $reader.Dispose() }
+    return ,$rows
+}
+function Assert-KlimaHausStationHours($Expected,$Cells) {
+    if ($Cells.CountLarge -ne 17520 -or $Cells.Locked -ne $false -or
+        $Cells.HasFormula -ne $false -or $Cells.MergeCells -ne $false) {throw 'Klima / Clima - E34:F8793'}
+    $values=$Cells.Value2
+    for ($i=0;$i -lt 8760;$i++) {
+        for ($j=0;$j -lt 2;$j++) {
+            $v=$values.GetValue(($i+1),($j+1))
+            if ($v -isnot [double] -or [double]::IsNaN($v) -or [math]::Abs(($v - $Expected.GetValue($i,$j))) -gt 1e-11) {
+                throw "Klima / Clima - $($i+1) / 8760 - Standort und Makros pruefen / Verificare localita e macro"
+            }
+        }
+    }
+}
 $Vorlage = (Get-Item -LiteralPath $Vorlage).FullName
 $Plan = (Get-Item -LiteralPath $Plan).FullName
 $Ausgabe = [IO.Path]::GetFullPath($Ausgabe)
@@ -72,6 +127,7 @@ $copy = Join-Path $Ausgabe 'KIONOV-Entwurf.xlsm'
 $excel = $null
 $book = $null
 $owner = $false
+$hours=Get-KlimaHausStationHours $planDoc (Join-Path (Split-Path -Parent $Vorlage) 'clima')
 $filter = $null
 # Office sometimes rejects a call before it has entered Excel. Let OLE wait
 # for a bounded time instead of replaying the PowerShell assignment or save.
@@ -203,6 +259,13 @@ try {
         else { $cell.Value2 = [double]$v }
         if ($cell.HasFormula -ne $false) { throw "Formel / Formula $key" }
     }
+    if ($null -ne $hours) {
+        $range=$book.Worksheets.Item('Clima Provinz (h)').Range('E34:F8793')
+        if ($range.CountLarge -ne 17520 -or $range.Locked -ne $false -or
+            $range.HasFormula -ne $false -or $range.MergeCells -ne $false) {throw 'Klima / Clima'}
+        $range.Value2=$hours
+        Assert-KlimaHausStationHours $hours $range
+    }
     $excel.Calculation = -4105
     $excel.CalculateFullRebuild()
     [void](Wait-Calculation $Vorlage)
@@ -211,6 +274,9 @@ try {
     $book.Close($false)
     $book = $null
     $book = Open-Calculation $copy
+    if ($null -ne $hours) {
+        Assert-KlimaHausStationHours $hours $book.Worksheets.Item('Clima Provinz (h)').Range('E34:F8793')
+    }
     foreach ($key in $changes.Keys) {
         $cell = Get-Cell $key
         $expected = $changes[$key]

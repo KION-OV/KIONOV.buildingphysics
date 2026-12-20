@@ -31,6 +31,8 @@ pub struct Supplement {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct File {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    weather: Option<climate::Profile>,
     schema: String,
     version: String,
     layout: Layout,
@@ -46,7 +48,7 @@ struct File {
 
 impl File {
     fn seal(&self) -> String {
-        store::fingerprint(&(
+        let base = store::fingerprint(&(
             &self.schema,
             &self.version,
             self.layout,
@@ -57,7 +59,12 @@ impl File {
             &self.inputs_sha256,
             self.formulas,
             &self.supplements,
-        ))
+        ));
+        if let Some(w) = &self.weather {
+            store::fingerprint(&(base, w))
+        } else {
+            base
+        }
     }
     fn check(&self, t: &Template, export: &Export) -> Result<()> {
         ensure!(
@@ -117,6 +124,8 @@ pub struct Reading {
 
 #[derive(Serialize)]
 pub struct Report {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weather: Option<climate::Profile>,
     pub schema: &'static str,
     pub version: &'static str,
     pub layout: Layout,
@@ -218,7 +227,8 @@ fn load_pair(
     let raw = store::read(path, 16)?;
     let file: File = serde_json::from_slice(&raw).context(FILENAME)?;
     file.check(t, export)?;
-    let inputs = Reconstruction::read(t, export, &file.supplements)?;
+    let mut inputs = Reconstruction::read(t, export, &file.supplements)?;
+    inputs.weather = file.weather.clone();
     ensure!(
         file.inputs_sha256 == store::fingerprint(&inputs.fields),
         "Eingaben geändert / Dati modificati · SHA-256"
@@ -280,10 +290,10 @@ fn readings(t: &Template, calc: &mut Calculation<'_>) -> Result<Vec<Reading>> {
 
 fn evaluate(
     t: &Template,
-    fields: &Fields,
+    inputs: &Reconstruction,
     original: Option<cells::SavedResults>,
 ) -> Result<(Vec<Reading>, usize)> {
-    let mut calc = t.evaluate(fields)?;
+    let mut calc = inputs.evaluate(t)?;
     let results = readings(t, &mut calc)?;
     let count = if let Some(saved) = original {
         let (audit, _) = saved.compare(&t.book, calc, false)?;
@@ -319,8 +329,9 @@ pub fn run(t: &Template, xlsx: &Path, source: &Source, out: &Path, l: Lang) -> R
             let (original_sha256, inputs, saved) = project(t, &export, path)?;
             let inputs_sha256 = store::fingerprint(&inputs.fields);
             let supplements = inputs.supplements();
-            let (readings, formulas) = evaluate(t, &inputs.fields, Some(saved))?;
+            let (readings, formulas) = evaluate(t, &inputs, Some(saved))?;
             let mut file = File {
+                weather: inputs.weather.clone(),
                 schema: SCHEMA.to_owned(),
                 version: VERSION.to_owned(),
                 layout: export.layout,
@@ -346,6 +357,7 @@ pub fn run(t: &Template, xlsx: &Path, source: &Source, out: &Path, l: Lang) -> R
             let replay = Reconstruction::read(t, &export, &decoded.supplements)?;
             ensure!(
                 file.inputs_sha256 == store::fingerprint(&replay.fields)
+                    && decoded.weather == inputs.weather
                     && inputs.fields == replay.fields,
                 "Begleitdatei unvollständig / File integrativo incompleto"
             );
@@ -353,7 +365,7 @@ pub fn run(t: &Template, xlsx: &Path, source: &Source, out: &Path, l: Lang) -> R
         }
         Source::Recalculate(path) => {
             let (raw, file, inputs) = load_pair(t, &export, path)?;
-            let (readings, formulas) = evaluate(t, &inputs.fields, None)?;
+            let (readings, formulas) = evaluate(t, &inputs, None)?;
             ensure!(
                 formulas == file.formulas,
                 "Abweichende Zahl der Formelwerte / Numero diverso di formule"
@@ -376,6 +388,7 @@ pub fn run(t: &Template, xlsx: &Path, source: &Source, out: &Path, l: Lang) -> R
     let inventory = inventory::Inventory::read(&export.book, &inputs.source)?;
     ensure!(inventory.assigned == inputs.supplied, "XLSX");
     let report = Report {
+        weather: inputs.weather.clone(),
         schema: "kionov.klimahaus.paired-export/1",
         version: VERSION,
         layout: export.layout,

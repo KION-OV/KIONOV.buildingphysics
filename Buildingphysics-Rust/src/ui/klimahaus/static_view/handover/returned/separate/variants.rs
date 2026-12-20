@@ -287,6 +287,9 @@ impl Review {
                     l.t("Kennwerte abweichend", "Risultati diversi"),
                     s.audit().different.to_string(),
                 );
+                if let Some(w) = &s.audit().weather {
+                    note(ui, &w.detail(l), !w.matches());
+                }
                 if let Some(costs) = &s.audit().costs {
                     pair(
                         ui,

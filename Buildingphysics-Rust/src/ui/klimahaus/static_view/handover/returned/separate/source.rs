@@ -285,7 +285,7 @@ impl Review {
         #[cfg(windows)]
         if r.excel_import {
             if self.completed {
-                if self.texts.ready.is_some() {
+                if let Some(source) = &self.texts.ready {
                     pair(
                         ui,
                         l.t("Ergänzte Texte", "Testi integrati"),
@@ -294,8 +294,16 @@ impl Review {
                     pair(
                         ui,
                         l.t("Übereinstimmende Kennwerte", "Risultati coincidenti"),
-                        "154 / 154",
+                        format!("{} / 154", source.plan.available()),
                     );
+                    if let Some(weather) = &source.plan.weather {
+                        pair(ui, l.t("Geprüftes Klima", "Clima verificato"), weather.summary(l));
+                    }
+                } else {
+                    note(ui, l.t(
+                        "Der Ortsname allein bestätigt die Klimadaten nicht. Prüfen Sie die Stundenwerte und die Bauteilnamen vor dem Speichern.",
+                        "Il nome della località non conferma i dati climatici. Controllare i dati orari e i nomi delle strutture prima di salvare.",
+                    ), true);
                 }
                 note(ui,l.t("Die direkt zugeordneten Eingaben stimmen überein. Das Projekt in Excel prüfen und selbst speichern. Dann unter „Original und Import“ die Kennwerte vergleichen.",
                     "I dati associati direttamente coincidono. Verificare e salvare il progetto in Excel, poi confrontare i risultati in «Originale e importazione»."),false);
@@ -330,7 +338,7 @@ impl Review {
                         ui,
                         "kh-importa",
                         if self.texts.ready.is_some() {
-                            l.t("IMPORTA und Texte ergänzen", "IMPORTA e completa i testi")
+                            l.t("IMPORTA mit Originalabgleich", "IMPORTA con confronto originale")
                         } else {
                             l.t("IMPORTA in Excel starten", "Avvia IMPORTA in Excel")
                         },

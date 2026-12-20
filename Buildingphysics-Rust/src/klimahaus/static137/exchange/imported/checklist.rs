@@ -17,10 +17,10 @@ impl Group {
         match self {
             Self::Preview(Source::Transfer) => 0,
             Self::Preview(Source::MarketRate) => 1,
-            Self::Preview(Source::Area) => 2,
+            Self::Preview(Source::Area | Source::XlsxArea) => 2,
             Self::Preview(Source::RenewableFactor) => 3,
             Self::Preview(Source::EfficientDistrict) => 4,
-            Self::Preview(Source::PublicUse) => 5,
+            Self::Preview(Source::PublicUse | Source::XlsxPublicUse) => 5,
             Self::Single(Kind::Types) => 6,
             Self::Single(Kind::Auxiliary) => 7,
             Self::Inspect => 8,
@@ -154,6 +154,15 @@ pub(crate) fn result_code(id: &str, value: &str, l: Lang) -> Option<&'static str
         }
         _ => None,
     }
+}
+
+pub(crate) fn money(v: Option<f64>, l: Lang) -> String {
+    let Some(v) = v else { return "–".to_owned() };
+    let cell = Cell::new(v.into());
+    let amount = numbers(&cell, &cell, "€", l)
+        .map(|pair| pair.0)
+        .unwrap_or_else(|| l.num(v, 2));
+    format!("{amount} €")
 }
 
 /// Paired display values for the results table in the app and PDF.

@@ -140,6 +140,9 @@ pub(crate) fn render(
         );
     }
     b.y += 5.;
+    if let Some(w) = &a.weather {
+        b.para(&w.detail(l), if w.matches() { DARK } else { AMBER });
+    }
     if a.changed > 0 {
         b.para(
             &format!(

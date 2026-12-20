@@ -151,6 +151,27 @@ fn basis(b: &mut Book, c: &Comparison, l: Lang) {
     }
 }
 
+fn trial(b: &mut Book, c: &Comparison, l: Lang) {
+    if !c.has_trial() {
+        return;
+    }
+    b.page(l.t("Lokale Probe", "Prova locale"));
+    b.para(Comparison::trial_intro(l), SLATE);
+    let head = Comparison::trial_head(l);
+    let widths = [242., 78., 72., 125.];
+    for (tag, side) in c.sides() {
+        b.sub(&format!("{tag}   ·   {}", side.report.project));
+        b.row(&head, &widths, true);
+        for line in side.trial_rows(l) {
+            b.wrapped_row_spacing(&head, &widths, &line.each_ref().map(String::as_str), 0., 6.);
+        }
+        b.y += 6.;
+        b.para(&side.trial_note(l), DARK);
+    }
+    b.para(l.t("Die Einzelberichte nennen die Quellen. Die lokale Probe ändert weder die gespeicherten Kosten noch das Ergebnis der Importprüfung.",
+        "Le relazioni individuali riportano le fonti. La prova locale lascia invariati i costi salvati e l’esito della verifica dell’importazione."), SLATE);
+}
+
 fn sources(b: &mut Book, c: &Comparison, l: Lang) {
     b.page(l.t("Quellen und Prüfsummen", "Fonti e impronte dei file"));
     b.para(l.t("SHA-256 der gelesenen Dateien. Zur Einzelprüfung die Berichte in den Ordnern A und B verwenden. Änderungen in einer Prüfkopie sind hier nicht eingerechnet.",
@@ -191,6 +212,7 @@ pub(crate) fn render(c: &Comparison, l: Lang) -> Result<Vec<u8>> {
     overview(&mut b, c, l);
     differences(&mut b, c, l);
     basis(&mut b, c, l);
+    trial(&mut b, c, l);
     sources(&mut b, c, l);
     b.finish()
 }

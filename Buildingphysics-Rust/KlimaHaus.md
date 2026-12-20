@@ -14,7 +14,7 @@ Unter **Pläne** kannst du Grundriss, Schnitt und Fassade direkt am Modell prüf
 
 ## Haus am Hof als eigene Kopie öffnen
 
-Unter **Öffnen → KlimaHaus-Beispiele** eine Studie wählen. Die App öffnet die Jahresbilanz von Variante B. Bei ungespeicherten Änderungen bleibt das bisherige Projekt bis zur Bestätigung geöffnet. Jede Studie startet ohne Projektpfad, hochgeladene Belege oder Excel-Referenz. Unter **Speichern** eine neue Datei anlegen. Die Originalvorlage bleibt unverändert.
+Unter **Öffnen → KlimaHaus-Beispiele** eine Studie wählen. Die App startet in der Jahresbilanz. Bei den Außenmaßen ist A ausgewählt, bei den anderen Beispielen B. Bei ungespeicherten Änderungen bleibt das bisherige Projekt bis zur Bestätigung geöffnet. Jede Studie startet ohne Projektpfad, hochgeladene Belege oder Excel-Referenz. Unter **Speichern** eine neue Datei anlegen. Die Originalvorlage bleibt unverändert.
 
 | Beispiel | Annahmen | Option für die Kommandozeile |
 | --- | --- | --- |
@@ -24,6 +24,22 @@ Unter **Öffnen → KlimaHaus-Beispiele** eine Studie wählen. Die App öffnet d
 | KlimaHaus R | Größere Sanierung erster Stufe, Bestand vor 2005, Kesselvergleich über 30 Jahre | `--kh-r-example` |
 | KlimaHaus R · Sockel und Wärmebrücken | R Solar mit detaillierter Bodenplatte F2 und konservativem Ansatz für 122 Anschlüsse | `--kh-r-a11-example` |
 | Nature mit zentraler Lüftung | Eine private Wohnung in Bozen, zwei unterschiedliche Betriebspunkte und Auslegung nach Raumvolumen | `--kh-nature-ventilation <Geräteliste>` |
+
+Unter **Planungsstudien** stehen vier weitere Variantenpaare zur Wahl. Haben die App und die lokale Vorlage Zugriff auf `clima/clima_Bolzano.csv`, ist **Stationsdaten für Bozen aus ProCasaClima 1.3.7 laden** vorausgewählt. Diese Option betrifft beide Varianten. Das Wetterjahr der separaten Stundenrechnung ist unabhängig davon wählbar.
+
+| Planungsstudie | Inhalt | Option für die Kommandozeile |
+| --- | --- | --- |
+| Außenmaße und Gebäudehülle | L-förmiges Wohnhaus, Geschossdecken und Bodenplatte | `--kh-exterior-example` |
+| Entwurf mit Sonnenschutz | Außenjalousien, Dämmung, Fenster, Nachtlüftung und PV | `--kh-design-example` |
+| Fachplanung mit Anlagen und Kosten | Wärmepumpe, Lüftung, Bauteilmengen und 30 Jahre Kosten | `--kh-engineering-example` |
+| Fachplanung mit Nature und Wasser | Dieselbe Planung mit Grundstück, Sanitärdaten und Ökobilanz über 100 Jahre | `--kh-balance-example` |
+
+Für eine neue lokale Kopie kann man die Bauteilstudie mit einem der vier Schalter öffnen. Zur Berechnung mit den [Stundenwerten aus der Station](#stundenklima-aus-procasaclima-verwenden) den Schalter `--kh-station-hours` ergänzen. Speichern und Export sind zwei Aufrufe.
+
+```powershell
+& $bp ./Beispiel/Bauteile.kionovbp --kh-balance-example --kh-station-hours --save ./Bilanz.kionovbp --de
+& $bp ./Bilanz.kionovbp --kh-dossier ./Bilanz-Mappe --de
+```
 
 Die Jahresbilanz in **Statik** verwendet den gewählten Klimastandort in der lokal lizenzierten ProCasaClima-Vorlage. Das separate Stundenmodell verteilt vier Personen rechnerisch gleichmäßig auf neun Zonen. Das mitgelieferte Wetter enthält nur einen Tag. Liegt im geöffneten Beispiel für Bozen ein bestätigtes vollständiges UTC-Wetterjahr vor, bietet der Dialog dessen Übernahme an. Die Auswahl lässt sich vor dem Projektwechsel abwählen. Die App prüft die lückenlose Stundenfolge vom 1. Januar um 01 Uhr bis zum folgenden 1. Januar um 00 Uhr, einschließlich Schaltjahren. Aus dem offenen Projekt übernimmt sie dabei nur das Wetter. Ein anderer Standort oder ein unterjähriger Datensatz ist als Quelle ausgeschlossen.
 
@@ -1236,13 +1252,14 @@ Bei **Launcher · 16 Blätter** wird IMPORTA nicht angeboten. Für die Übergabe
 
 Die Befehle `--kh-check-import-source Export.xlsx NeuerOrdner` und `--kh-open-import-source Export.xlsx` prüfen lokal bzw. öffnen die Auswahl mit einem vorgeprüften Export. Beide unterstützen `--kh-template Vorlage.xlsm` sowie `--de` oder `--it`. Der erste Befehl erzeugt ausschließlich `Importquelle.json`. Die Angabe `excel_import` kennzeichnet das passende Dateiformat. Sie bestätigt weder die Herkunft der XLSX noch die Vollständigkeit des Projekts. Keiner der beiden Befehle startet selbstständig Excel.
 
-**Fehlende Texte mit dem Original abgleichen**
+**Klimastation und Texte mit dem Original abgleichen**
 
-Bei einer Excel-XLSX kann man unter Windows vor der Wahl des leeren Projekts zusätzlich **Fehlende Texte mit dem Original abgleichen** wählen. Unter **Original zur XLSX** die ursprünglich exportierte XLSM angeben. KIONOV rechnet den Export mit der örtlichen Vorlage nach und prüft das gespeicherte Original. Wenn hierfür zusätzliche Eingabewerte erforderlich sind oder die Rechnung abweicht, bleibt die Textergänzung gesperrt. **Zurück zu IMPORTA ohne Ergänzungen** verwirft diese Auswahl.
+Unter **Statik → Rückimport prüfen → Importweg prüfen** zuerst die aus Excel exportierte XLSX auswählen. Unter Windows steht zusätzlich **Klimastation und Texte mit dem Original abgleichen** zur Verfügung. Unter **Original zur XLSX** die ursprünglich exportierte XLSM angeben. KIONOV rechnet den Export mit der örtlichen Vorlage nach und prüft das gespeicherte Original. Sind zusätzliche Eingaben nötig oder weicht die Rechnung ab, bleibt der Originalabgleich gesperrt. **Zurück zu IMPORTA ohne Ergänzungen** verwirft diese Auswahl.
 
-Die Vorschau führt die Textfelder einzeln auf. Erst **IMPORTA und Texte ergänzen** startet den offiziellen Dialog für das gewählte leere Projekt. Die aktive Excel-Sitzung muss XVERWEIS unterstützen und automatisch rechnen. Während der Prüfung die Mappe geöffnet lassen, ohne sie zu bearbeiten oder zu speichern.
+Die Vorschau führt die Textfelder einzeln auf. **Offenes leeres Projekt · XLSM** dient zur Wahl des getrennten Empfangsprojekts. Erst **IMPORTA mit Originalabgleich** startet den offiziellen Dialog. Die aktive Excel-Sitzung muss XVERWEIS unterstützen und automatisch rechnen. Während der Prüfung die Mappe geöffnet lassen, ohne sie zu bearbeiten oder zu speichern. Die App ändert keine Sicherheitseinstellungen.
 
-- Vor dem Ergänzen vergleicht KIONOV die Eingaben und 154 Kennwerte. Bei Abweichungen außerhalb der vorgesehenen Textfelder stoppt der Vorgang.
+- Ein richtiger Ortsname garantiert noch keine passenden Stundenwerte. Nach IMPORTA prüft KIONOV Temperatur und Feuchte aller 8.760 Stunden. Stimmen sie mit dem geprüften Original überein, bleibt die Station unverändert. Sind stattdessen noch genau die Startwerte der leeren Vorlage vorhanden, kann das Makro die Station durch erneute Auswahl des unveränderten Höhenversatzes G18 laden. Anschließend müssen alle Werte passen. Bei einer anderen oder nur teilweise übernommenen Reihe stoppt die Ergänzung. Die App schreibt im Empfangsprojekt keine Klimareihe in die Zellen.
+- Vor der Textergänzung vergleicht KIONOV die Eingaben und prüft den Zustand von 154 Kennwerten. Bei den Wohnbeispielen ohne Grundstücks- und Lebenszyklusbilanz sind 145 Ergebnisse verfügbar. Drei leere Formeltexte und sechs genau zugeordnete Excel-Fehler gelten weiterhin als offen. Die Prüfung kontrolliert bei den Fehlern auch Formel, Zelladresse und Fehlerart. Ein Zahlenwert mit demselben internen Fehlercode reicht nicht aus.
 - Auf den Bauteilblättern 1 bis 30 darf nur eine fehlende Bezeichnung in P6 ergänzt werden. Der Typcode in AG6, die Bezeichnung in der Tabelle der Vorlage und der Originaltext müssen übereinstimmen.
 - Bei C12 und F12 in `Allg. Daten - dati generali` kann die App einen wörtlich leeren Text wiederherstellen, sofern er im Original sowie in der Vorlage gespeichert ist und der Export keinen Wert enthält. Excel speichert das dazu verwendete Apostroph getrennt vom Zellinhalt.
 - Bereits passende Texte bleiben stehen. Abweichende Inhalte, gesperrte Zellen und Formeln werden nie überschrieben. Nach dem Ergänzen vergleicht KIONOV die Eingaben und Kennwerte erneut. Bei einem Fehler versucht es, nur die eigenen Ergänzungen zurückzunehmen. Der Makroimport kann die Mappe bereits verändert haben. Bei Abbruch ohne Speichern schließen und mit einem leeren Projekt neu beginnen.
@@ -1252,7 +1269,7 @@ Die Vorschau führt die Textfelder einzeln auf. Erst **IMPORTA und Texte ergänz
 
 Die Prüfung liest die beiden beobachteten XLSX-Pakete vor der Zuordnung der Zellwerte. Jede Blattverknüpfung muss genau ein gültiges Ziel haben. Wiederholte Zelladressen, mehrere Werte in einer Zelle, ungültige Wahrheitswerte, externe Verknüpfungen und Formeln führen zum Abbruch. Das gilt auch für das Erzeugen einer Begleitdatei. Im Kostenblock sind zusätzliche Werte außerhalb der belegbaren Positionen unzulässig. Andere Paketvarianten können abgewiesen werden. In diesem Fall die unveränderte XLSX direkt aus ESPORTA verwenden.
 
-`tests/check_klimahaus_import_source.py` erwartet den Pfad zur App, die lokale Vorlage, die Excel-Exporte R Solar A und B und den Launcher-Export A. Mit `--original-a Original-A.xlsm` prüft es zusätzlich die Zuordnung zum Projekt und das Erzeugen der Begleitdatei. Fehlerhafte XLSX-Dateien entstehen ausschließlich im temporären Testordner und werden nie an Office übergeben. `tests/check_klimahaus_import_texts.ps1` prüft die Textoperation einschließlich der Rücknahme nach einem Teilfehler mit simulierten Zellen ohne Excel.
+`tests/check_klimahaus_import_source.py` erwartet den Pfad zur App, die lokale Vorlage, die Excel-Exporte R Solar A und B und den Launcher-Export A. Mit `--original-a Original-A.xlsm` prüft es zusätzlich die Zuordnung zum Projekt und das Erzeugen der Begleitdatei. Fehlerhafte XLSX-Dateien entstehen ausschließlich im temporären Testordner und werden nie an Office übergeben. `tests/check_klimahaus_import_texts.ps1` prüft die Textoperation einschließlich der Rücknahme nach einem Teilfehler mit simulierten Zellen ohne Excel. `tests/check_klimahaus_station_hours.ps1` prüft unveränderte, zurückgesetzte und abweichende Stundenreihen.
 
 **Ältere Vergleiche mit dem Launcher**
 
@@ -1267,10 +1284,11 @@ Beim ersten Vergleich der eingelesenen Mappen mit der damaligen Ergebnisauswahl 
 Für die erste Übernahme pro Variante im offiziellen Launcher ein neues Projekt mit der Bezeichnung aus E13 anlegen. Die aktive Excel-Mappe muss schreibbar sein. AutoSpeichern ausschalten. In **ProCasaClima und XLSX** das **offene Launcher-Projekt** wählen.
 
 1. **Leeres Projekt prüfen** liest das registrierte Projekt und die in Excel geöffneten Arbeitsblätter. Die Prüfung kontrolliert Projektordner, Kennung, Dateiname, Version, Eingaben und Stand. Ein neues Projekt kann dieselben Bytes wie die Vorlage haben. Die App akzeptiert dafür nur eine eigene Datei im Projektordner. Die Originalvorlage und Dateiverknüpfungen bleiben gesperrt. Eine leere Kopie gilt auch danach nicht als Ergebnisreferenz.
-2. **In leeres Projekt eintragen** wiederholt die Prüfung automatisch. Excel kann eine gerade geöffnete Datei wegen einer Neuberechnung als geändert markieren. Wenn die Projektdatei auf dem Datenträger noch exakt der leeren Vorlage entspricht, prüft die App alle für die Übernahme zugelassenen Eingaben im Arbeitsspeicher. Bei einer Abweichung bricht sie vor dem Schreiben ab. Bereits gespeicherte Änderungen sind nur im vorgesehenen Rahmen zulässig, etwa die Projektbezeichnung E13. Die Anzeige nennt den aktuellen Arbeitsschritt und die Zahl der geprüften oder übertragenen Felder. Excel kann zwischen den Eingaben länger rechnen. Währenddessen die Mappe geöffnet lassen und nicht bearbeiten. Nach der Rückmeldung die Werte in Excel prüfen und die Projektmappe selbst speichern.
+2. **In leeres Projekt eintragen** wiederholt die Prüfung automatisch. In dieser Excel-Instanz darf für die Übergabe nur die gewählte Mappe geöffnet sein. Excel muss automatisch rechnen. Excel kann eine gerade geöffnete Datei wegen einer Neuberechnung als geändert markieren. Wenn die Projektdatei auf dem Datenträger noch exakt der leeren Vorlage entspricht, prüft die App alle für die Übernahme zugelassenen Eingaben im Arbeitsspeicher. Bei einer Abweichung bricht sie vor dem Schreiben ab. Bereits gespeicherte Änderungen sind nur im vorgesehenen Rahmen zulässig, etwa die Projektbezeichnung E13. Die Anzeige nennt den aktuellen Arbeitsschritt und die Zahl der geprüften oder übertragenen Felder. Excel kann zwischen den Eingaben länger rechnen. Am Ende der Übertragung lässt die App Excel alle Abhängigkeiten neu aufbauen, wartet auf den Abschluss der Berechnung und liest die Eingaben erneut. Währenddessen die Mappe geöffnet lassen und nicht bearbeiten. Nach der Rückmeldung die Werte in Excel prüfen und die Projektmappe selbst speichern.
 3. **Mit geöffneter Mappe vergleichen** kontrolliert die gespeicherte Projektmappe, die geöffneten Eingaben und die in Excel berechneten Vergleichswerte. Dieser Schritt löst keinen Export aus. Für den dauerhaft gespeicherten Abgleich unter **Excel-Abgleich** die geprüfte XLSM als lokale Kopie zuordnen und die Studie speichern. Beim Öffnen prüft die App die Kopie erneut. Der Bericht weist zusätzliche Eingaben, Jahres- und Monatswerte sowie fehlende Kennzahlen gesondert aus. Eine Arbeitskopie aus **KlimaHaus-Statik.ps1** kann als kontrollierter Rechentest dienen. Die Registrierung geschieht im Launcher.
-4. **Abgleichen und in Excel exportieren** prüft die Mappe erneut und ruft die Exportfunktion von ProCasaClima auf. Etwaige Sicherheitsabfragen in Excel für die konkrete Mappe beurteilen. Das Programm ändert keine allgemeinen Vertrauenseinstellungen. Ziel wählen und auf die Abschlussmeldung von ProCasaClima achten.
-5. Die erzeugte XLSX unter **Antrag zuordnen** oder **Endstand zuordnen** einlesen. Geprüft werden Version, Name, übertragene Eingaben und erkennbare Fehlerzellen. Der Datenexport enthält die Eingaben. Für die Ergebnisprüfung die gespeicherte XLSM verwenden.
+4. **Abgleichen und in Excel exportieren** prüft die Mappe erneut. In Excel den Reiter **ProCasaClima 2022** mit dem sichtbaren Befehl **Esporta** geöffnet lassen. KIONOV wählt diesen Befehl ausschließlich im Fenster des geprüften Projekts. Fehlt der sichtbare Befehl, ist die geprüfte Schaltfläche auf dem Arbeitsblatt der zweite mögliche Weg. Pro Aufruf wird nur ein Weg ausgelöst. Etwaige Sicherheitsabfragen für die konkrete Mappe beurteilen. KIONOV ändert keine allgemeinen Vertrauenseinstellungen.
+5. Im Excel-Dialog einen **neuen Ordnernamen ohne Dateiendung** angeben. Auch bei der Beschriftung „Speichern unter“ legt ProCasaClima darin die Datei `<Projekt>_EXPORT.xlsx` an. Die Meldung in KIONOV bestätigt den angeforderten Export. Erst die Abschlussmeldung von ProCasaClima abwarten und dann die erzeugte Datei prüfen. Ein abgebrochener Dialog liefert keinen Export.
+6. Die erzeugte XLSX unter **Antrag zuordnen** oder **Endstand zuordnen** einlesen. Geprüft werden Version, Name, übertragene Eingaben und erkennbare Fehlerzellen. Der Datenexport enthält die Eingaben. Für die Ergebnisprüfung die gespeicherte XLSM verwenden.
 
 ### Gespeicherten Import erneut in Excel exportieren
 
@@ -1883,14 +1901,17 @@ Im Entwicklungsstand nach Alpha 12 prüft **KlimaHaus → Statik → Rückimport
 2. Unter **Dateien B** die drei Dateien der zweiten Variante wählen. Bei zwei Importen derselben XLSX **Original und XLSX von A verwenden** aktivieren und nur das zweite importierte Projekt ergänzen. Auch zwei verschiedene Exporte desselben Originals lassen sich prüfen.
 3. **Rückimporte vergleichen** starten. Unter **Eingaben** etwa nach `D20` suchen. Jede Zeile zeigt die Werte im Original, in der XLSX und im gespeicherten Import. Der erste erkennbare Unterschied gibt einen Hinweis, bei welchem Schritt etwas verloren ging. Eine eingetragene Null bleibt von einem leeren Feld unterscheidbar.
 4. Unter **Kennwerte** die Auswirkungen auf die Ergebnisse nachsehen. Die lokale Neuberechnung und die zuletzt in Excel gespeicherten Werte werden getrennt geprüft. **Kostenansätze** zeigt die 20 Felder für Zeitraum, Zinssätze und Preise. **Quellen** zeigt die Prüfsummen. **Bericht speichern** erzeugt eine eigene Ausgabe für diesen Vergleich.
+5. Wenn eine Ergänzung geprüft werden kann, zeigt **Probe** die lokale Rechnung für A und B. Die erste Zeile verwendet den unveränderten Import. Jede weitere Zeile ergänzt eine Gruppe fehlender Angaben. Die Spalte **Gleich** zählt auswertbare Kennwerte, die mit dem Original übereinstimmen. Identische Fehler und leere Zellen sind getrennt ausgewiesen. Unter jeder Tabelle steht, wie viele Eingaben nach der letzten Stufe noch abweichen und wie viele Abweichungen der vollständige Formelvergleich mit dem gespeicherten Original ergibt.
 
-Von **Eingaben**, **Kennwerte** oder **Quellen** mit **A einzeln prüfen** oder **B einzeln prüfen** zum zugehörigen Einzelbericht wechseln. Unter **Zellen → Importdatei** stehen die Abweichungen zwischen der lokalen Rechnung und den in Excel gespeicherten Formelwerten. Bei bestätigten Formelwerten und übertragbaren Eingabeabweichungen öffnet **Prüfkopie vorbereiten** die Vorschau. Weichen gespeicherte Excel-Werte von der lokalen Nachrechnung ab, bleibt die Prüfkopie gesperrt. Esc führt zuerst zum Einzelbericht und dann zum vorherigen Vergleich zurück. Die Ansicht verwendet die bereits gelesenen Daten. Nach einer Änderung in Excel die Dateien neu vergleichen.
+Von **Eingaben**, **Kennwerte**, **Quellen** oder **Probe** mit **A einzeln prüfen** oder **B einzeln prüfen** zum zugehörigen Einzelbericht wechseln. Bei **Probe** öffnet sich die Einzelprobe, sofern für diese Seite eine vorliegt. Unter **Zellen → Importdatei** stehen die Abweichungen zwischen der lokalen Rechnung und den in Excel gespeicherten Formelwerten. Bei bestätigten Formelwerten und übertragbaren Eingabeabweichungen öffnet **Prüfkopie vorbereiten** die Vorschau. Weichen gespeicherte Excel-Werte von der lokalen Nachrechnung ab, bleibt die Prüfkopie gesperrt. Esc führt zuerst zum Einzelbericht und dann zum vorherigen Vergleich zurück. Die Ansicht verwendet die bereits gelesenen Daten. Nach einer Änderung in Excel die Dateien neu vergleichen.
 
 Bei zwei verschiedenen Originalen mit unterschiedlichen Projektbezeichnungen bestimmt die Auswahl, welche Variante A und welche B ist. Der Vergleich zieht für die Gesamtkosten jeweils A von B ab. Bei einem gemeinsamen Original zeigt er die Wirkung jedes Importwegs gegenüber dem Original und zählt zusätzlich die Unterschiede zwischen beiden Importen. Zweimal dieselbe Importdatei wird auch unter verschiedenen Dateinamen abgewiesen. Das Format der XLSX allein belegt den tatsächlich benutzten Importweg nicht.
 
 **Beispiel mit Wirtschaftlichkeit** · Bei den synthetischen Projekten R Solar erhält der direkte Weg über ESPORTA und IMPORTA in Excel in beiden Fällen alle 109 Kostenfelder und alle 154 verglichenen Ergebnisse. Beim ersten direkten Import fehlen dennoch sieben bzw. acht Textfelder. Die Referenzgruppe `direct` enthält die bereits in Excel ergänzten Texte. Der [Vergleich der vier Übertragungswege](#kostenblock-im-export-prüfen) dokumentiert den ersten Import vor diesen Ergänzungen. Beim Einlesen derselben XLSX über den Launcher fehlen in beiden Projekten alle 109 Kostenfelder. Für die Laufzeit in `Daten-Dati!D20` steht dann `30 → 30 → leer`. Die Differenz B − A der gespeicherten Gesamtkosten in R45 wechselt von +6.689,89 € auf −491,19 €. Der Import verändert die Berechnungsgrundlage. Für die Entscheidung über die Varianten die Originale verwenden. In den Excel-Exporten bleibt außerdem ein Fehler in `Daten!B402` sichtbar.
 
-Für R45 muss das Original Kosteneingaben enthalten. Jeder angezeigte Betrag ist ein gespeicherter Zahlenwert, den die lokale Nachrechnung auch auf Cent bestätigt. Bei fehlender Bestätigung erscheint kein Betrag. Für die Differenz werden zuerst die ungerundeten Beträge subtrahiert und danach auf Cent gerundet. Abweichende oder unvollständige Kostenansätze sind im Bericht vermerkt. Eine Übereinstimmung der Kennwerte allein ist keine fachliche Freigabe.
+Für den Kostenvergleich in R45 muss das Original Kosteneingaben enthalten. Jeder Betrag im Überblick ist ein gespeicherter Zahlenwert, den die lokale Nachrechnung auch auf Cent bestätigt. Bei fehlender Bestätigung erscheint kein Betrag. Für die Differenz werden zuerst die ungerundeten Beträge subtrahiert und danach auf Cent gerundet. Abweichende oder unvollständige Kostenansätze sind im Bericht vermerkt. Eine Übereinstimmung der Kennwerte allein ist keine fachliche Freigabe.
+
+**R45 lokal** in der Probe zeigt die in KIONOV.buildingphysics berechneten Beträge. Sie werden weder in die Excel-Dateien noch in die Kostenrangfolge des Vergleichs übernommen. Die zusätzlichen Schritte stehen auch in `Rueckimporte.pdf`. Die Einzelordner A und B enthalten je nach Befund `Ergaenzungen.csv` mit der Herkunft der Werte und `Proberechnung.csv` mit sämtlichen Rechenstufen.
 
 Direktstart mit sechs Dateien für A und B oder mit vier Dateien bei einem gemeinsamen Export
 
@@ -1908,7 +1929,7 @@ python tests/check_klimahaus_return_pair.py $ziel --sources $originalA $exportA 
 
 `Rueckimporte.pdf` erläutert die Auswirkungen. `Rueckimporte.csv` enthält die gespeicherten und die lokal berechneten Kennwerte, `Kostenvergleich.csv` die Beträge und `Rueckimporte.json` die Prüfdaten. Die Einzelberichte liegen in `A` und `B`. Nur die optionale PDF-Prüfung benötigt PyMuPDF. Der Vergleich führt keine Makros aus. Dateien und Studie bleiben unverändert.
 
-Ohne `--sources` vergleicht das Prüfskript die Berichte und CSV-Dateien miteinander. Mit `--sources` liest es zusätzlich die XML-Daten der Excel-Dateien. Es prüft die SHA-256-Prüfsummen, die im Bericht genannten Eingaben von Original und Rückimport, die zugeordneten Zellen der XLSX und die gespeicherten Werte der 154 Ergebnisformeln je Projekt. Es unterscheidet leere Zellen, leere Texte, Null, Nein und Excel-Fehler. Bei einem abweichenden Zellwert nennt es die betroffene Seite und die Zelladresse. Die Formelberechnung erfolgt in der App. Das Skript kontrolliert die gespeicherten Werte, ohne Excel aufzurufen.
+Ohne `--sources` vergleicht das Prüfskript die Berichte und CSV-Dateien miteinander. Mit `--sources` liest es zusätzlich die XML-Daten der Excel-Dateien. Es prüft die SHA-256-Prüfsummen, die im Bericht genannten Eingaben von Original und Rückimport, die zugeordneten Zellen der XLSX und die gespeicherten Werte der 154 Ergebnisformeln je Projekt. Es unterscheidet leere Zellen, leere Texte, Null, Nein und Excel-Fehler. Bei einem abweichenden Zellwert nennt es die betroffene Seite und die Zelladresse. Für die Probe prüft es Quelle, Zelladresse, Datentyp und Schrittfolge. Es zählt die Ergebnisse anhand der Einzelwerte neu. Die Formelberechnung erfolgt in der App. Das Skript kontrolliert die gespeicherten Werte, ohne Excel aufzurufen.
 
 Bei zwei Importen derselben XLSX genügen für die Quellenprüfung vier Dateien. Bei verschiedenen Exporten sind beide Gruppen vollständig anzugeben, auch wenn sie dasselbe Original haben.
 
@@ -2483,7 +2504,9 @@ Für die eigene Prüfung `python tests/check_klimahaus_heat_exchange.py PROGRAMM
 
 Jede Zeile enthält außerdem sechs unveränderte Fehlerwerte und drei leere Ausgaben. Nach dem ersten Schritt weichen noch Eigentümer-, Nutzer- und Gesamtkosten sowie die PV-Prüfung ab. Nach dem zweiten Schritt fehlt nur die PV-Fläche. Im letzten Schritt zeigt G45 wieder „erfüllt“. Die Prüfung der tatsächlichen Leistung anhand der geltenden Flächenanforderung bleibt davon unabhängig. Die übrigen Abweichungen zwischen den Projektdateien bleiben in **Projektfelder** sichtbar.
 
-Die Probe ergänzt ausschließlich leere, bearbeitbare Eingabezellen ohne Formel. Eine Null, ein Nein und bestehende abweichende Angaben bleiben erhalten. Bei einem Konflikt unter den Kosteneingaben entfällt die gesamte Kostenergänzung. Die XLSX muss für jeden übernommenen Kostenwert mit dem Original übereinstimmen. D22 ist für das geprüfte Launcher-Format die Ausnahme. J40 kommt nur bei einer positiven Ausgangsfläche und leerem C19 in Frage. Für die beiden Fernwärmeangaben muss das Netz aktiv sein. Die App prüft in allen drei Dateien die Übereinstimmung von Energieträger, Leistung, nicht erneuerbarem Faktor und CO₂-Faktor. Ein Konflikt bei einem dieser Werte verhindert die gesamte Fernwärmeergänzung. J6 setzt übereinstimmende Angaben zur Nutzung und Fläche in I6 bis I8 und F10 voraus. In beiden Fällen muss das Original einen Wert des erwarteten Typs enthalten.
+Die Probe ergänzt ausschließlich leere, bearbeitbare Eingabezellen ohne Formel. Eine Null, ein Nein und bestehende abweichende Angaben bleiben erhalten. Bei einem Konflikt unter den Kosteneingaben entfällt die gesamte Kostenergänzung. Die XLSX muss für jeden übernommenen Kostenwert mit dem Original übereinstimmen. D22 ist für das geprüfte Launcher-Format die Ausnahme. Bei der XLSX mit 16 Blättern kommt J40 aus dem Original nur bei einer positiven Ausgangsfläche und leerem C19 in Frage. Für die beiden Fernwärmeangaben muss das Netz aktiv sein. Die App prüft in allen drei Dateien die Übereinstimmung von Energieträger, Leistung, nicht erneuerbarem Faktor und CO₂-Faktor. Ein Konflikt bei einem dieser Werte verhindert die gesamte Fernwärmeergänzung. J6 setzt übereinstimmende Angaben zur Nutzung und Fläche in I6 bis I8 und F10 voraus. In beiden Fällen muss das Original einen Wert des erwarteten Typs enthalten.
+
+Beim **Excel-Export mit 17 Blättern** prüft die Probe zwei weitere Zuordnungen. Sie verwendet die Fläche aus `Solaranlage - Impianti solari!C19` für J40 desselben Blatts und die Angabe aus `Daten!E42` für J6 in den Objektdaten. Die Fläche muss positiv sein. Die Angabe zur öffentlichen Nutzung muss ein Wahrheitswert sein. Ein ausdrückliches „Nein“ bleibt erhalten. Die Werte der XLSX müssen genau mit den ursprünglichen Eingaben übereinstimmen. Diese beiden Schritte sind nur für die lokale Nachrechnung vorgesehen. Eine Excel-Prüfkopie mit diesen Ergänzungen lässt sich nicht erzeugen.
 
 Der Kommandozeilenaufruf `--kh-check-roundtrip` erzeugt zu einem solchen Vergleich zusätzlich `Ergaenzungen.csv` mit Herkunft und Eingaben und `Proberechnung.csv` mit allen Stufen. In `Importvergleich.json` stehen die Schritte und zurückgestellten Felder unter `roundtrip.preview`. `written` und `approved` bleiben falsch. Diese Dateien sind Prüfunterlagen. Eine offizielle Übernahme erfordert weiter die Eingabe in ProCasaClima und die Kontrolle des gespeicherten Projekts.
 
@@ -2651,7 +2674,7 @@ Die Statik verwendet bei B für 15 Fenster außenliegende bewegliche Jalousien. 
 | Entwurf A | 673,22 | 5.005,80 | 4.364,19 | 1.501,79 | 5.559,45 | B |
 | Entwurf B | 679,34 | 4.237,67 | 748,99 | 1.931,79 | 2.839,12 | A0 |
 
-Die Rechenklasse ist ein lokales Ergebnis mit offenen Nachweisen. Für die neuen Varianten fehlen unter anderem die Bestätigung der Außenmaße, Produktunterlagen, die Messung der Luftdichtheit und neue offizielle Vergleichsmappen. Das Beispiel eignet sich zur Entwurfsprüfung. Eine Freigabe zur Einreichung liegt nicht vor.
+Die Rechenklasse ist ein Ergebnis mit offenen Nachweisen. Für die neuen Varianten fehlen unter anderem die Bestätigung der Außenmaße, Produktunterlagen und die Messung der Luftdichtheit. Die [Excel-Gegenprobe](#excel-gegenprobe-der-drei-wohnstudien) prüft den Rechenweg. Eine Freigabe zur Einreichung liegt nicht vor.
 
 ### Fachplanung und Kosten aus demselben Wohnmodell
 
@@ -2667,7 +2690,7 @@ Die Variante **Fachplanung** ist eine eigene Studie. Der [Generator](examples/su
 | A | 5.330,99 / 1.699,53 | 4.364,19 / 5.452,30 | B | 79.464,24 | 20.887,01 | 123.941,40 |
 | B | 4.556,94 / 2.258,21 | 748,99 / 2.638,62 | A | 99.507,93 | 13.895,31 | 142.836,05 |
 
-Beide Varianten haben 2.237,53 kWh statischen Warmwasserbedarf. B verfehlt in dieser Studie keinen der ausgewerteten Grenzwerte. Fehlende Angaben, Belege und Prüfpunkte bleiben sichtbar. Die Jahreswerte stammen aus der lokalen Berechnung. Für diese neue Studie liegt kein eigener Vergleich mit ProCasaClima unter Windows vor. Die älteren Referenzmappen bleiben unverändert.
+Beide Varianten haben 2.237,53 kWh statischen Warmwasserbedarf. B verfehlt in dieser Studie keinen der ausgewerteten Grenzwerte. Fünf Angaben, zehn Belege, acht fachliche Prüfungen und 16 mögliche Ausnahmen sind noch zu klären. Die Jahreswerte stammen aus der lokalen Berechnung. Die älteren Referenzmappen bleiben unverändert.
 
 ```powershell
 cargo run --release --locked --example klimahaus_dach -- $wohnstudie ./Fachplanung.kionovbp --planung
@@ -2677,6 +2700,98 @@ python tests/check_klimahaus_model_amounts.py ./Fachplanung.kionovbp ./Fachplanu
 ```
 
 Der [unabhängige Test](tests/check_klimahaus_model_amounts.py) zieht Fenster und Türen von den Bruttoflächen der Materialliste ab, ermittelt die PV-Leistung aus dem Modulraster und prüft Einzelbeiträge, Investitionen, Kostenkontrollen sowie die wirksamen Eingaben der Anlagentechnik. Für den Arch-Linux-Test kann neben `KIONOV_KH_RESIDENTIAL_TEST` die Variable `KIONOV_KH_PLANNING_TEST` auf die neue synthetische KIONOV-Datei zeigen.
+
+### Stundenklima aus ProCasaClima verwenden
+
+In **KlimaHaus → Statik → Jahresbilanz** zeigt die Zeile unter den Kennwerten, ob Stationsdaten oder die Werte der Vorlage verwendet werden. Unter **Klimastandort und Nutzung** zuerst Ort und Gebäudehöhe einstellen. Dann **Klimadatei der Station laden** und **Übernehmen und berechnen** wählen. Bei einer geänderten Station die Zuordnung erneut prüfen. **Vorlagenwerte für Kontrollrechnung** stellt die frühere Rechenbasis wieder her. Bereits angelegte Studien bleiben beim Öffnen unverändert.
+
+Unter Windows liegt der Ordner `clima` üblicherweise neben der Originalvorlage im Verzeichnis `Documents/CasaClima/ProCasaClima/template`. Unter Linux die eigene lokale Vorlage und den dazugehörigen Ordner `clima` gemeinsam ablegen, etwa unter `~/.local/share/kionov/klimahaus/`. Alternativ kann `KIONOV_KH_TEMPLATE` auf die lokale XLSM zeigen. Die statische Rechnung benötigt dafür kein Excel. Der offizielle Export erfolgt unter Windows in ProCasaClima. Die Agenturdateien gehören weder zum Quellcode noch zu den Downloads.
+
+```powershell
+& $bp ./Entwurf.kionovbp --kh-station-hours --save ./Entwurf-mit-Station.kionovbp --de
+& $bp ./Entwurf-mit-Station.kionovbp --kh-static ./Entwurf-Statik --de
+```
+
+Der Schalter ermittelt die Station für **alle** Varianten, bevor die App die neue Zuordnung übernimmt. Wenn eine Datei fehlt, strukturell ungültig ist oder der Stationsname nicht zum Standort passt, gibt es keinen stillen Wechsel auf die Vorlage. Die Studie merkt sich Stationsname und SHA-256 der Datei. Das Eingabeprotokoll führt unter `Stundenklima` zusätzlich die wirksame Höhenkorrektur. Das Modell und der Excel-Abgleich berücksichtigen diese Daten. Der Abgleich prüft zusätzlich zu den Formeln 8.760 Paare aus Temperatur und Feuchte in `Clima Provinz (h)!E34:F8793`.
+
+Die folgenden Regeln geben das beobachtete Verhalten der Version 1.3.7 wieder. Die Station stammt aus AA37 der Objektdaten. Im Südtiroler Verzeichnis ist das Bozen, in Friaul-Julisch Venetien je nach Teilgebiet Tolmezzo, Udine oder Triest. In beiden regionalen Verzeichnissen gilt als Höhenkorrektur G18. Im gesamtitalienischen Verzeichnis kommt die Differenz zwischen der Ortshöhe F18 und der Bezugshöhe der Provinz hinzu. Die Temperatur sinkt pro Meter um 0,0065 °C. Die Feuchtespalte bleibt unverändert. Geprüft wurden die Dateien der 110 Provinzeinträge und ausgewählte Orte in den drei Verzeichnissen. Individuelle Monatsdaten ohne zugeordnete Provinzstation sind ein eigener Eingabeweg.
+
+Das **separate Stundenmodell** verwendet weiterhin das Wetterjahr aus der Studie und die dort eingestellten Nutzungszeiten. Die Stationsreihe beeinflusst die statische ProCasaClima-Rechnung. Die Ergebnisse der zwei Verfahren können sich auch bei gleicher Geometrie deutlich unterscheiden.
+
+### Excel-Gegenprobe der drei Wohnstudien
+
+Für jede Variante wurde unter Windows eine gesonderte Arbeitskopie von ProCasaClima 1.3.7 mit den Eingaben der jeweiligen Studie und der Stundenreihe für Bozen befüllt. Excel berechnete die sechs Kontrollen vollständig neu. Die Makros blieben dabei deaktiviert. Der Vergleich verwendet die gespeicherten XLSM-Dateien. Die folgende Tabelle zählt auswertbare Kennwerte und Einzelbeiträge getrennt von den Eingaben.
+
+| Studie | Eingaben A | Eingaben B | Gleiche Werte A | Gleiche Werte B |
+| --- | ---: | ---: | ---: | ---: |
+| Außenmaße | 647 | 790 | 2.052 | 2.059 |
+| Entwurf | 663 | 806 | 2.052 | 2.059 |
+| Fachplanung | 772 | 919 | 2.066 | 2.074 |
+
+Alle 12.362 auswertbaren Werte stimmen innerhalb der Vergleichstoleranz. Je Mappe fehlen neun Werte zu Lebenszyklus, Nature und Wasser. Der Vergleich der Formelzellen prüft je Mappe 811.598 Positionen. Dabei werden leere Zellen und gleiche Excel-Fehler gesondert gezählt. Sie sind keine bestätigten Ergebnisse. Die Stundenrechnung bleibt ein eigener Vergleich mit abweichenden Nutzungsannahmen.
+
+Die beiden Prüfskripte können die Eingaben und gespeicherten Formelwerte direkt aus den XML-Blättern beider XLSM-Dateien lesen. Sie prüfen außerdem Prüfsummen, Varianten, Modell, Zellen und die Struktur der Mappen. Dazu die zugehörigen Dateipfade in der Reihenfolge A, B angeben. Ohne `--references` bleibt die Prüfung auf eine lokale Projektmappe ohne Excel-Bezug beschränkt.
+
+```powershell
+& $bp ./Entwurf.kionovbp --kh-reference A $xlsmA --kh-reference B $xlsmB --kh-dossier ./Entwurf-Vergleich --de
+python tests/check_klimahaus_residential.py ./Entwurf.kionovbp ./Entwurf-Vergleich --design --references $xlsmA $xlsmB
+```
+
+Für die Außenmaße entfällt `--design`. Für die Fachplanung gilt derselbe Ablauf mit der zugehörigen Studie, den eigenen Mappen und `tests/check_klimahaus_model_amounts.py`. Eine Kontrolle mit deaktivierten Makros belegt weder die Registrierung im Launcher noch die vollständige Rückübernahme über ESPORTA und IMPORTA.
+
+Mit `--pdf` prüft das jeweilige Skript auch die Stationsangaben im Jahresbericht und die ungedeckte Kälte der beiden verbesserten Entwürfe.
+
+### Offizieller Export und Rückimport des Entwurfs
+
+Für A und B wurden getrennte Projekte im Launcher angelegt, mit ProCasaClima 1.3.7 berechnet und über **ESPORTA** exportiert. Die beiden Excel-Exporte enthalten 17 Blätter. Der Versuch mit **IMPORTA** in zwei weitere leere Launcher-Projekte hat einen zweiten Übertragungsfehler neben den fehlenden Texten gezeigt. Der Ortsname Bozen und die Höhe 262 m kamen in beiden Empfängern an, die Temperatur- und Feuchtewerte blieben jedoch auf dem Stand der leeren Vorlage. Die Auswertung vergleicht jeden Zwischenschritt mit der zugehörigen ursprünglichen XLSM.
+
+| Stand nach IMPORTA | Abweichende Stunden A / B | Eingaben A / B | Kennwerte A / B | Formelwerte A / B |
+| --- | ---: | ---: | ---: | ---: |
+| Direkt nach dem Import | 8.760 / 8.760 | 7 / 8 | 17 / 9 | 32.698 / 32.325 |
+| Station über G18 neu geladen | 0 / 0 | 7 / 8 | 0 / 0 | 19 / 22 |
+| Texte abgeglichen und Projekt gespeichert | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+Die Schritte wurden in Excel einzeln geprüft und die Zwischenstände separat gesichert. Nach dem Speichern stimmen je Projekt alle 811.598 geprüften Formelpositionen im Rahmen der Toleranzen. Das schließt gleich gebliebene Leer- und Fehlerwerte ein. Das exportierte Blatt `Daten` enthält in B402 weiterhin `#VALUE!`. Diese Zelle gehört zu keiner der übertragenen Projekteingaben. In den XLSM-Projekten sind je Variante 145 von 154 Hauptkennwerten auswertbar. Drei Formeltexte sind leer und sechs Kennwerte zeigen Excel-Fehler. Für diese Projekte fehlt die Bilanz für Wasser und Lebenszyklus.
+
+| Ergebnis mit Station Bozen | A | B |
+| --- | ---: | ---: |
+| Heizwärme in kWh/a | 5.005,80 | 4.237,67 |
+| Sensible Kühlung in kWh/a | 4.364,19 | 748,99 |
+| Primärenergie in kWh/a | 15.736,70 | 12.217,81 |
+| CO₂ in kg/a | 647,60 | 366,73 |
+| Strom aus PV in kWh/a | 4.772,63 | 6.681,69 |
+| Rechenklasse | B | A0 |
+
+Bei A ist die Sommerprüfung G16 negativ. Zur geprüften PV-Mindestleistung nach der Fläche fehlen 0,76648 kWp, obwohl G45 „soddisfatto“ meldet. Bei B ist die Sommerprüfung positiv. Die Kältemaschine liefert im Mai aber nur 199,68 von 242,26 kWh. Die Jahreszeile QH170 zählt für die ungedeckte Kälte nur Mai bis September. Die Einträge außerhalb dieses Zeitraums gehen in diese Summe nicht ein. Die 42,58 kWh sind ein eigener Hinweis auf die Anlagenauslegung. Die Rechenklasse und der Vergleich belegen keine Zertifizierung.
+
+### Fachplanung mit Nature und Wasser
+
+Für diese separate Studie bleiben die Gebäudegeometrie, die Anlagen, die Mengen und die Kosten der Fachplanung erhalten. Beide Varianten verwenden eine 420 m² große Musterparzelle. Das Dach wird aus dem Modell projiziert. Es umfasst 95,3296 m². Die Zuwegung misst 32 m², die Rasenfläche 30 m². Die App ordnet die übrigen 262,6704 m² der Restfläche zu. Die Eingaben für Armaturen, Betriebszeit, Regenwasser und Umweltwirkung stammen aus [Beispieldaten](Beispiel/KlimaHaus-Grundstueck.json). Die geänderten Boden-, Dach- und Fensteraufbauten der Variante B verwenden ihre eigenen Revisionskennungen. Die synthetischen Faktoren je Einheit bleiben erhalten. Die Mengen errechnet die App neu. Belege, Produktboni und die Bestätigung der Wasserangaben bleiben aus.
+
+| Kennwert | A | B |
+| --- | ---: | ---: |
+| Eingaben in der Kontrollmappe | 1.027 | 1.256 |
+| Übereinstimmende Prüfwerte | 2.186 | 2.194 |
+| Zuordnungen für Umweltkennwerte | 34 | 45 |
+| Wasserverbesserung vor Rundung | 52,6983 % | 62,8635 % |
+| Punkte über 100 Jahre, Nature L53 | 389 | 514 |
+| Jahreszeile für ungedeckte Kälte, kWh | 0 | 42,58 |
+
+Zwei neu berechnete Excel-Kontrollkopien der Version 1.3.7 bestätigen alle 4.380 Vergleichswerte. Auch die neun Ergebnisse zu Wasser und Lebenszyklus liegen hier vor. Die Proben verwenden das örtliche Stundenklima und die in Excel gespeicherten Werte, mit deaktivierten Makros. Den offiziellen Rückimport mit ESPORTA und IMPORTA durchlief der **Entwurf** aus dem vorherigen Abschnitt.
+
+Die rechnerische Wasserverbesserung erreicht in beiden Fällen die geprüfte Schwelle. Die beiden ICC-Werte liegen dagegen über der Grenze von 250 Punkten. Die Produktdaten sind unbestätigt. Deshalb bleiben die fachlichen Prüfungen zur Materialbewertung offen. Bei B liegen zusätzlich die PV-Leistung von 5,60 kWp unter den berechneten 5,719776 kWp und der Luftwechsel von 0,364 pro Stunde unter der Vorgabe von 0,4 pro Stunde. Aus diesen Beispielen lässt sich keine Freigabe zur Einreichung ableiten.
+
+Im Jahresbericht und unter **Jahresbilanz** den vorläufigen ICC beachten. Ein Klick auf die Zeile in der App öffnet die Aufschlüsselung nach Herstellung, Nutzungsdauer und Gutschriften. Ein Klick auf **Ungedeckter Kühlbedarf** öffnet die Monatsgrafik beim ersten betroffenen Sommermonat. Standort- und Vergleichsklima werden getrennt betrachtet.
+
+Für den Vergleich mit einem vollständigen Wetterjahr die unveränderte Bauteilstudie mit Wetterjahr als Eingabe für den ersten Befehl verwenden. Die Skripte prüfen neben der Statik auch die neu gerechneten Datensätze der Stundenrechnung. Mit den passenden Excel-Kontrollkopien kann man zusätzlich `--references $xlsmA $xlsmB` an den ersten Prüfbefehl anhängen.
+
+```powershell
+python tests/check_klimahaus_model_amounts.py ./Bilanz.kionovbp ./Bilanz-Mappe --nature --pdf
+python tests/check_klimahaus_water.py ./Bilanz-Mappe --mode planning --parcel --pdf
+python tests/check_klimahaus_parcel.py ./Bilanz-Mappe --cad --pdf
+python tests/check_klimahaus_products.py ./Bilanz-Mappe/Berechnung --general --pdf
+python tests/check_klimahaus_materials.py ./Bilanz-Mappe/Berechnung --general --pdf
+```
 
 ### Gleiche Anschlüsse mit und ohne A.11-Ersatzwert vergleichen
 

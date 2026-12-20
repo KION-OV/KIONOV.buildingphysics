@@ -3,6 +3,8 @@
 #[cfg(test)]
 mod roundtrip;
 #[cfg(test)]
+mod station;
+#[cfg(test)]
 mod plan_copies;
 use super::{App, Page, building::Pick, frame::Dialog};
 use crate::{engine::Cancel, model::*, report, store, study::*};

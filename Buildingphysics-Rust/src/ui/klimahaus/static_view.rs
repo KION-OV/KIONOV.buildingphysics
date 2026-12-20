@@ -9,6 +9,7 @@ use crate::{
 };
 use egui::{ComboBox, Rect, ScrollArea, Ui};
 use std::{sync::Arc, thread::JoinHandle};
+mod annual;
 mod application;
 mod atria;
 mod cladding;
@@ -20,6 +21,7 @@ use kh::services;
 mod district;
 mod dormers;
 mod economics;
+mod formulas;
 mod inputs;
 mod materials;
 mod neighbours;
@@ -33,7 +35,6 @@ mod rooms;
 mod shafts;
 mod solar;
 mod stock;
-mod formulas;
 mod workbook;
 pub(super) use review::Attachment;
 
@@ -188,7 +189,9 @@ impl App {
         app
     }
     pub(crate) fn comparing_project_files(&self) -> bool {
-        self.page == crate::ui::Page::Climate && self.climate.view == 5 && self.climate.local.page == 37
+        self.page == crate::ui::Page::Climate
+            && self.climate.view == 5
+            && self.climate.local.page == 37
     }
     pub(crate) fn waiting_for_static(&self) -> bool {
         if self.comparing_project_files() {
@@ -359,8 +362,9 @@ impl App {
         self.climate.local.last = None;
     }
     pub(crate) fn detached_workbook(&self) -> bool {
-        self.climate.view == 5 && (self.climate.local.page == 37
-            || self.climate.local.page == 36 && self.climate.local.book.is_some())
+        self.climate.view == 5
+            && (self.climate.local.page == 37
+                || self.climate.local.page == 36 && self.climate.local.book.is_some())
     }
     pub(super) fn static_page(&mut self, ui: &mut Ui, mut r: Rect) {
         self.sync_static(ui);
@@ -467,11 +471,18 @@ impl App {
                         }
                     })
                 });
-            if matches!(s.page,36 | 37) {
+            if matches!(s.page, 36 | 37) {
                 let b = ui.available_rect_before_wrap();
                 let w = b.width().min(192.);
                 let back = boxat(b.right() - w, b.center().y - 16., w, 32.);
-                if btn(ui, back, "kh-xlsm-exit", l.t("Zurück zum Modell", "Torna al modello"), "back", false) {
+                if btn(
+                    ui,
+                    back,
+                    "kh-xlsm-exit",
+                    l.t("Zurück zum Modell", "Torna al modello"),
+                    "back",
+                    false,
+                ) {
                     s.page = 0;
                 }
             } else if ui.available_width() > 205. {
@@ -712,10 +723,15 @@ impl App {
             if s.page == 12
                 && let Some(ref run) = run
             {
-                if let Some(next) =
-                    s.handover
-                        .page(ui, r, l, &self.study, book.clone(), run.clone(), pending.is_some())
-                {
+                if let Some(next) = s.handover.page(
+                    ui,
+                    r,
+                    l,
+                    &self.study,
+                    book.clone(),
+                    run.clone(),
+                    pending.is_some(),
+                ) {
                     self.save_settings(next);
                 }
                 return;
@@ -732,7 +748,13 @@ impl App {
             if matches!(s.page, 10 | 19 | 22) {
                 if let Some(ref run) = run {
                     if let Some(next) = s.rules.current(&self.study).page(
-                        ui, r, l, &self.study, run, &mut s.page, &s.stamp,
+                        ui,
+                        r,
+                        l,
+                        &self.study,
+                        run,
+                        &mut s.page,
+                        &s.stamp,
                     ) {
                         self.save_settings(next);
                     }
@@ -741,7 +763,10 @@ impl App {
             }
             if s.page == 9 {
                 if let Some(run) = run.clone() {
-                    if let Some(next) = s.checks.page(ui, r, l, &self.study, book.clone(), run, pending.is_some()) {
+                    if let Some(next) =
+                        s.checks
+                            .page(ui, r, l, &self.study, book.clone(), run, pending.is_some())
+                    {
                         self.save_settings(next);
                     }
                     return;
@@ -875,30 +900,6 @@ impl App {
                     ),
                 ],
             );
-            if s.rules.current(&self.study).annual(ui, &mut r, l, a) {
-                s.page = 10;
-                ui.ctx().request_repaint();
-                return;
-            }
-            if let Some(notice) = a.review.solar.as_ref().and_then(|b| b.program_note(l)) {
-                let mut u = sub(ui, r, "kh-pv-alert");
-                note(&mut u, &notice, true);
-                if row(
-                    &mut u,
-                    "kh-pv-difference",
-                    "CircleAlert",
-                    l.t("PV-Leistung prüfen", "Verifica potenza FV"),
-                ) {
-                    s.solar.show_balance(&self.study);
-                    s.page = 30;
-                    ui.ctx().request_repaint();
-                    return;
-                }
-                r.min.y = u.min_rect().bottom() + 6.;
-                if r.height() < 48. {
-                    return;
-                }
-            }
         }
         if s.page == 2 {
             let mut u = sub(ui, boxat(r.left(), r.top(), r.width(), 34.), "kh-env-top");
@@ -981,35 +982,43 @@ impl App {
         }
         let key = l.t("Kennwert", "Indicatore");
         let unit = l.t("Einheit", "Unità");
-        if compare {
-            table(
-                ui,
-                r,
-                "kh-137-diff",
-                &[
-                    (key, 0.30),
-                    ("KIONOV", 0.19),
-                    (unit, 0.14),
-                    ("ProCasaClima", 0.23),
-                    ("Δ", 0.14),
-                ],
-                &rows,
-                None,
-            );
+        let page = s.page;
+        let draw = |ui: &mut Ui, r: Rect| {
+            if compare {
+                table(
+                    ui,
+                    r,
+                    "kh-137-diff",
+                    &[
+                        (key, 0.30),
+                        ("KIONOV", 0.19),
+                        (unit, 0.14),
+                        ("ProCasaClima", 0.23),
+                        ("Δ", 0.14),
+                    ],
+                    &rows,
+                    None,
+                );
+            } else {
+                table(
+                    ui,
+                    r,
+                    &format!("kh-137-{}", page),
+                    &[
+                        (key, 0.33),
+                        ("KIONOV", 0.23),
+                        (unit, 0.14),
+                        (l.t("Quelle", "Origine"), 0.30),
+                    ],
+                    &rows,
+                    None,
+                );
+            }
+        };
+        if page == 0 {
+            annual::page(ui, r, s, &self.study, a, l, rows.len(), draw);
         } else {
-            table(
-                ui,
-                r,
-                &format!("kh-137-{}", s.page),
-                &[
-                    (key, 0.33),
-                    ("KIONOV", 0.23),
-                    (unit, 0.14),
-                    (l.t("Quelle", "Origine"), 0.30),
-                ],
-                &rows,
-                None,
-            );
+            draw(ui, r);
         }
     }
     pub(super) fn static_panel(&mut self, ui: &mut Ui) {
@@ -1033,14 +1042,27 @@ impl App {
                 l.t("Statische Berechnung", "Calcolo statico")
             },
         );
-        if matches!(s.page, 9 | 12) && s.book.is_some()
-            && row(ui, "kh-open-workbook", "FileSpreadsheet", l.t("XLSM nachrechnen", "Ricalcola XLSM"))
+        if matches!(s.page, 9 | 12)
+            && s.book.is_some()
+            && row(
+                ui,
+                "kh-open-workbook",
+                "FileSpreadsheet",
+                l.t("XLSM nachrechnen", "Ricalcola XLSM"),
+            )
         {
             s.page = 36;
             ui.ctx().request_repaint();
             return;
         }
-        if matches!(s.page, 9 | 12) && row(ui, "kh-three-files", "FileSpreadsheet", l.t("Rückimport prüfen", "Verifica reimportazione")) {
+        if matches!(s.page, 9 | 12)
+            && row(
+                ui,
+                "kh-three-files",
+                "FileSpreadsheet",
+                l.t("Rückimport prüfen", "Verifica reimportazione"),
+            )
+        {
             s.page = 37;
             ui.ctx().request_repaint();
             return;
@@ -1078,7 +1100,12 @@ impl App {
                 true,
             );
             if local_review
-                && row(ui, "rules-return", "Pencil", l.t("Zum Entwurf", "Vai alla bozza"))
+                && row(
+                    ui,
+                    "rules-return",
+                    "Pencil",
+                    l.t("Zum Entwurf", "Vai alla bozza"),
+                )
                 && let Some(page) = s.rules.current(&self.study).resume()
             {
                 s.page = page;
@@ -1113,7 +1140,8 @@ impl App {
                 ui,
                 &format!(
                     "{} · {}. {}",
-                    g.label, g.owners,
+                    g.label,
+                    g.owners,
                     l.t(
                         "Änderungen vor dem Export übernehmen oder verwerfen.",
                         "Applicare o annullare le modifiche prima di esportare."
@@ -1123,7 +1151,12 @@ impl App {
             );
             if g.owners.here
                 && (s.page != g.page || g.page == 24)
-                && row(ui, "geometry-return", "Pencil", l.t("Entwurf prüfen", "Verifica bozza"))
+                && row(
+                    ui,
+                    "geometry-return",
+                    "Pencil",
+                    l.t("Entwurf prüfen", "Verifica bozza"),
+                )
             {
                 s.resume_transfer_draft(&self.study, g.page);
                 ui.ctx().request_repaint();
@@ -1142,7 +1175,8 @@ impl App {
                 ),
                 true,
             );
-            if layer_pending.here && s.page != 35
+            if layer_pending.here
+                && s.page != 35
                 && row(
                     ui,
                     "layers-return",
@@ -1166,7 +1200,8 @@ impl App {
                 ),
                 true,
             );
-            if product_pending.here && s.page != 34
+            if product_pending.here
+                && s.page != 34
                 && row(
                     ui,
                     "product-return",
@@ -1386,6 +1421,15 @@ impl App {
             }
             if s.page != 9 && !s.checks.message().is_empty() {
                 note(ui, s.checks.message(), true);
+            }
+            if s.page == 0
+                && let Some(w) = &a.weather
+            {
+                pair(
+                    ui,
+                    l.t("Wetterstation", "Stazione meteo"),
+                    &w.source.station,
+                );
             }
             if !a.annual_complete() {
                 note(

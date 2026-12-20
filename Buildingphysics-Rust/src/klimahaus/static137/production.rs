@@ -368,6 +368,6 @@ impl Balance {
     }
 }
 mod months;
-pub use months::{CoolingMonth, MONTHLY};
+pub use months::{CoolingGap, CoolingMonth, MONTHLY};
 mod read;
 pub(super) use read::read;

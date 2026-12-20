@@ -240,8 +240,9 @@ pub(super) fn compare(t: &Template, run: &Run, reference: &Book) -> Result<Audit
     audit(&t.book, &run.evaluated_cells, sections, reference)
 }
 
-pub(super) fn control(t: &Template, fields: &Fields, reference: &Book) -> Result<Audit> {
+pub(super) fn control(t: &Template, fields: &Fields, reference: &Book, weather: Option<&climate::Profile>) -> Result<Audit> {
     let mut calc = t.evaluate(fields)?;
+    climate::apply(t, &mut calc, weather.map(|w| &w.source))?;
     let sections = report::evaluate_sections(&t.book, &mut calc);
     let values = calc.into_results().collect::<Vec<_>>();
     audit(&t.book, &values, &sections, reference)

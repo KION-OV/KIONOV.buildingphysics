@@ -927,6 +927,8 @@ impl Month {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct ResultSet {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weather: Option<climate::Profile>,
     pub schema: String,
     pub template_sha256: String,
     pub version: String,
@@ -1135,7 +1137,9 @@ pub(super) fn prepared(
     plan: Plan,
 ) -> Result<Run> {
     let mut eval = t.evaluate(&plan.fields)?;
+    let weather = climate::apply(t, &mut eval, settings.weather.as_ref())?;
     let mut result = ResultSet {
+        weather,
         schema: "kionov.klimahaus.static/1".into(),
         template_sha256: t.sha256.clone(),
         version: VERSION.into(),
@@ -1377,8 +1381,11 @@ pub fn transfer(s: &Study, t: &Template, run: &Run) -> Result<Vec<u8>> {
         .iter()
         .filter_map(|(name, v)| v.number().map(|n| (name, format!("{:016X}", n.to_bits()))))
         .collect();
-    let transfer = serde_json::json!({"Zahlen64":bits,"Version":VERSION,"SHA256":store::fingerprint(s),"Projekt":r.project,"Variante":r.variant,
+    let mut transfer = serde_json::json!({"Zahlen64":bits,"Version":VERSION,"SHA256":store::fingerprint(s),"Projekt":r.project,"Variante":r.variant,
         "Modell":r.model_sha256,"Vorlage":t.sha256,"Eingaben":run.plan.fields,"Quellen":run.plan.origins,"Hinweise":r.issues});
+    if let Some(weather) = &r.weather {
+        transfer["Stundenklima"] = serde_json::to_value(weather)?;
+    }
     Ok(serde_json::to_vec_pretty(&transfer)?)
 }
 pub fn export(s: &Study, t: &Template, dir: &Path, lang: Lang) -> Result<()> {

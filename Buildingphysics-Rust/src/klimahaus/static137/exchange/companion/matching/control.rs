@@ -50,8 +50,10 @@ fn probe(
     pair: &Fields,
     kind: Kind,
     fields: Vec<String>,
+    source: Option<&climate::Source>,
 ) -> Result<Trial> {
     let mut calc = t.evaluate(pair)?;
+    climate::apply(t, &mut calc, source)?;
     let results = results(t, model, &mut calc)?;
     let metrics = Counts::from_rows(&results);
     let (formulas, _) = model.compare(&t.book, calc, false)?;
@@ -119,6 +121,7 @@ fn only_radix(
     model: &cells::SavedResults,
     pair: &Fields,
     raw: &cells::Audit,
+    source: Option<&climate::Source>,
 ) -> Result<bool> {
     let n = raw.total.differences();
     if n == 0 || raw.total.changed != n {
@@ -135,6 +138,7 @@ fn only_radix(
         return Ok(false);
     }
     let mut calc = t.evaluate(pair)?;
+    climate::apply(t, &mut calc, source)?;
     for item in &sheet.examples {
         let k = t.book.key(&sheet.sheet, &item.address)?;
         if k.col != 3 || item.reason != cells::Reason::Value {
@@ -160,6 +164,7 @@ pub(super) fn check(
 ) -> Result<Vec<Trial>> {
     let mut trials = vec![];
     let mut pair = restored.fields.clone();
+    let source = restored.weather.as_ref().map(|w| &w.source);
     if let Some(delta) = common_reference(heights.0, heights.1) {
         let key = format!("{OBJECT}!G18");
         pair.insert(key.clone(), Input::Number(delta));
@@ -170,13 +175,15 @@ pub(super) fn check(
             &pair,
             Kind::Height,
             vec![key],
+            source,
         )?);
     }
     let audit = trials.last().map(|p| &p.formulas).unwrap_or(raw);
-    if only_radix(t, model, &pair, audit)?
+    if only_radix(t, model, &pair, audit, source)?
         && let Some((adjusted, names)) = converted(t, &plan.fields, &pair)?
     {
         let mut calc = t.evaluate(&adjusted)?;
+        climate::apply(t, &mut calc, source)?;
         let _ = readings(t, &mut calc)?;
         let sections = report::evaluate_sections(&t.book, &mut calc);
         ensure!(
@@ -194,6 +201,7 @@ pub(super) fn check(
             &pair,
             Kind::LegacyDecimal,
             names,
+            source,
         )?);
     }
     Ok(trials)

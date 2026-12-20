@@ -11,6 +11,19 @@ pub(crate) struct ImportTexts {
     pub labels: BTreeMap<String, String>,
     pub empty: BTreeSet<String>,
     pub results: BTreeMap<String, Input>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub errors: BTreeMap<String, String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weather: Option<climate::Profile>,
+}
+
+impl ImportTexts {
+    pub fn available(&self) -> usize {
+        self.results
+            .values()
+            .filter(|v| !matches!(v, Input::Text(s) if s.is_empty()))
+            .count()
+    }
 }
 
 pub(crate) fn prepare(
@@ -66,21 +79,40 @@ pub(crate) fn prepare(
         !labels.is_empty() || !empty.is_empty(),
         "Keine Texte zum Abgleich / Nessun testo da verificare"
     );
-    let (readings, _) = evaluate(t, &inputs.fields, Some(saved))?;
+    let (readings, _) = evaluate(t, &inputs, Some(saved))?;
+    // The full cache and the independent reconstruction agreed above.
+    // Carry only the exact, known missing Nature / water values through
+    // the bridge. They remain unavailable, never zero or a valid result.
     let mut results = BTreeMap::new();
+    let mut errors = BTreeMap::new();
     for r in readings {
-        let v = r
-            .calculated
-            .value
-            .with_context(|| format!("Ergebnis / Risultato · {}", r.xlsm))?;
+        let name = &r.xlsm;
         ensure!(
-            !matches!(v, Input::Blank) && results.insert(r.xlsm.clone(), v).is_none(),
-            "Ergebnis / Risultato · {}",
-            r.xlsm
+            !results.contains_key(name) && !errors.contains_key(name),
+            "Ergebnis / Risultato · {name}"
         );
+        match (r.calculated.value, r.calculated.error) {
+            (Some(Input::Blank), _) => bail!("Ergebnis / Risultato · {name}"),
+            (Some(v), None) => {
+                if matches!(&v, Input::Text(s) if s.is_empty()) {
+                    ensure!(
+                        matches!(
+                            name.as_str(),
+                            "Nature!L53" | "Zusamm-riepilogo!E19" | "Zusamm-riepilogo!E20"
+                        ),
+                        "Ergebnis / Risultato · {name}"
+                    );
+                }
+                results.insert(r.xlsm, v);
+            }
+            (None, Some(e)) if known_error(name, &e) => {
+                errors.insert(r.xlsm, e);
+            }
+            _ => bail!("Ergebnis / Risultato · {name}"),
+        }
     }
     ensure!(
-        results.len() == 154
+        results.len() + errors.len() == 154
             && store::file_hash(original)? == original_sha256
             && store::file_hash(xlsx)? == pin
             && store::file_hash(&t.path)? == t.sha256,
@@ -93,12 +125,85 @@ pub(crate) fn prepare(
         labels,
         empty,
         results,
+        errors,
+        weather: inputs.weather,
     })
+}
+
+fn known_error(name: &str, error: &str) -> bool {
+    matches!(
+        (name, error),
+        ("Nature!B22", "#DIV/0!")
+            | (
+                "Wkw-idrico!I71"
+                    | "Wkw-idrico!I79"
+                    | "Wkw-idrico!J79"
+                    | "Wkw-idrico!B83"
+                    | "Wkw-idrico!G83",
+                "#N/A"
+            )
+    )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_observed_unavailable_values_can_be_confirmed() {
+        assert!(known_error("Nature!B22", "#DIV/0!"));
+        assert!(known_error("Wkw-idrico!I71", "#N/A"));
+        assert!(!known_error("Nature!B22", "#N/A"));
+        assert!(!known_error("Wkw-idrico!G83", "#REF!"));
+        assert!(!known_error("Wkw-idrico!J71", "#N/A"));
+        assert!(!known_error("Nature!B21", "#DIV/0!"));
+    }
+    #[test]
+    #[ignore = "local 1.3.7 station project and exact 17-sheet ESPORTA"]
+    fn validated_import_plan_handles_the_missing_water_inventory() -> Result<()> {
+        let t = Template::load(None)?;
+        let file = |id: &str| -> Result<PathBuf> {
+            Ok(std::env::var_os(format!("KIONOV_KH_WEATHER_{id}"))
+                .context("ProCasaClima 1.3.7")?
+                .into())
+        };
+        let path = file("EXPORT")?;
+        let pin = store::file_hash(&path)?;
+        let plan = prepare(&t, &path, &file("ORIGINAL")?, &pin)?;
+        let data = serde_json::to_value(&plan)?;
+        assert_eq!(data["weather"]["source"]["station"], "Bolzano");
+        assert_eq!(data["weather"]["correction_m"], 0.);
+        assert_eq!(plan.empty.len(), 2);
+        assert_eq!(plan.results.len(), 148);
+        assert_eq!(plan.available(), 145);
+        assert_eq!(data["errors"].as_object().unwrap().len(), 6);
+        assert_eq!(data["errors"]["Nature!B22"], "#DIV/0!");
+        assert_eq!(data["errors"]["Wkw-idrico!G83"], "#N/A");
+        assert_eq!(data["results"]["Zusamm-riepilogo!E19"], "");
+        // Optional isolated hand-off for the Windows bridge test. Only the
+        // two synthetic examples may be materialised, and never overwritten.
+        if let Some(dir) = std::env::var_os("KIONOV_KH_WEATHER_RECEIPT") {
+            use std::io::Write;
+            let name = plan.project.as_str();
+            ensure!(
+                matches!(name, "KIONOV Hof Entwurf A" | "KIONOV Hof Entwurf B"),
+                "Beispiel / Esempio"
+            );
+            let dir = PathBuf::from(dir).canonicalize()?;
+            ensure!(
+                dir == file("RETURN")?
+                    .canonicalize()?
+                    .parent()
+                    .context("IMPORTA")?,
+                "IMPORTA"
+            );
+            let mut out = std::fs::File::create_new(dir.join("Originalabgleich.json"))?;
+            out.write_all(&serde_json::to_vec(&plan)?)?;
+            out.sync_all()?;
+        }
+        assert!(prepare(&t, &path, &file("RETURN")?, &pin).is_err());
+        Ok(())
+    }
+
     #[test]
     #[ignore = "controlled original, ESPORTA, IMPORTA and launcher A + B"]
     fn only_observed_text_losses_are_candidates() -> Result<()> {

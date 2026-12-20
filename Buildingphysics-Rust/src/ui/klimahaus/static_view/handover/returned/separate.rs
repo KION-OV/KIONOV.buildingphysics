@@ -175,6 +175,9 @@ impl View {
             pair(ui, l.t("Export", "Esportazione"), report.layout.label(l));
             if let Some(a) = &report.roundtrip {
                 heading(ui, l.t("Original und Import", "Originale e importazione"));
+                if let Some(w) = &a.weather {
+                    note(ui, &w.detail(l), !w.matches());
+                }
                 pair(
                     ui,
                     l.t("Geänderte Eingaben", "Dati modificati"),

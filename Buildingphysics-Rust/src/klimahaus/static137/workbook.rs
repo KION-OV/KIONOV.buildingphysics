@@ -134,6 +134,8 @@ pub struct Inputs {
 
 #[derive(Serialize)]
 pub struct Report {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weather: Option<climate::Profile>,
     pub schema: &'static str,
     pub version: &'static str,
     pub project: String,
@@ -251,6 +253,7 @@ pub fn calculate(t: &Template, source: &Path) -> Result<Report> {
         "Projektmappe prüfen / Verificare il progetto"
     );
     // All reads for local values refer exclusively to the template engine.
+    let weather = climate::identify(t, &mut eval, &book)?;
     let mut readings = Vec::with_capacity(metrics().len() + 12 * report::SERIES.len());
     let mut measure = |id: String,
                        month: Option<usize>,
@@ -367,6 +370,7 @@ pub fn calculate(t: &Template, source: &Path) -> Result<Report> {
         "Datei während der Prüfung geändert / File modificato durante la verifica"
     );
     Ok(Report {
+        weather,
         schema: "kionov.klimahaus.workbook/1",
         version: VERSION,
         project,

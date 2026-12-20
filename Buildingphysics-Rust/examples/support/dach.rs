@@ -54,7 +54,10 @@ fn align(c: &mut super::bp::model::Case) -> Result<f64> {
 /// assigned to the intermediate floor; discard prior numerical results.
 #[cfg_attr(test, allow(dead_code))]
 pub fn slabs(source: &Path) -> Result<Study> {
-    let mut study = Study::open(source)?;
+    slabs_from(Study::open(source)?)
+}
+
+pub fn slabs_from(mut study: Study) -> Result<Study> {
     ensure!(
         study.project.uid == "DEMO-HUELLE-6"
             && study.project.sample

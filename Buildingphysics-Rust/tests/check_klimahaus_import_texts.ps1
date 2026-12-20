@@ -8,7 +8,7 @@ $tree=[System.Management.Automation.Language.Parser]::ParseFile(
     (Resolve-Path "$PSScriptRoot/../KlimaHaus-Projekt.ps1"),[ref]$null,[ref]$problems)
 if ($problems.Count) {throw $problems[0]}
 foreach ($name in 'Test-SameValue','Assert-TextSession','Read-ImportTexts','Test-ImportText',
-                  'Assert-ImportResults','Complete-ImportTexts','Confirm-ImportInputs') {
+                  'Get-ImportErrorCode','Get-ImportErrors','Assert-ImportResults','Complete-ImportTexts','Confirm-ImportInputs') {
     $def=$tree.Find({param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name},$false)
     . ([scriptblock]::Create($def.Extent.Text))
 }
@@ -34,6 +34,13 @@ function Get-ProjectCell($key) {
         $script:reads++
         $wrong=($case -eq 'before' -or ($case -eq 'after' -and $script:reads -gt 154))
         return [pscustomobject]@{HasFormula=$true;Value2=$(if ($wrong) {[double]9} else {[double]7})}
+    }
+    if ($key -in 'Nature!B22','Wkw-idrico!G83','Other!B22') {
+        $script:reads++
+        $code=if ($key -ceq 'Wkw-idrico!G83') {-2146826246} else {-2146826281}
+        if ($case -eq 'changed error' -or ($case -eq 'lost error' -and $script:reads -gt 154)) {$code=-2146826273}
+        if ($case -eq 'numeric error') {$code=[double]$code}
+        return [pscustomobject]@{HasFormula=($case -ne 'literal error');Value2=$code;IsError=($case -ne 'false error')}
     }
     if ($key -ceq '1!AG6') {return [pscustomobject]@{Value2=[double]12}}
     if (!$cells.ContainsKey($key)) {throw "unexpected value $key"}
@@ -62,6 +69,7 @@ $sheets | Add-Member ScriptMethod Item { param($name)
 }
 $book=[pscustomobject]@{Worksheets=$sheets;ReadOnly=$false;VBASigned=$true;AutoSaveOn=$false;Saved=$false;FullName='copy'}
 $count=[pscustomobject]@{}
+$count | Add-Member ScriptMethod IsError {param($c) return $c.IsError}
 $count | Add-Member ScriptMethod CountA {param($c) if ($null -eq $c.Raw) {return 0} else {return 1}}
 $excel=[pscustomobject]@{ActiveWorkbook=$target;Ready=$true;Interactive=$true;EnableEvents=$true;DisplayAlerts=$true
     CalculationState=0;Calculation=-4105;WorksheetFunction=$count}
@@ -74,7 +82,8 @@ $ProjektSHA256='a'*64
 $tests=0
 foreach ($case in 'valid','previous','before','after','changed','wrong project','wrong hash','existing',
                   'formula','locked','merge','wrong code','invalid','wrong address','disabled','write error',
-                  'unassigned','direct','not active','saved','incomplete') {
+                  'unassigned','direct','not active','saved','incomplete','unavailable','wrong error','changed error',
+                  'false error','numeric error','literal error','unknown error','extra error','lost error') {
     $tests++
     $script:checks=0
     $script:reads=0
@@ -89,6 +98,17 @@ foreach ($case in 'valid','previous','before','after','changed','wrong project',
     foreach ($n in 1..154) {$results["M!A$n"]=7}
     $data=[ordered]@{project='Example A';export_sha256='e'*64;original_sha256='f'*64
         labels=[ordered]@{'1!P6'=$label};empty=@($first,$last);results=$results}
+    if ($case -in 'unavailable','wrong error','changed error','false error','numeric error','literal error',
+                  'unknown error','extra error','lost error') {
+        $data.errors=[ordered]@{'Nature!B22'='#DIV/0!';'Wkw-idrico!G83'='#N/A'}
+        $data.results.Remove('M!A154')
+        if ($case -ne 'extra error') {$data.results.Remove('M!A153')}
+        if ($case -eq 'wrong error') {$data.errors['Nature!B22']='#N/A'}
+        if ($case -eq 'unknown error') {
+            $data.errors.Remove('Nature!B22')
+            $data.errors['Other!B22']='#DIV/0!'
+        }
+    }
     switch ($case) {
         'previous' {$cells['1!P6'].Raw=$label}
         'existing' {$cells[$last].Raw='retain'}
@@ -111,8 +131,8 @@ foreach ($case in 'valid','previous','before','after','changed','wrong project',
         $message=Complete-ImportTexts
         $success=$true
     } catch { $detail=$_.Exception.Message }
-    if ($case -in 'valid','previous') {
-        $expected=if ($case -eq 'valid') {3} else {2}
+    if ($case -in 'valid','previous','unavailable') {
+        $expected=if ($case -eq 'previous') {2} else {3}
         if (!$success -or $message -cne "IMPORTA-TEXT 3 $expected 154" -or $script:writes -ne $expected -or
             $script:reads -ne 308 -or $cells[$first].Value2 -isnot [string] -or $cells[$last].Value2 -isnot [string] -or
             $cells['1!P6'].Value2 -cne $label) {throw "expected success $case / $detail"}
@@ -121,7 +141,7 @@ foreach ($case in 'valid','previous','before','after','changed','wrong project',
         if ($case -eq 'existing') {
             if ($cells[$last].Raw -cne 'retain') {throw 'overwritten'}
         } elseif ($null -ne $cells[$last].Raw) {throw "extra edit $case"}
-        if ($case -in 'after','changed','write error') {
+        if ($case -in 'after','changed','write error','lost error') {
             if ($script:writes -lt 2) {throw "rollback not reached $case / $detail"}
         } elseif ($script:writes) {throw "premature edit $case / $detail"}
     }

@@ -325,6 +325,25 @@ fn inputs(ui: &mut Ui, l: Lang, c: &Comparison, sel: &mut Selection) {
     }
 }
 
+fn trial(ui: &mut Ui, l: Lang, c: &Comparison) {
+    for (tag, side) in c.sides() {
+        heading(ui, &format!("{tag}   ·   {}", side.report.project));
+        ui.scope(|ui| {
+            ui.spacing_mut().item_spacing.y = 2.;
+            let rows = side.trial_rows(l);
+            table(
+                ui,
+                Comparison::trial_head(l),
+                &rows,
+                [0.46, 0.17, 0.13, 0.24],
+                rows.len() > 1,
+            );
+        });
+        text(ui, &side.trial_note(l));
+    }
+    text(ui, Comparison::trial_intro(l));
+}
+
 impl Review {
     pub(super) fn details(&mut self, ui: &mut Ui, l: Lang, c: &Comparison, compact: bool) {
         if !compact {
@@ -333,17 +352,31 @@ impl Review {
         let labels = [
             l.t("Überblick", "Riepilogo"),
             l.t("Kennwerte", "Risultati"),
-            l.t("Kostenansätze", "Ipotesi di costo"),
+            if ui.available_width() < 630. {
+                l.t("Kosten", "Costi")
+            } else {
+                l.t("Kostenansätze", "Ipotesi di costo")
+            },
             l.t("Eingaben", "Dati"),
             l.t("Quellen", "Fonti"),
+            l.t("Probe", "Prova"),
         ];
+        let labels = if c.has_trial() {
+            &labels[..]
+        } else {
+            &labels[..5]
+        };
+        self.tab = self.tab.min(labels.len() - 1);
         let (r, _) =
             ui.allocate_exact_size(egui::vec2(ui.available_width(), 34.), egui::Sense::hover());
-        if let Some(i) = tabs(ui, r, "pair-details", &labels, self.tab) {
+        if let Some(i) = tabs(ui, r, "pair-details", labels, self.tab) {
             self.tab = i;
             ui.ctx().request_repaint();
         }
-        if matches!(self.tab, 1 | 3 | 4) {
+        if self.tab == 5 {
+            trial(ui, l, c);
+        }
+        if matches!(self.tab, 1 | 3 | 4 | 5) {
             let picked = ui.columns(2, |cols| {
                 let a = row(
                     &mut cols[0],
@@ -372,12 +405,11 @@ impl Review {
                     stamp: side.report.template_sha256.clone(),
                     file: filename(&side.files().imported),
                     phase: filename(&side.files().export),
-                    view: if self.tab == 1 {
-                        2
-                    } else if self.tab == 3 {
-                        1
-                    } else {
-                        0
+                    view: match self.tab {
+                        1 => 2,
+                        3 => 1,
+                        5 if side.audit().preview.is_some() => 3,
+                        _ => 0,
                     },
                     ..Default::default()
                 });
@@ -392,6 +424,7 @@ impl Review {
             2 => basis(ui, l, c),
             3 => inputs(ui, l, c, &mut self.inputs),
             4 => sources(ui, l, c),
+            5 => {}
             _ => overview(ui, l, c, compact),
         }
         if let Some(p) = &self.output {

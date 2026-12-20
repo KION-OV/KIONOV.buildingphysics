@@ -23,6 +23,30 @@ fn distinguishes_two_imports_of_exactly_the_same_export() -> Result<()> {
     assert_eq!(c.kind, Kind::SameExport);
     assert_eq!(c.a.audit().different, 0);
     assert_eq!(c.b.audit().different, 8);
+    assert!(c.a.audit().preview.is_none());
+    let trial = c.b.audit().preview.as_ref().context("local preview")?;
+    assert!(!trial.written && !trial.approved);
+    assert!(trial.blocked.is_empty());
+    assert_eq!(trial.changes.len(), 111);
+    use roundtrip::preview::Source::{Transfer, XlsxArea, XlsxPublicUse};
+    assert_eq!(
+        trial
+            .stages
+            .iter()
+            .map(|s| (s.source, s.added))
+            .collect::<Vec<_>>(),
+        [(Transfer, 109), (XlsxArea, 1), (XlsxPublicUse, 1)]
+    );
+    for stage in &trial.stages {
+        assert_eq!(
+            (stage.equal, stage.different, stage.errors, stage.empty),
+            (154, 0, 0, 0)
+        );
+    }
+    let declaration = &trial.changes[110];
+    assert_eq!(declaration.xlsx.as_deref(), Some("Daten!E42"));
+    assert_eq!(declaration.value, Input::Flag(true));
+    assert!(reconcile::prepare(&c.b.report).is_err());
     assert_eq!(
         c.b.audit().costs.as_ref().unwrap().missing_after_export,
         109

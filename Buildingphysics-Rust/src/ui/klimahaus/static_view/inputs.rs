@@ -26,6 +26,7 @@ pub(super) struct Editor {
     options: Option<Vec<(Input, String)>>,
     message: String,
     site: Option<Job<(Locations, Option<f64>)>>,
+    weather: Option<Job<(String, kh::climate::Source)>>,
     places: Option<(Locations, Option<f64>)>,
     location_query: String,
     finder: finder::Finder,
@@ -279,6 +280,7 @@ impl Editor {
         self.choices = None;
         self.options = None;
         self.site = None;
+        self.weather = None;
         self.places = None;
         self.error.clear();
         self.message.clear();
@@ -457,6 +459,54 @@ impl Editor {
                             if let Some(value)=elevation::edit(ui,l,*height,offset){
                                 draft.fields.insert(object(addr),value);
                             }
+                            text(ui,l.t("Die App zieht die Bezugshöhe des Ortes von der Seehöhe am Gebäude ab. Nach einem Ortswechsel die Höhe erneut angeben.","L’app trasferisce la quota dell’edificio meno la quota del comune. Dopo un cambio di località indicare di nuovo la quota."));
+                            heading(ui,l.t("Stundenwerte für die Jahresbilanz","Dati orari per il bilancio annuale"));
+                            if let Some(result)=poll(ui,&mut self.weather){
+                                match result{
+                                    Ok((id,source)) if id==store::fingerprint(&draft)=>{
+                                        draft.weather=Some(source);
+                                        self.error.clear();
+                                        ui.ctx().request_repaint();
+                                    }
+                                    Ok(_)=>self.error=l.t("Standort erneut prüfen.","Verificare di nuovo la località.").into(),
+                                    Err(e)=>self.error=e,
+                                }
+                            }
+                            if let Some(source)=&draft.weather {
+                                pair(ui,l.t("Wetterstation","Stazione meteo"),&source.station);
+                                text(ui,&format!("clima_{}.csv   ·   SHA-256 {}…",source.station,source.sha256.chars().take(12).collect::<String>()));
+                                if let Some(w)=from.filter(|_|clean).and_then(|r|r.result.weather.as_ref()){
+                                    text(ui,&w.summary(l));
+                                }
+                            }else {
+                                note(ui,l.t("Die Stundenwerte stammen aus der Vorlage. Für den Vergleich mit dem Launcher die Klimadatei der Station laden.","I dati orari provengono dal modello. Per il confronto con il programma ufficiale caricare il file della stazione."),true);
+                            }
+                            if self.weather.is_some() {
+                                text(ui,l.t("Klimadatei wird geprüft …","Verifica del file climatico …"));
+                            }else if row(ui,"kh-137-weather","Folder",if draft.weather.is_some(){
+                                l.t("Station und Datei erneut prüfen","Verifica di nuovo stazione e file")
+                            }else{
+                                l.t("Klimadatei der Station laden","Carica il file della stazione")
+                            }){
+                                let book=t.clone();
+                                let p=study.project.clone();
+                                let i=study.selected;
+                                let cfg=draft.clone();
+                                self.error.clear();
+                                match work(move||{
+                                    let inputs=kh::plan(&book,&p,&p.cases[i],&cfg)?;
+                                    let profile=kh::climate::Profile::installed(&book,&inputs.fields)?;
+                                    Ok((store::fingerprint(&cfg),profile.source))
+                                }){
+                                    Ok(job)=>{self.weather=Some(job);ui.ctx().request_repaint();}
+                                    Err(e)=>self.error=e
+                                }
+                            }
+                            if draft.weather.is_some() && self.weather.is_none() &&
+                                row(ui,"kh-137-weather-template","Undo",l.t("Vorlagenwerte für Kontrollrechnung","Dati del modello per il calcolo di controllo")){
+                                draft.weather=None;
+                                self.error.clear();
+                            }
                             continue;
                         }
                         if addr=="F13"{
@@ -514,7 +564,6 @@ impl Editor {
                     }
                 }else{text(ui,l.t("Standorte werden geladen …","Caricamento località …"));}
                 if refresh{self.places=None;ui.ctx().request_repaint();}
-                text(ui,l.t("Die App zieht die Bezugshöhe des Ortes von der Seehöhe am Gebäude ab. Nach einem Ortswechsel die Höhe erneut angeben.","L’app trasferisce la quota dell’edificio meno la quota del comune. Dopo un cambio di località indicare di nuovo la quota."));
             }else{
                 ui.checkbox(&mut draft.north_confirmed,l.t("Ausrichtung geprüft","Orientamento verificato"));
                 ui.checkbox(&mut draft.surfaces_confirmed,l.t("Bruttofläche und Volumen geprüft","Superficie e volume lordi verificati"));
@@ -615,6 +664,7 @@ impl Editor {
                 form.usage = Default::default();
                 self.places = None;
                 self.site = None;
+                self.weather = None;
                 self.location_query.clear();
                 self.finder.close();
             } else if form.usage.valid() {

@@ -10,6 +10,7 @@ mod impact;
 pub use impact::Impact;
 mod output;
 mod present;
+mod trial;
 pub use present::{priority, reading};
 #[cfg(test)]
 mod real;
@@ -85,20 +86,25 @@ pub struct Values {
 }
 
 impl Values {
-    fn read(rows: &[roundtrip::ResultRow], costs_entered: bool) -> Self {
+    fn cost_row(
+        rows: &[roundtrip::ResultRow],
+        costs_entered: bool,
+    ) -> Option<&roundtrip::ResultRow> {
         let mut totals = rows
             .iter()
             .filter(|v| v.id == "global_cost" && v.month.is_none());
-        let Some(row) = totals.next() else {
+        let row = totals.next()?;
+        (costs_entered
+            && totals.next().is_none()
+            && row.unit == "€"
+            && row.xlsm == format!("{}!R45", economics::COST))
+        .then_some(row)
+    }
+
+    fn read(rows: &[roundtrip::ResultRow], costs_entered: bool) -> Self {
+        let Some(row) = Self::cost_row(rows, costs_entered) else {
             return Self::default();
         };
-        if !costs_entered
-            || totals.next().is_some()
-            || row.unit != "€"
-            || row.xlsm != format!("{}!R45", economics::COST)
-        {
-            return Self::default();
-        }
         let verified = |r: &roundtrip::Reading| {
             let local = number(&r.calculated)?;
             let saved = number(&r.stored)?;

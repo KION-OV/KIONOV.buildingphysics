@@ -57,7 +57,12 @@ def check(root, index, mode, refs=None, pdf=False, parcel=False):
     inputs = b["inputs"]
     checks = {q["id"]: q["outcome"] for q in review["checks"] if q["id"].startswith("nature-water")}
     assert not b["errors"] and not b["unused"]
-    assert b["dwelling"] and b["confirmed"] and b["use_kind"] == 4
+    planning = mode == "planning"
+    if planning:
+        assert parcel and result["example"]
+        plan = load(p/"Eingabeplan.json")["Eingaben"]
+        assert plan["Allg. Daten - dati generali!E13"] == "KIONOV Hof Bilanz " + "AB"[index]
+    assert b["dwelling"] and b["confirmed"] is (not planning) and b["use_kind"] == 4
     assert inputs["I41"] == 350 and inputs["I45"] == 783 and values["I40"] == 4
     assert checks["nature-water-days"] == checks["nature-water-use"] == "met"
     assert checks["nature-water-data"] == ("review" if parcel else "document")
@@ -92,7 +97,7 @@ def check(root, index, mode, refs=None, pdf=False, parcel=False):
     net = sum(a * f for a, f in zip(patches, runoff))
     eq(values["I7"], net)
     eq(values["I8"], net/420.0)
-    domestic = mode == "model" and index == 1
+    domestic = not near and index == 1
     eq(values["Q47" if domestic else "Q46"], roof*.95*.783)
     eq(values["Q43" if domestic else "Q45"], paved*.8*.783)
     eq(values["I64"], 0 if domestic else paved*.8*.783)
@@ -134,8 +139,9 @@ def check(root, index, mode, refs=None, pdf=False, parcel=False):
     eq(b["displayed_pct"], ([31,30] if near else [53,63])[index])
     eq(values["B83"], b["displayed_pct"] / 100)
     assert (ratio < 30) == shifted
-    assert checks["nature-water-ratio"] == checks["nature-water"] == ("review" if shifted else "met")
-    assert checks["nature-water-input"] == "review"
+    assert checks["nature-water-ratio"] == ("review" if shifted else "met")
+    assert checks["nature-water"] == ("review" if shifted or planning else "met")
+    assert checks["nature-water-input"] == ("missing" if planning else "review")
     if pdf:
         import fitz
         with fitz.open(p/"Berechnung.pdf") as file:
@@ -144,7 +150,8 @@ def check(root, index, mode, refs=None, pdf=False, parcel=False):
             assert f"{ratio:.4f}".replace(".", ",") in first
             assert ("Rundung" in first or "arrotondamento" in first) == shifted
             assert any("Wasserbilanz.csv" in t for t in pages)
-            details = next(t for t in pages if "Nature · Grundstück" in t or "Nature · Lotto" in t)
+            titles = ("Nature · Grundstück und Sanitärdaten", "Nature · Lotto e sanitari")
+            details, = [t for t in pages if any(title in t.splitlines() for title in titles)]
             assert "95,3296" in details and "…" not in first+details
             assert "Bidet" in details and "WC" in details
     print("BP-WATER",key,mode,len(values),len(b["checks"]),round(ratio,5),b["displayed_pct"],checks["nature-water"])
@@ -154,7 +161,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--reference", type=Path)
-    parser.add_argument("--mode", choices=["model", "boundary"],default="model")
+    parser.add_argument("--mode", choices=["model", "boundary", "planning"], default="model")
     parser.add_argument("--pdf", action="store_true")
     parser.add_argument("--parcel", action="store_true")
     args = parser.parse_args()

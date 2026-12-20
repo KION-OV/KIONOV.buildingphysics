@@ -2,8 +2,15 @@
 
 ## In Entwicklung
 
+- **Planungsstudien** öffnen vier Variantenpaare für Außenmaße, Entwurf, Fachplanung und Nature direkt in der App. Die Ökobilanz und die Wasserberechnung verwenden gekennzeichnete Beispielannahmen.
+- **Stundenklima** berücksichtigt eine lokale Stationsdatei und die Höhenkorrektur unter Windows und Linux. Jahresbericht und Excel-Abgleich weisen die Herkunft der Werte aus. Die Jahresbilanz verlinkt auf den betroffenen Kühlmonat und die Nature-Punkte.
+- **IMPORTA mit Originalabgleich** prüft unter Windows neben den Texten auch Temperatur und Feuchte aller 8.760 Stunden. Die Empfangsprojekte für den Entwurf stimmten nach dem Abgleich und Speichern in allen geprüften Eingaben und Formelwerten mit den Originalen überein.
+
 - **Zwei Rückimporte vergleichen** zeigt für zwei Varianten oder zwei Importe desselben Originals, welche Eingaben und Ergebnisse sich nach der Übergabe an ProCasaClima 1.3.7 geändert haben. Die Zellensuche verfolgt den Weg vom Original über die XLSX bis zum importierten Projekt.
 - **Wirtschaftlichkeit** prüft 20 gemeinsame Kostenansätze und warnt, wenn sich die Reihenfolge der Gesamtkosten nach dem Import umkehrt. Der Vergleich unterscheidet lokal nachgerechnete Ergebnisse von gespeicherten Excel-Werten und Fehlern.
+- **Lokale Probe** zeigt schrittweise, welche Unterschiede nach der Ergänzung belegter Werte bleiben. Beim Excel-Export mit 17 Blättern umfasst das die Kosten, die PV-Bezugsfläche und die öffentliche Nutzung. Die Probe ändert keine Datei in Excel.
+- **Übergabe unter Windows** lässt Excel nach der Eingabe das ganze Projekt neu berechnen. Dafür muss das Projekt allein in seiner Excel-Instanz geöffnet sein. Der Benutzer prüft und speichert die Mappe weiterhin selbst.
+- **Excel-Export** verwendet den sichtbaren Befehl „Esporta“ im Menüband von ProCasaClima 2022, wenn der Reiter im geprüften Projekt geöffnet ist. Die App erklärt, wo die erzeugte XLSX liegt.
 - **Prüfberichte** lassen sich auf Windows und Linux aus der Oberfläche oder über die Kommandozeile als PDF, CSV und JSON mit zwei Einzelberichten speichern. [Anleitung und Beispiel](Buildingphysics-Rust/KlimaHaus.md#zwei-rückimporte-vergleichen)
 
 ## 0.6.0-alpha.12 · Erster öffentlicher Vorabrelease

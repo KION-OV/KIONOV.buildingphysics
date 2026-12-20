@@ -76,6 +76,7 @@ fn indexed(entries: &[Supplement]) -> Result<BTreeMap<&str, &Input>> {
 }
 
 pub(super) struct Reconstruction {
+    pub weather: Option<climate::Profile>,
     pub fields: Fields,
     pub source: Vec<Position>,
     pub allowed: usize,
@@ -84,6 +85,15 @@ pub(super) struct Reconstruction {
 }
 
 impl Reconstruction {
+    /// Only the pin is carried by the companion. Resolve and verify the
+    /// current station on this machine, including the derived height.
+    pub fn evaluate<'a>(&self, t: &'a Template) -> Result<Calculation<'a>> {
+        let mut calc = t.evaluate(&self.fields)?;
+        let profile = climate::apply(t, &mut calc, self.weather.as_ref().map(|w| &w.source))?;
+        ensure!(profile == self.weather, "Höhenkorrektur / Correzione di quota");
+        Ok(calc)
+    }
+
     pub fn supplements(&self) -> Vec<Supplement> {
         self.source
             .iter()
@@ -189,7 +199,14 @@ impl Reconstruction {
             "Projekt / Progetto · E13"
         );
         source.sort_by(|x, y| x.xlsm.cmp(&y.xlsm));
+        let weather = if let Origin::Project(book) = origin {
+            let mut calc = t.evaluate(&fields)?;
+            climate::identify(t, &mut calc, book)?
+        } else {
+            None
+        };
         Ok(Self {
+            weather,
             fields,
             source,
             allowed,

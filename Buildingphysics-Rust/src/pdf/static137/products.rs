@@ -3,7 +3,12 @@ use super::*;
 use kh::review::products::{self as pm, Certificate, Summary, Survey};
 pub(super) fn append(b: &mut Book, audit: &Survey, summary: Option<&Summary>, l: Lang) {
     let Some(s) = summary else { return };
-    if audit.empty() && s.applied() == 0 && s.unmapped.is_empty() && s.unused.is_empty() {
+    if s.score("L53").is_none()
+        && audit.empty()
+        && s.applied() == 0
+        && s.unmapped.is_empty()
+        && s.unused.is_empty()
+    {
         return;
     }
     b.page(l.t(

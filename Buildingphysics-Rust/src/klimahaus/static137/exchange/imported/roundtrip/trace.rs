@@ -118,6 +118,9 @@ fn same_year(results: &[ResultRow], id: &str) -> bool {
 }
 
 impl Audit {
+    pub fn weather_changed(&self) -> bool {
+        self.weather.as_ref().is_some_and(|w| !w.matches())
+    }
     pub(crate) fn heat_cool_note(&self, l: Lang) -> Option<&'static str> {
         (same_year(&self.results, "heat") && same_year(&self.results, "cool")).then(|| {
             l.t(

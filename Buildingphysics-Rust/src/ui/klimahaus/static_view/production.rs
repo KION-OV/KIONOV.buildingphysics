@@ -96,6 +96,12 @@ fn comparison(ui: &mut Ui, l: Lang, rows: Vec<Pair>) {
     }
 }
 impl View {
+    pub(super) fn show_gap(&mut self, gap: &plant::CoolingGap) {
+        self.tab = 4;
+        self.climate = usize::from(gap.comparison);
+        self.month = gap.first_month.unwrap_or(4);
+    }
+
     pub(super) fn page(
         &mut self,
         ui: &mut Ui,

@@ -14,9 +14,11 @@ pub enum Source {
     Transfer,
     MarketRate,
     Area,
+    XlsxArea,
     RenewableFactor,
     EfficientDistrict,
     PublicUse,
+    XlsxPublicUse,
 }
 impl Source {
     pub fn label(self, l: Lang) -> &'static str {
@@ -42,13 +44,21 @@ impl Source {
                 "PV-Bezugsfläche aus der ursprünglichen XLSM",
                 "Superficie FV dal file XLSM originale",
             ),
+            Self::XlsxArea => l.t(
+                "PV-Bezugsfläche aus der XLSX",
+                "Superficie FV dal file XLSX",
+            ),
+            Self::XlsxPublicUse => l.t(
+                "Öffentliche Nutzung aus der XLSX",
+                "Uso pubblico dal file XLSX",
+            ),
         }
     }
+    pub(crate) fn from_export(self) -> bool {
+        matches!(self, Self::Transfer | Self::XlsxArea | Self::XlsxPublicUse)
+    }
     fn origin(self) -> &'static str {
-        match self {
-            Self::Transfer => "XLSX",
-            _ => "XLSM",
-        }
+        if self.from_export() { "XLSX" } else { "XLSM" }
     }
 }
 #[derive(Serialize, Debug)]
@@ -91,6 +101,35 @@ pub struct Preview {
 }
 
 impl Field {
+    // These two inputs can disappear after a 17-sheet export. There is
+    // no fallback to the original if the export itself is inconclusive.
+    pub(crate) fn exported_declaration(&self, layout: Layout) -> Option<Source> {
+        if layout != Layout::Excel
+            || self.state != State::Different
+            || self.export_status != Some(Status::Equal)
+            || self.type_label.is_some()
+            || !matches!(self.received.value, Some(Input::Blank))
+            || self.received.error.is_some()
+        {
+            return None;
+        }
+        let value = self.sent.as_ref()?.value.as_ref()?;
+        value.check().ok()?;
+        if self.original.value.as_ref() != Some(value) {
+            return None;
+        }
+        let at = self.xlsx.as_deref()?;
+        match (self.xlsm.as_str(), value) {
+            (AREA, Input::Number(n)) if *n > 0. && at == SENT_AREA => Some(Source::XlsxArea),
+            (PUBLIC, Input::Flag(_))
+                if at.split_once('!') == Some((DATA, layout::PUBLIC_RECORD)) =>
+            {
+                Some(Source::XlsxPublicUse)
+            }
+            _ => None,
+        }
+    }
+
     pub fn missing_declaration(&self, layout: Layout) -> Option<Source> {
         if layout != Layout::Launcher
             || self.state != State::Different
@@ -120,7 +159,11 @@ fn candidate(f: &Field, layout: Layout) -> Option<(Source, Input)> {
     }
     let v = f.original.value.as_ref()?;
     v.check().ok()?;
-    let source = if f.xlsm == AREA
+    if let Some(source) = f.exported_declaration(layout) {
+        return Some((source, f.sent.as_ref()?.value.clone()?));
+    }
+    let source = if layout == Layout::Launcher
+        && f.xlsm == AREA
         && f.xlsx.as_deref() == Some(SENT_AREA)
         && f.sent.as_ref().is_some_and(Cell::blank)
         && v.number().is_some_and(|x| x > 0.)
@@ -228,11 +271,9 @@ pub(super) fn derive(
         approved: false,
     };
     for f in fields {
-        let extra = layout == Layout::Launcher
-            && matches!(
-                f.xlsm.as_str(),
-                DISTRICT_RENEWABLE | DISTRICT_EFFICIENT | PUBLIC
-            );
+        let extra = f.xlsm == PUBLIC
+            || (layout == Layout::Launcher
+                && matches!(f.xlsm.as_str(), DISTRICT_RENEWABLE | DISTRICT_EFFICIENT));
         if !layout::economic(&f.xlsm) && f.xlsm != AREA && !extra {
             continue;
         }
@@ -278,8 +319,8 @@ pub(super) fn derive(
             let eligible = match c.source {
                 Source::Transfer | Source::MarketRate => costs_ok,
                 Source::RenewableFactor | Source::EfficientDistrict => network_ok,
-                Source::PublicUse => use_ok,
-                Source::Area => true,
+                Source::PublicUse | Source::XlsxPublicUse => use_ok,
+                Source::Area | Source::XlsxArea => true,
             };
             if eligible {
                 return true;
@@ -294,9 +335,11 @@ pub(super) fn derive(
         Source::Transfer,
         Source::MarketRate,
         Source::Area,
+        Source::XlsxArea,
         Source::RenewableFactor,
         Source::EfficientDistrict,
         Source::PublicUse,
+        Source::XlsxPublicUse,
     ] {
         let mut count = 0;
         for c in p.changes.iter().filter(|c| c.source == source) {
@@ -417,6 +460,70 @@ mod tests {
             export_status: Some(Status::Equal),
         }
     }
+    #[test]
+    fn preview_lost_excel_declarations_from_their_actual_export_cells() {
+        for (input, sheet_cell, literal) in [
+            (AREA, SENT_AREA, Input::Number(95.3296)),
+            (PUBLIC, "Daten!E42", Input::Flag(true)),
+            (PUBLIC, "Daten!E42", Input::Flag(false)),
+        ] {
+            let mut field = test_field(input);
+            field.xlsx = Some(sheet_cell.into());
+            field.original = Cell::new(literal.value());
+            field.sent = Some(Cell::new(literal.value()));
+            let (origin, restored) = candidate(&field, Layout::Excel)
+                .expect("matching XLSX value and an empty destination");
+            assert_eq!(origin.origin(), "XLSX");
+            assert_eq!(restored, literal);
+            assert_eq!(candidate(&field, Layout::Launcher), None);
+        }
+    }
+
+    #[test]
+    fn preview_rejects_ambiguous_xlsx_cells_and_preserves_destinations() {
+        for (input, sheet_cell, literal) in [
+            (AREA, SENT_AREA, Input::Number(95.3296)),
+            (PUBLIC, "Daten!E42", Input::Flag(false)),
+        ] {
+            let mut field = test_field(input);
+            field.original = Cell::new(literal.value());
+            field.sent = Some(Cell::new(literal.value()));
+            assert!(candidate(&field, Layout::Excel).is_none());
+            field.xlsx = Some(sheet_cell.into());
+            for existing in [
+                Value::Number(0.),
+                Value::Bool(false),
+                Value::Bool(true),
+                Value::from(""),
+                Value::Error(Fault::Na),
+            ] {
+                field.received = Cell::new(existing);
+                assert!(candidate(&field, Layout::Excel).is_none());
+            }
+            field.received = Cell::new(Value::Empty);
+            field.export_status = None;
+            assert!(candidate(&field, Layout::Excel).is_none());
+            field.export_status = Some(Status::Equal);
+            field.sent = None;
+            assert!(candidate(&field, Layout::Excel).is_none());
+            for ambiguous in [
+                Value::Empty,
+                Value::Bool(true),
+                Value::Number(95.329600001),
+                Value::Number(0.),
+                Value::Error(Fault::Na),
+            ] {
+                field.sent = Some(Cell::new(ambiguous));
+                assert!(candidate(&field, Layout::Excel).is_none());
+            }
+            for invalid in [Value::Number(0.), Value::Number(-1.), Value::from("1")] {
+                field.original = Cell::new(invalid.clone());
+                field.sent = Some(Cell::new(invalid));
+                assert!(candidate(&field, Layout::Excel).is_none());
+            }
+        }
+    }
+
     #[test]
     fn only_observed_cost_values_in_genuinely_empty_fields() {
         let mut f = test_field("Daten-Dati!D20");

@@ -60,6 +60,38 @@ impl CoolingMonth {
         [q, v, z, u].iter().all(|n| *n >= -1e-7) && (q - v - z - u).abs() <= 1e-7 + q.abs() * 1e-9
     }
 }
+/// Summary for the annual report. Project and comparison weather can have
+/// different shortfalls. Never add them together.
+#[derive(Clone, Debug)]
+pub struct CoolingGap {
+    pub comparison: bool,
+    pub first_month: Option<usize>,
+    pub months: usize,
+    pub kwh: f64,
+}
+
+impl CoolingGap {
+    pub fn label(&self, l: Lang) -> String {
+        let title = if self.comparison {
+            l.t(
+                "Ungedeckte Kälte im Vergleichsklima",
+                "Freddo non coperto nel clima di confronto",
+            )
+        } else {
+            l.t("Ungedeckter Kühlbedarf", "Freddo non coperto")
+        };
+        let period = match (self.months, self.first_month) {
+            (1, Some(i)) => {
+                let (de, it) = station::MONTHS[i];
+                l.t(de, it).to_string()
+            }
+            (0, _) => l.t("Jahresbilanz", "Bilancio annuale").to_string(),
+            (n, _) => format!("{} {}", n, l.t("Monate", "mesi")),
+        };
+        format!("{title} · {period} · {} kWh", l.num(self.kwh, 2))
+    }
+}
+
 impl Balance {
     /// 0..11 are the months. Index 12 refers to the annual row.
     pub fn monthly(&self, comparison: bool, month: usize, col: &str) -> Option<f64> {
@@ -107,11 +139,29 @@ impl Balance {
         }
         m
     }
+    pub fn cooling_gap(&self) -> Option<CoolingGap> {
+        if self.cooling == 0 {
+            return None;
+        }
+        [false, true].into_iter().find_map(|comparison| {
+            let kwh = self.period(comparison, 12).unmet.filter(|x| *x > 1e-6)?;
+            let mut active = (0..12).filter(|i| {
+                summer((*i + 1) as u8)
+                    && self.period(comparison, *i).unmet.is_some_and(|x| x > 1e-6)
+            });
+            let first_month = active.next();
+            let months = active.count() + usize::from(first_month.is_some());
+            Some(CoolingGap {
+                comparison,
+                first_month,
+                months,
+                kwh,
+            })
+        })
+    }
+
     pub fn unmet(&self) -> bool {
-        self.cooling != 0
-            && [false, true]
-                .iter()
-                .any(|&v| self.period(v, 12).unmet.is_some_and(|x| x > 1e-6))
+        self.cooling_gap().is_some()
     }
     pub fn has_months(&self) -> bool {
         self.monthly(false, 12, "OV").is_some()

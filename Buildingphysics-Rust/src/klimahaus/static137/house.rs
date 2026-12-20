@@ -8,13 +8,24 @@ use chrono::{Datelike, TimeZone, Utc};
 use std::path::PathBuf;
 
 // The CLI geometry example uses the same surfaces, slopes and stair opening.
+mod balance;
 #[path = "../../../examples/support/dach.rs"]
 #[allow(dead_code)]
 pub(super) mod dach;
 mod nature;
+#[path = "../../../examples/support/planung.rs"]
+#[allow(dead_code)]
+mod planung;
+#[path = "../../../examples/support/wohnen.rs"]
+#[allow(dead_code)]
+mod wohnen;
 
 #[derive(Clone, Debug)]
 pub enum HouseExample {
+    Exterior,
+    Design,
+    Engineering,
+    Balance,
     Residential,
     Renovation,
     Nature,
@@ -107,6 +118,19 @@ impl HouseExample {
 
     fn prepare(self, mut s: Study) -> Result<Study> {
         match &self {
+            Self::Exterior | Self::Design | Self::Engineering | Self::Balance => {
+                let mut study =
+                    wohnen::configure(dach::slabs_from(s)?, !matches!(self, Self::Exterior))?;
+                if matches!(self, Self::Engineering | Self::Balance) {
+                    study = planung::configure(study)?;
+                }
+                if matches!(self, Self::Balance) {
+                    balance::add_inventory(&mut study)?;
+                }
+                study.preset()?;
+                study.validate()?;
+                return Ok(study);
+            }
             Self::Residential => {
                 apply(
                     &mut s,

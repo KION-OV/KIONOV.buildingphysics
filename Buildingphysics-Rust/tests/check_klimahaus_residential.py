@@ -50,7 +50,7 @@ def check_sun(case, config, improved):
                 assert [l["mm"] for l in part["layers"] if l["material"] == material] == [mm]
 
 
-def check_geometry(case, plan, inputs, review, improved):
+def check_geometry(case, plan, inputs, review, improved, nature=False):
     # L-shaped building, flat roof. All dimensions include the full envelope.
     footprint = 12.36 * 8.36 - 4.0 * 2.0
     perimeter = 2 * (12.36 + 8.36)
@@ -90,7 +90,14 @@ def check_geometry(case, plan, inputs, review, improved):
         close(q["used_delta_mm"], 0)
     solar = review["solar"]
     assert solar["pv"] and not solar["confirmed"] and not solar["issues"]
-    assert len(solar["layout"]["fields"]) == len(solar["limits"]) == 1
+    assert len(solar["layout"]["fields"]) == 1
+    assert len(solar["limits"]) == (2 if nature else 1)
+    if nature:
+        requirement = solar["limits"][1]
+        assert requirement["nature"] and requirement["density"] == 60
+        close(requirement["required"], 0.06 * footprint)
+        close(requirement["gap"], 0.06 * footprint - (5.6 if improved else 4))
+        assert requirement["outcome"] == "failed"
     field = solar["layout"]["fields"][0]
     modules = 14 if improved else 10
     peak = 0.4 * modules
@@ -105,7 +112,124 @@ def check_geometry(case, plan, inputs, review, improved):
     assert limit["outcome"] == ("met" if improved else "failed")
 
 
-def check(path, root, design):
+def check_station(folder, config, calc, advanced):
+    """Check station provenance, May coverage and the annual controls for Haus am Hof."""
+    plan = read(folder / "Eingabeplan.json")
+    weather = config.get("weather")
+    issues = {"example", "contour"}
+    if weather is not None:
+        assert weather == {"station": "Bolzano", "sha256":
+                           "da933632c9662e9cc2e62c7f7dd9e61880ea24785e36a55314b594532c50a1cd"}
+        profile = {"source": weather, "correction_m": 0.0}
+        assert plan["Stundenklima"] == calc["weather"] == profile
+        if advanced:
+            issues.add("cooling-unmet")
+        values = calc["review"]["production"]["values"]
+        expected = 42.579080704968476 if advanced else 0
+        close(values["monatliche Berechnung!QH170"], expected)
+        close(values["monatliche Berechnung!QH162"], expected)
+        for row in range(163, 167):
+            close(values[f"monatliche Berechnung!QH{row}"], 0)
+    else:
+        assert plan.get("Stundenklima") is None and calc.get("weather") is None
+    assert set(calc["issues"]) == issues
+
+
+def check_station_pdf(folder, calc, reference):
+    import fitz
+
+    with fitz.open(folder / "Berechnung.pdf") as document:
+        start = " ".join(document[0].get_text().split())
+        text = " ".join(page.get_text() for page in document)
+    weather = calc.get("weather")
+    if weather is None:
+        assert "Vorlagenwerte" in start or "Dati orari del modello" in start
+        return
+    src = weather["source"]
+    assert src["station"] in start and ("Stationsdaten" in start or "Dati della stazione" in start)
+    assert "8 760 h" in start and ("Höhenkorrektur" in start or "Correzione di quota" in start)
+    assert src["sha256"] in "".join(text.split())
+    if "cooling-unmet" in calc["issues"]:
+        assert "42,58 kWh" in start and ("Mai" in start or "Maggio" in start), start[-520:]
+        assert "Ungedeckter Kühlbedarf" in start or "Freddo non coperto" in start
+    if reference:
+        assert "8.760 Stunden gleich" in text or "8.760 ore uguali" in text
+
+
+def check_reference(folder, refs, index, linked=None):
+    """Match this synthetic study to its optional pair of read-only XLSM files."""
+    path = folder / "ProCasaClima"
+    if refs is None:
+        assert linked is None and not path.exists()
+        return
+    from hashlib import sha256
+    from check_klimahaus_return_pair import check_sheet_values, same_cell
+
+    assert len(refs) == 2 and not refs[0].samefile(refs[1])
+    variant = "AB"[index]
+    data = read(folder / "Statik.json")
+    plan = read(folder / "Eingabeplan.json")
+    report = read(path / "Abgleich.json")
+    content = refs[index].read_bytes()
+    assert sha256(content).hexdigest() == report["source_sha256"], variant
+    assert report["source_sha256"] != report["template_sha256"]
+    assert variant == data["variant"] == plan["Variante"] == report["variant"]
+    assert plan["Projekt"] == data["project"] == report["project"] == "DEMO-HUELLE-6"
+    assert plan["Version"] == data["version"] == "1.3.7"
+    assert plan["Modell"] == data["model_sha256"] == report["model_sha256"]
+    assert plan["Vorlage"] == data["template_sha256"] == report["template_sha256"]
+    assert data["input_sha256"] == report["input_sha256"]
+    assert data.get("weather") == plan.get("Stundenklima")
+    if data.get("weather"):
+        assert report["weather"] == {
+            "profile": data["weather"], "hours": 8760, "changed": 0, "first_hour": None,
+        }
+    else:
+        assert report.get("weather") is None
+    if linked is not None:
+        assert linked == {
+            "sha256": report["source_sha256"], "template": data["template_sha256"],
+            "inputs": data["input_sha256"], "scope": data["review"]["scope"],
+        }, variant
+    inputs, results = plan["Eingaben"], report["results"]
+    assert len(inputs) == data["fields"] == report["fields"]
+    assert report["annual_complete"] and not report["extra"] and not report.get("input_changes")
+    assert report["deviations"] == 0 and not report.get("precision")
+    absent = {"gwp_lifecycle", "icc", "nature_lifecycle", "drinking_water",
+              "water_impact", "water_reference", "water_fraction", "water", "water_gain"}
+    ids = {item["id"] for item in results}
+    title = inputs["Allg. Daten - dati generali!E13"]
+    if title == "KIONOV Hof Bilanz " + variant:
+        assert not report["missing"] and absent <= ids
+        expected = (2186, 2194)
+    else:
+        assert sorted(report["missing"]) == sorted(absent)
+        expected = (2066, 2074) if title == "KIONOV Hof Planung " + variant else (2052, 2059)
+    assert len(ids) == len(results) == expected[index]
+    assert {"heat", "cool", "hot_water", "rating", "co2", "primary"} <= ids
+    for item in results:
+        assert item["equal"] and same_cell({"value": item["local"]}, {"value": item["reference"]}), item["cell"]
+        if item["id"] in data["values"]:
+            assert same_cell({"value": item["local"]}, {"value": data["values"][item["id"]]}), item["id"]
+
+    structure = report["structure"]
+    assert structure["date_system_equal"] and structure["sheets_equal"]
+    assert not structure["overlaps"] and not structure["examples"]
+    for key in ("formulas", "tables", "controls", "definitions"):
+        assert not any(structure[key][k] for k in ("changed", "missing", "additional"))
+    total = report["cells"]["total"]
+    assert total["evaluated"] == 811598 and not any(
+        total[k] for k in ("changed", "missing_formula", "additional_formula", "missing_cache", "engine_errors"))
+    # Reuse the standalone XML reader. The original, unchanged inputs must be
+    # literals. Each compared result must be the saved value of a formula.
+    fields = [{"xlsm": key, "original": {"value": value}} for key, value in inputs.items()]
+    readings = [{"xlsm": m["cell"], "original": {"stored": {"value": m["reference"]}}}
+                for m in results]
+    check_sheet_values(content, {"roundtrip": {"fields": fields, "results": readings}}, "original")
+    print("BP-RESIDENTIAL-XLSM", variant, len(fields), len(readings), len(report["missing"]), total["evaluated"], "OK")
+
+
+def check(path, root, design, references=None, pdf=False):
     data = read(path)["data"]
     project = data["project"]
     assert project["uid"] == "DEMO-HUELLE-6" and not data.get("link")
@@ -118,16 +242,18 @@ def check(path, root, design):
         improved = design and index == 1
         config = case["kh_static"]
         assert config["example"] and config["north_confirmed"]
-        assert not config.get("reference") and not config["surfaces_confirmed"]
+        assert not config["surfaces_confirmed"]
         assert config["gauge"]["foundation"] == "raft"
         assert not case["per_zone"]
         close(case["usage"]["occupancy"] * len(case["model"]["zones"]), 4)
         folder = root / "Berechnung" / variant
-        assert not (folder / "ProCasaClima").exists()
+        check_reference(folder, references, index, config.get("reference"))
         calc = read(folder / "Statik.json")
         assert calc["variant"] == case["name"] and calc["example"]
         assert calc["version"] == "1.3.7" and calc["seasonal_sum_ok"]
-        assert set(calc["issues"]) == {"example", "contour"}
+        check_station(folder, config, calc, improved)
+        if pdf:
+            check_station_pdf(folder, calc, references)
         assert calc["elevation"] == dict(reference_m=262, offset_m=0, building_m=262)
         review = calc["review"]
         assert review["preliminary"]
@@ -183,5 +309,7 @@ if __name__ == "__main__":
     parser.add_argument("study", type=Path)
     parser.add_argument("dossier", type=Path)
     parser.add_argument("--design", action="store_true")
+    parser.add_argument("--references", nargs=2, type=Path, metavar=("XLSM_A", "XLSM_B"))
+    parser.add_argument("--pdf", action="store_true")
     args = parser.parse_args()
-    check(args.study, args.dossier, args.design)
+    check(args.study, args.dossier, args.design, args.references, args.pdf)

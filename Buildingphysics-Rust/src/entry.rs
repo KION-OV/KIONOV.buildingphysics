@@ -173,6 +173,7 @@ pub fn start() -> Result<()> {
     let mut kh_work = None;
     let mut kh_back = None;
     let mut kh_template = None;
+    let mut station_hours = false;
     let mut kh_import_check = None;
     let mut kh_export_check = None;
     let mut kh_photos=vec![];
@@ -252,12 +253,17 @@ pub fn start() -> Result<()> {
             }
             Some("--kh-settings") => kh_settings = Some(next()?),
             Some(flag @ ("--kh-residential-example" | "--kh-renovation-example"
+                | "--kh-exterior-example" | "--kh-design-example" | "--kh-engineering-example" | "--kh-balance-example"
                 | "--kh-nature-example" | "--kh-r-example" | "--kh-r-a11-example"
                 | "--kh-nature-ventilation")) => {
                 ensure!(house.is_none(), "Ein Beispiel wählen / Scegliere un solo esempio");
                 house = Some(match flag {
                     "--kh-residential-example" => HouseExample::Residential,
                     "--kh-renovation-example" => HouseExample::Renovation,
+                    "--kh-exterior-example" => HouseExample::Exterior,
+                    "--kh-design-example" => HouseExample::Design,
+                    "--kh-engineering-example" => HouseExample::Engineering,
+                    "--kh-balance-example" => HouseExample::Balance,
                     "--kh-nature-example" => HouseExample::Nature,
                     "--kh-r-example" => HouseExample::CasaClimaR,
                     "--kh-r-a11-example" => HouseExample::CasaClimaRA11,
@@ -274,6 +280,7 @@ pub fn start() -> Result<()> {
                 kh_back=Some((next()?, next()?, if a=="--kh-plan-preview" {Some(next()?)} else {None}));
             }
             Some("--kh-template") => kh_template = Some(next()?),
+            Some("--kh-station-hours") if !station_hours => station_hours = true,
             Some("--kh-pvgis") => {
                 let name = next()?.into_os_string().into_string().map_err(|_| anyhow::anyhow!("Variante"))?;
                 ensure!(kh_pvgis.insert(name,next()?).is_none(),"--kh-pvgis");
@@ -369,6 +376,10 @@ pub fn start() -> Result<()> {
         }
     }
     let detached = house.is_some();
+    ensure!(!station_hours || (path.is_some() && (kh_static.is_some() || save.is_some())
+        && kh_work.is_none() && kh_back.is_none() && kh_import_check.is_none()
+        && kh_export_check.is_none() && screen.is_none()),
+        "--kh-station-hours + --kh-static / --kh-dossier / --save");
     if detached {
         ensure!(
             path.as_ref().and_then(|p| p.extension()).is_some_and(|x| x.eq_ignore_ascii_case("kionovbp"))
@@ -566,11 +577,12 @@ pub fn start() -> Result<()> {
     if !kh_exports.is_empty() || !kh_final.is_empty() {
         ensure!(path.is_some() && (kh_static.is_some()||save.is_some()),"--kh-xlsx + --kh-dossier / --kh-static / --save");
     }
-    let incoming= !kh_exports.is_empty() || !kh_final.is_empty();
+    let incoming= station_hours || !kh_exports.is_empty() || !kh_final.is_empty();
     ensure!(!no_reference || (kh_references.is_empty() && path.is_some() && (kh_static.is_some()||save.is_some())),
         "--kh-no-reference + --kh-static / --kh-dossier / --save");
     let attach=move |s:&mut Study,t:&crate::klimahaus::static137::Template|->Result<()>{
         use crate::klimahaus::static137::exchange;
+        if station_hours {crate::klimahaus::static137::climate::bind(s,t)?;}
         if !kh_exports.is_empty(){exchange::attach(s,t,&kh_exports,"doc-04")?;}
         if !kh_final.is_empty(){exchange::attach(s,t,&kh_final,"doc-20")?;}
         Ok(())

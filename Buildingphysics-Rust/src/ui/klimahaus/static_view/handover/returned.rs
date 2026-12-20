@@ -284,7 +284,7 @@ impl Entry<'_> {
             Self::Replay(c, f) => replay::show_item(ui, l, c, f),
             Self::Added(c) => {
                 tag(ui, c.source.label(l));
-                let from = if c.source == imported::roundtrip::preview::Source::Transfer {
+                let from = if c.source.from_export() {
                     c.xlsx.as_deref().unwrap_or("XLSX")
                 } else {
                     "XLSM"
@@ -648,6 +648,9 @@ impl ImportCheck {
                 }
                 if study.is_none() && matches!(self.view, 0 | 2) && self.measurement.offer(ui, l) {
                     return true;
+                }
+                if let Some(w) = &full.weather {
+                    note(ui, &w.detail(l), !w.matches());
                 }
                 if matches!(self.view, 0 | 2)
                     && let Some(message) = full.heat_cool_note(l)

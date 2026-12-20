@@ -46,6 +46,97 @@ foreach ($file in 'KlimaHaus-Statik.ps1','KlimaHaus-Projekt.ps1','KlimaHaus-Prue
         Assert-Rejected { Assert-KlimaHausLookup $session } 'XLOOKUP'
     }
 }
+# A partial worksheet calculation can leave other sheets pending (xlPending).
+# A rebuild affects every open workbook, so never start it in a shared session.
+. (Get-Definition 'KlimaHaus-Projekt.ps1' 'Assert-ProjectCalculationSession')
+. (Get-Definition 'KlimaHaus-Projekt.ps1' 'Invoke-ProjectCalculation')
+$target = [pscustomobject]@{FullName='sample.xlsm'}
+$book = [pscustomobject]@{
+    FullName=$target.FullName; ReadOnly=$false; AutoSaveOn=$false; VBASigned=$true
+}
+$excel = [pscustomobject]@{
+    Workbooks=@($book); ProtectedViewWindows=@(); ActiveWorkbook=$book
+    Interactive=$true; Ready=$true; EnableEvents=$true; DisplayAlerts=$true
+    Calculation=-4105; CalculationState=2; Rebuilds=0; After=0; Swap=$false
+}
+$excel | Add-Member ScriptMethod CalculateFullRebuild {
+    $this.Rebuilds++
+    $this.CalculationState=$this.After
+    if ($this.Swap) { $this.ActiveWorkbook=[pscustomobject]@{FullName='other.xlsm'} }
+}
+foreach ($change in @(
+    @{Name='Workbooks'; Value=@($book,$book)}, @{Name='ProtectedViewWindows'; Value=@($book)},
+    @{Name='ActiveWorkbook'; Value=[pscustomobject]@{FullName='other.xlsm'}},
+    @{Name='Calculation'; Value=-4135}, @{Name='EnableEvents'; Value=$false},
+    @{Name='DisplayAlerts'; Value=$false}, @{Name='Interactive'; Value=$false}
+)) {
+    $name=$change.Name
+    $before=$excel.$name
+    $excel.$name=$change.Value
+    Assert-Rejected { Invoke-ProjectCalculation } 'Excel'
+    $excel.$name=$before
+}
+if ($excel.Rebuilds) { throw 'Called rebuild in an unrelated session' }
+Invoke-ProjectCalculation
+Invoke-ProjectCalculation
+if ($excel.CalculationState -ne 0 -or $excel.Rebuilds -ne 2) {throw 'Expected two complete rebuilds'}
+$excel.After=2
+Assert-Rejected { Invoke-ProjectCalculation -TimeoutSeconds 0 } 'Excel'
+$excel.After=0
+$excel.Swap=$true
+Assert-Rejected { Invoke-ProjectCalculation } 'Excel'
+if ($excel.Rebuilds -ne 4) {throw 'Rebuild count'}
+
+# The ribbon callback and the sheet macro are distinct commands. Pick a
+# single verified command. Never try the second one after an invocation.
+. (Get-Definition 'KlimaHaus-Projekt.ps1' 'Select-ExportButton')
+. (Get-Definition 'KlimaHaus-Projekt.ps1' 'Invoke-ProjectExport')
+$control = [pscustomobject]@{Current=[pscustomobject]@{
+    ClassName='NetUIRibbonButton'; ProcessId=23; IsOffscreen=$false; IsEnabled=$true; Name='Esporta'
+}}
+foreach ($label in 'Esporta','Exportieren','Export') {
+    $control.Current.Name=$label
+    $pick=Select-ExportButton @($control) 23
+    if (![object]::ReferenceEquals($pick,$control)) {throw 'Expected export command'}
+}
+foreach ($change in @(
+    @{Name='ClassName'; Value='NetUIAnchor'}, @{Name='Name'; Value='Importa'},
+    @{Name='Name'; Value='Esporta dati'}, @{Name='ProcessId'; Value=74},
+    @{Name='IsOffscreen'; Value=$true}
+)) {
+    $name=$change.Name
+    $before=$control.Current.$name
+    $control.Current.$name=$change.Value
+    if ($null -ne (Select-ExportButton @($control) 23)) {throw 'Unexpected button'}
+    $control.Current.$name=$before
+}
+Assert-Rejected { Select-ExportButton @($control,$control) 23 } 'Esporta'
+$control.Current.IsEnabled=$false
+Assert-Rejected { Select-ExportButton @($control) 23 } 'Esporta'
+$control.Current.IsEnabled=$true
+
+$book=[pscustomobject]@{Name='sample.xlsm'}
+$excel=[pscustomobject]@{Calls=0}
+$excel | Add-Member ScriptMethod Run {
+    param($Macro)
+    if ($Macro -cne "'sample.xlsm'!Run_Project_Sofware") {throw 'Unexpected macro'}
+    $this.Calls++
+}
+$invoke=[pscustomobject]@{Calls=0; Fail=$false}
+$invoke | Add-Member ScriptMethod Invoke {
+    $this.Calls++
+    if ($this.Fail) { throw 'busy' }
+}
+$exportMacro="'sample.xlsm'!Run_Project_Sofware"
+Invoke-ProjectExport $invoke $exportMacro
+if ($invoke.Calls -ne 1 -or $excel.Calls -ne 0) {throw 'Ribbon not preferred'}
+$invoke.Fail=$true
+Assert-Rejected { Invoke-ProjectExport $invoke $exportMacro } 'Esporta'
+if ($invoke.Calls -ne 2 -or $excel.Calls -ne 0) {throw 'Duplicate invocation'}
+Invoke-ProjectExport $null $exportMacro
+Assert-Rejected { Invoke-ProjectExport $null "'other.xlsm'!Run_Project_Sofware" } 'Esporta'
+if ($excel.Calls -ne 1) {throw 'Sheet action'}
+
 . (Get-Definition 'KlimaHaus-Statik.ps1' 'Test-Busy')
 . (Get-Definition 'KlimaHaus-Statik.ps1' 'Get-Cell')
 foreach ($code in @(-2147418111,-2147417846,-2146777998)) {

@@ -2,6 +2,7 @@ use super::*;
 
 fn sample() -> File {
     let mut file = File {
+        weather: None,
         schema: SCHEMA.to_owned(),
         version: VERSION.to_owned(),
         layout: Layout::Launcher,
@@ -19,6 +20,27 @@ fn sample() -> File {
     };
     file.checksum = file.seal();
     file
+}
+
+#[test]
+fn station_binding_is_part_of_the_companion_seal() {
+    let old = sample();
+    let mut body = serde_json::to_value(&old).unwrap();
+    assert!(body.get("weather").is_none());
+    body["weather"] = serde_json::json!({
+        "source":{"station":"Test","sha256":"e".repeat(64)},
+        "correction_m":-24.5
+    });
+    let updated = |value: &serde_json::Value| serde_json::from_value::<File>(value.clone()).unwrap().seal();
+    let seal = updated(&body);
+    assert_ne!(seal, old.checksum);
+    for (field, value) in [("station", "Test B".to_owned()), ("sha256","1".repeat(64))] {
+        let mut data = body.clone();
+        data["weather"]["source"][field] = value.into();
+        assert_ne!(updated(&data), seal);
+    }
+    body["weather"]["correction_m"] = 0.0.into();
+    assert_ne!(updated(&body), seal);
 }
 
 #[test]
