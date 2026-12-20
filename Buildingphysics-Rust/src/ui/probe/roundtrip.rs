@@ -25,6 +25,171 @@ fn finish(q: &mut Rig) -> Result<()> {
     Ok(())
 }
 
+fn two_returns_rig() -> Result<(Rig, PathBuf, serde_json::Value, bool)> {
+    let path = |name: &str| {
+        std::env::var_os(name)
+            .map(PathBuf::from)
+            .with_context(|| name.to_owned())
+    };
+    let files = |v: &str| -> Result<Files> {
+        Ok(Files {
+            original: path(&format!("KIONOV_KH_SOURCE_{v}"))?,
+            export: path(&format!("KIONOV_KH_EXPORT_{v}"))?,
+            imported: path(&format!("KIONOV_KH_RETURNED_{v}"))?,
+        })
+    };
+    let out = path("KIONOV_KH_TEST_DIR")?;
+    std::fs::create_dir_all(&out)?;
+    let mut study = Study::sample();
+    study.preset()?;
+    study.lang = Lang::De;
+    let project = serde_json::to_value(&study.project)?;
+    let mut q = Rig::new(Study::sample());
+    q.app = App::for_start(
+        &q.ctx,
+        study,
+        None,
+        Some(ReturnView {
+            files: crate::entry::ReturnSources::Two {
+                a: files("A")?,
+                b: files("B")?,
+            },
+            template: Some(path("KIONOV_KH_TEMPLATE")?),
+        }),
+    );
+    let dirty = q.app.dirty;
+    finish(&mut q)?;
+    Ok((q, out, project, dirty))
+}
+
+#[test]
+#[ignore = "First ESPORTA and IMPORTA pair with seven/eight missing text fields, no Excel access"]
+fn klimahaus_pair_text_fields() -> Result<()> {
+    let (mut q, out, project, dirty) = two_returns_rig()?;
+    q.width = 1440;
+    q.height = 900;
+    visible(&mut q, "Abweichende Eingaben prüfen")?;
+    q.save(&out, "Texte-AB")?;
+    q.click_label("Eingaben")?;
+    for (tag, n) in [("A", 7), ("B", 8)] {
+        q.click_label(&format!("{tag} einzeln prüfen"))?;
+        visible(&mut q, &format!("{tag}   ·   Rückimport aus Dateien"))?;
+        visible(
+            &mut q,
+            &format!("Original → Import   ·   {n} geänderte Eingaben"),
+        )?;
+        q.click_label("Prüfkopie vorbereiten")?;
+        visible(&mut q, "Zurück zum Rückimport")?;
+        q.save(&out, &format!("Texte-{tag}"))?;
+        q.key(Key::Escape, false);
+        visible(&mut q, &format!("{tag}   ·   Rückimport aus Dateien"))?;
+        q.key(Key::Escape, false);
+        visible(&mut q, "B einzeln prüfen")?;
+    }
+    q.app.study.lang = Lang::It;
+    visible(&mut q, "Verifica solo B")?;
+    q.click_label("Verifica solo B")?;
+    visible(&mut q, "B   ·   Reimportazione da file")?;
+    q.click_label("Torna al confronto A/B")?;
+    visible(&mut q, "Verifica solo A")?;
+    ensure!(
+        serde_json::to_value(&q.app.study.project)? == project && q.app.dirty == dirty,
+        "Studie / Studio"
+    );
+    Ok(())
+}
+
+#[test]
+#[ignore = "Synthetic A/B triplets with missing costs and an apparent reversal, no Excel access"]
+fn klimahaus_two_returns() -> Result<()> {
+    let (mut q, out, project, dirty) = two_returns_rig()?;
+    for (lang, code) in [(Lang::De, "DE"), (Lang::It, "IT")] {
+        q.app.study.lang = lang;
+        for (width, height) in [(1440, 900), (1280, 720), (720, 680), (660, 540)] {
+            q.width = width;
+            q.height = height;
+            visible(&mut q, lang.t("Die Kostenrangfolge", "L’ordine dei costi"))?;
+            visible(&mut q, lang.t("Bericht speichern", "Salva relazione"))?;
+            visible(&mut q, "B − A")?;
+            visible(&mut q, "+6.689,89")?;
+            visible(&mut q, "-491,19")?;
+            let x = |label: &str| -> Result<f32> {
+                q.labels
+                    .iter()
+                    .find(|(t, _)| t == label)
+                    .map(|(_, p)| p.x)
+                    .with_context(|| label.to_owned())
+            };
+            for (name, amount) in [
+                (lang.t("Original", "Originale"), "123.909,86 €"),
+                (lang.t("Import", "Importazione"), "15.641,52 €"),
+                (lang.t("Änderung", "Variazione"), "-108.268,34 €"),
+            ] {
+                ensure!(
+                    (x(name)? - x(amount)?).abs() < 32.,
+                    "{width} · {name} {} · {amount} {}",
+                    x(name)?,
+                    x(amount)?
+                );
+            }
+            q.save(&out, &format!("Zwei-{code}-{width}"))?;
+        }
+    }
+    q.app.study.lang = Lang::De;
+    q.width = 1280;
+    q.height = 720;
+    q.idle();
+    q.click_label("Kennwerte")?;
+    visible(&mut q, "Gesamtkosten")?;
+    q.save(&out, "Zwei-Werte")?;
+    q.click_label("Kostenansätze")?;
+    visible(&mut q, "D20")?;
+    q.save(&out, "Zwei-Preise")?;
+    q.click_label("Eingaben")?;
+    visible(&mut q, "A   ·   Daten-Dati!D20")?;
+    visible(&mut q, "30   →   30   →   leer")?;
+    q.save(&out, "Zwei-Eingaben")?;
+    q.click_label("B einzeln prüfen")?;
+    visible(&mut q, "B   ·   Rückimport aus Dateien")?;
+    visible(&mut q, "KIONOV Hof R Solar B")?;
+    q.click_label("Zellen")?;
+    visible(&mut q, "Importdatei")?;
+    q.save(&out, "Zwei-B-Zellen")?;
+    q.key(Key::Escape, false);
+    visible(&mut q, "30   →   30   →   leer")?;
+    q.click_label("A einzeln prüfen")?;
+    visible(&mut q, "A   ·   Rückimport aus Dateien")?;
+    visible(&mut q, "KIONOV Hof R Solar A")?;
+    visible(&mut q, "Prüfkopie gesperrt")?;
+    ensure!(
+        !q.labels.iter().any(|(t, _)| t == "Prüfkopie vorbereiten"),
+        "stale Excel values"
+    );
+    q.save(&out, "Zwei-A-Gesperrt")?;
+    q.click_label("Zurück zum Vergleich A/B")?;
+    visible(&mut q, "B einzeln prüfen")?;
+    q.click_label("Quellen")?;
+    visible(&mut q, "SHA-256")?;
+    q.save(&out, "Zwei-Quellen")?;
+    q.click_label("Überblick")?;
+    q.click_label("Bericht speichern")?;
+    finish(&mut q)?;
+    visible(&mut q, "Ordner öffnen")?;
+    q.key(Key::Escape, false);
+    visible(&mut q, "Rückimporte vergleichen")?;
+    q.save(&out, "Zwei-Auswahl")?;
+    q.key(Key::Escape, false);
+    visible(&mut q, "Drei Dateien vergleichen")?;
+    q.click_label("Zwei Importe vergleichen")?;
+    visible(&mut q, "Original und XLSX von A verwenden")?;
+    q.key(Key::Escape, false);
+    ensure!(
+        serde_json::to_value(&q.app.study.project)? == project && q.app.dirty == dirty,
+        "Studie / Studio"
+    );
+    Ok(())
+}
+
 #[test]
 #[ignore = "two genuine ESPORTA exports for each R Solar example, no Excel access"]
 fn klimahaus_compare_exports() -> Result<()> {

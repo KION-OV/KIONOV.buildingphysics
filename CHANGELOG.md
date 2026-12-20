@@ -1,5 +1,11 @@
 # Änderungen
 
+## In Entwicklung
+
+- **Zwei Rückimporte vergleichen** zeigt für zwei Varianten oder zwei Importe desselben Originals, welche Eingaben und Ergebnisse sich nach der Übergabe an ProCasaClima 1.3.7 geändert haben. Die Zellensuche verfolgt den Weg vom Original über die XLSX bis zum importierten Projekt.
+- **Wirtschaftlichkeit** prüft 20 gemeinsame Kostenansätze und warnt, wenn sich die Reihenfolge der Gesamtkosten nach dem Import umkehrt. Der Vergleich unterscheidet lokal nachgerechnete Ergebnisse von gespeicherten Excel-Werten und Fehlern.
+- **Prüfberichte** lassen sich auf Windows und Linux aus der Oberfläche oder über die Kommandozeile als PDF, CSV und JSON mit zwei Einzelberichten speichern. [Anleitung und Beispiel](Buildingphysics-Rust/KlimaHaus.md#zwei-rückimporte-vergleichen)
+
 ## 0.6.0-alpha.12 · Erster öffentlicher Vorabrelease
 
 Das Beispiel „Haus am Hof“ verbindet ein Gebäudemodell mit zwei Varianten. Änderungen an Bauteilen, Anschlussdetails und Nutzung lassen sich am selben Modell vergleichen. Die Oberfläche steht auf Deutsch und Italienisch zur Verfügung.

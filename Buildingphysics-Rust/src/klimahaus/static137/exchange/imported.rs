@@ -8,6 +8,7 @@ mod diagnosis;
 pub use diagnosis::FileNameCheck;
 pub mod reconcile;
 pub mod roundtrip;
+pub mod variants;
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]

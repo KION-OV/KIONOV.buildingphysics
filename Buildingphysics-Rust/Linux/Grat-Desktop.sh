@@ -123,9 +123,16 @@ if test -x /bp/Bauteile.sh; then
 fi
 if test -f /bp/return-template.xlsm; then
     for lang in de it; do
-        /bin/sh /bp/Start.sh --kh-open-roundtrip /bp/return-source.xlsm /bp/return-export.xlsx \
-            /bp/return-returned.xlsm --kh-template /bp/return-template.xlsm \
-            "--$lang" --native-probe "$HOME/Import-$lang.png"
+        if test -f /bp/return-pair-A-source.xlsm; then
+            /bin/sh /bp/Start.sh --kh-open-roundtrip-pair \
+                /bp/return-pair-A-source.xlsm /bp/return-pair-A-export.xlsx /bp/return-pair-A-returned.xlsm \
+                /bp/return-pair-B-source.xlsm /bp/return-pair-B-export.xlsx /bp/return-pair-B-returned.xlsm \
+                --kh-template /bp/return-template.xlsm "--$lang" --native-probe "$HOME/Import-$lang.png"
+        else
+            /bin/sh /bp/Start.sh --kh-open-roundtrip /bp/return-source.xlsm /bp/return-export.xlsx \
+                /bp/return-returned.xlsm --kh-template /bp/return-template.xlsm \
+                "--$lang" --native-probe "$HOME/Import-$lang.png"
+        fi
         test -s "$HOME/Import-$lang.png"
         echo "BP-GRAT-RETURN $lang"
         if test -f /bp/return-companion.json; then

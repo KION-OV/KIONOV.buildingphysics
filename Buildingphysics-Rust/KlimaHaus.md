@@ -1875,6 +1875,39 @@ Für den Direktstart steht derselbe Einstieg unter Windows und Linux zur Verfüg
 
 `--kh-open-roundtrip` steht an erster Stelle. `--study` öffnet auf Wunsch eine vorhandene KIONOV-Studie für die anschließende Arbeit. Die Zuordnung ihrer Belege bleibt erhalten. Stapelverarbeitung, Excel-Aufträge und das Speichern von Projekten sind bei diesem Aufruf ausgeschlossen.
 
+### Zwei Rückimporte vergleichen
+
+Im Entwicklungsstand nach Alpha 12 prüft **KlimaHaus → Statik → Rückimport prüfen** auch zwei Importe zusammen. Das funktioniert auf Windows und Linux mit der eigenen Vorlage 1.3.7 und bereits gespeicherten Dateien. Die offizielle Berechnung, der Excel-Export und der Import in ein neues ProCasaClima-Projekt erfolgen unter Windows.
+
+1. Für A das Original, die exportierte XLSX und das nach dem Import gespeicherte Projekt auswählen. **Zwei Importe vergleichen** öffnen.
+2. Unter **Dateien B** die drei Dateien der zweiten Variante wählen. Bei zwei Importen derselben XLSX **Original und XLSX von A verwenden** aktivieren und nur das zweite importierte Projekt ergänzen. Auch zwei verschiedene Exporte desselben Originals lassen sich prüfen.
+3. **Rückimporte vergleichen** starten. Unter **Eingaben** etwa nach `D20` suchen. Jede Zeile zeigt die Werte im Original, in der XLSX und im gespeicherten Import. Der erste erkennbare Unterschied gibt einen Hinweis, bei welchem Schritt etwas verloren ging. Eine eingetragene Null bleibt von einem leeren Feld unterscheidbar.
+4. Unter **Kennwerte** die Auswirkungen auf die Ergebnisse nachsehen. Die lokale Neuberechnung und die zuletzt in Excel gespeicherten Werte werden getrennt geprüft. **Kostenansätze** zeigt die 20 Felder für Zeitraum, Zinssätze und Preise. **Quellen** zeigt die Prüfsummen. **Bericht speichern** erzeugt eine eigene Ausgabe für diesen Vergleich.
+
+Von **Eingaben**, **Kennwerte** oder **Quellen** mit **A einzeln prüfen** oder **B einzeln prüfen** zum zugehörigen Einzelbericht wechseln. Unter **Zellen → Importdatei** stehen die Abweichungen zwischen der lokalen Rechnung und den in Excel gespeicherten Formelwerten. Bei bestätigten Formelwerten und übertragbaren Eingabeabweichungen öffnet **Prüfkopie vorbereiten** die Vorschau. Weichen gespeicherte Excel-Werte von der lokalen Nachrechnung ab, bleibt die Prüfkopie gesperrt. Esc führt zuerst zum Einzelbericht und dann zum vorherigen Vergleich zurück. Die Ansicht verwendet die bereits gelesenen Daten. Nach einer Änderung in Excel die Dateien neu vergleichen.
+
+Bei zwei verschiedenen Originalen mit unterschiedlichen Projektbezeichnungen bestimmt die Auswahl, welche Variante A und welche B ist. Der Vergleich zieht für die Gesamtkosten jeweils A von B ab. Bei einem gemeinsamen Original zeigt er die Wirkung jedes Importwegs gegenüber dem Original und zählt zusätzlich die Unterschiede zwischen beiden Importen. Zweimal dieselbe Importdatei wird auch unter verschiedenen Dateinamen abgewiesen. Das Format der XLSX allein belegt den tatsächlich benutzten Importweg nicht.
+
+**Beispiel mit Wirtschaftlichkeit** · Bei den synthetischen Projekten R Solar erhält der direkte Weg über ESPORTA und IMPORTA in Excel in beiden Fällen alle 109 Kostenfelder und alle 154 verglichenen Ergebnisse. Beim ersten direkten Import fehlen dennoch sieben bzw. acht Textfelder. Die Referenzgruppe `direct` enthält die bereits in Excel ergänzten Texte. Der [Vergleich der vier Übertragungswege](#kostenblock-im-export-prüfen) dokumentiert den ersten Import vor diesen Ergänzungen. Beim Einlesen derselben XLSX über den Launcher fehlen in beiden Projekten alle 109 Kostenfelder. Für die Laufzeit in `Daten-Dati!D20` steht dann `30 → 30 → leer`. Die Differenz B − A der gespeicherten Gesamtkosten in R45 wechselt von +6.689,89 € auf −491,19 €. Der Import verändert die Berechnungsgrundlage. Für die Entscheidung über die Varianten die Originale verwenden. In den Excel-Exporten bleibt außerdem ein Fehler in `Daten!B402` sichtbar.
+
+Für R45 muss das Original Kosteneingaben enthalten. Jeder angezeigte Betrag ist ein gespeicherter Zahlenwert, den die lokale Nachrechnung auch auf Cent bestätigt. Bei fehlender Bestätigung erscheint kein Betrag. Für die Differenz werden zuerst die ungerundeten Beträge subtrahiert und danach auf Cent gerundet. Abweichende oder unvollständige Kostenansätze sind im Bericht vermerkt. Eine Übereinstimmung der Kennwerte allein ist keine fachliche Freigabe.
+
+Direktstart mit sechs Dateien für A und B oder mit vier Dateien bei einem gemeinsamen Export
+
+```powershell
+& $bp --kh-open-roundtrip-pair $originalA $exportA $importA $originalB $exportB $importB --kh-template $vorlage --de
+& $bp --kh-open-roundtrip-pair $originalA $exportA $importA $zweiterImport --kh-template $vorlage --it
+```
+
+Der folgende Aufruf erzeugt ohne Oberfläche einen Bericht in einem neuen lokalen Ordner. Auch hier ist die kurze Form mit vier Dateien möglich. Der Ausgabeordner folgt direkt nach der letzten Importdatei.
+
+```powershell
+& $bp --kh-check-roundtrip-pair $originalA $exportA $importA $originalB $exportB $importB $ziel --kh-template $vorlage --de
+python tests/check_klimahaus_return_pair.py $ziel --sources $originalA $exportA $importA $originalB $exportB $importB --pdf
+```
+
+`Rueckimporte.pdf` erläutert die Auswirkungen. `Rueckimporte.csv` enthält die gespeicherten und die lokal berechneten Kennwerte, `Kostenvergleich.csv` die Beträge und `Rueckimporte.json` die Prüfdaten. Die Einzelberichte liegen in `A` und `B`. Der Prüfer benötigt für `--sources` immer beide vollständigen Dateigruppen, auch bei gemeinsamem Original und Export. Nur die optionale PDF-Prüfung benötigt PyMuPDF. Der Vergleich führt keine Makros aus. Dateien und Studie bleiben unverändert.
+
 ### Kostenblock im Export prüfen
 
 Unter **XLSX → Import** und im Importbericht nennt KIONOV bei bestätigtem Zellbild die Abgrenzung zwischen Marktzins, Investition und der Fehlerzelle. In den 13 untersuchten Launcher-Projekten mit Wirtschaftlichkeit war `Daten-Dati!D22` ursprünglich mit 3,9 % belegt. Im Import war es leer. Die Inflation aus D21 steht in der XLSX in `Costi-Benefici!B25`. Die Felder E158, F158 und G158 der letzten Investition stehen in B543, B544 und B545. Ihre Lebensdauer aus I158 steht in **B66**. Die App prüft dafür die Zuordnung und die Werte aller fünf belegten Zellen. Für `B546` ist weiterhin keine Eingabe nachgewiesen. Die App behandelt den Fehler weder als Marktzins noch als Nutzungsdauer.
@@ -2725,6 +2758,15 @@ foreach ($v in 'A','B') {
 }
 python -B Linux/Offline-Test.py $neuerTestordner $windowsReferenz --planning --planning-series direct --ram-work --compact-work
 ```
+
+Im Entwicklungsstand nach Alpha 12 öffnet `--planning-return-pair` beide Varianten einer Gruppe im selben Fenster. Dieser Test liest genau eine vollständige A/B-Gruppe ein, kontrolliert die beiden Einzelberichte, prüft den gemeinsamen Bericht und öffnet anschließend den Vergleich im Linux-Gast. Für Grat lädt `--grat-return-window` mit der Endung `-AB` die gemeinsame Ansicht auf Deutsch und Italienisch. Die Eingabedateien, die Referenzberichte und die eigene Programmvorlage müssen wie bei der jeweiligen Einzelprüfung vorliegen.
+
+```powershell
+python -B Linux/Offline-Test.py $testLinux $windowsReferenz --planning --planning-series direct --planning-return-pair --compact-work --ram-work
+python -B Linux/Offline-Test.py $testGrat $windowsReferenz --grat --grat-return-window direct-AB --compact-work
+```
+
+Die beiden Testordner müssen neu sein. Bei einem abweichenden Ablageort kann `KIONOV_BP_GRAT_IMAGE` auf das vorhandene Grat-Abbild verweisen. Die vorgeschriebene Prüfsumme bleibt unverändert. `direct` steht hier für die in Excel ergänzten Importe. Die Gruppe `cost` prüft die Auswirkungen fehlender Kostenfelder nach der Übertragung.
 
 Jede Gruppe hat zwei Varianten mit dem Ordnerzusatz `-A` bzw. `-B`. Nur für Direktstrom gibt es einen einzelnen Fall. Mehrere Gruppen lassen sich durch wiederholtes `--planning-series` kombinieren. Die Läufe der Prüfserie sind von den Fenster- und Entwurfsprüfungen getrennt. Bei wenig Speicher die Gruppen auf mehrere Läufe mit neuen Testordnern verteilen.
 

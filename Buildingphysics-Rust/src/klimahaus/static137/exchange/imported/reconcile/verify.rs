@@ -18,7 +18,7 @@ impl Files {
             &p.template_sha256,
         )
     }
-    pub(super) fn check_sources(
+    pub(in super::super) fn check_sources(
         &self,
         t: &Template,
         original: &str,

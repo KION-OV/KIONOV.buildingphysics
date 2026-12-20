@@ -4,6 +4,7 @@ use super::*;
 use imported::reconcile::Files;
 mod paired;
 mod source;
+mod variants;
 use std::path::Path;
 
 #[cfg(windows)]
@@ -89,6 +90,7 @@ fn validate(file: &Path, ext: &str, name: &str) -> anyhow::Result<()> {
 
 #[derive(Default)]
 pub(in super::super::super) struct View {
+    variants: variants::Review,
     original: SelectionPath,
     export: SelectionPath,
     imported: SelectionPath,
@@ -99,6 +101,10 @@ pub(in super::super::super) struct View {
     queued: bool,
     check: ImportCheck,
     paired: paired::Pair,
+}
+
+pub(super) fn compare_link(ui: &mut Ui, l: Lang) -> bool {
+    row(ui, "kh-two-returns", "FileSpreadsheet", l.t("Zwei Importe vergleichen", "Confronta due importazioni"))
 }
 
 impl View {
@@ -118,6 +124,12 @@ impl View {
                 set(&mut self.original, files.original);
                 set(&mut self.export, files.export);
                 set(&mut self.imported, files.imported);
+            }
+            ReturnSources::Two { a, b } => {
+                set(&mut self.original, a.original.clone());
+                set(&mut self.export, a.export.clone());
+                set(&mut self.imported, a.imported.clone());
+                self.variants.open(a, Some(b));
             }
             ReturnSources::Paired { export, companion } => {
                 set(&mut self.export, export);
@@ -140,13 +152,18 @@ impl View {
         self.loading.is_some()
             || self.queued && self.error.is_empty()
             || self.check.working()
+            || self.variants.working()
             || self.paired.working()
     }
     pub fn back(&mut self) -> bool {
-        self.working() || self.paired.back() || self.check.cancel()
+        self.working() || self.variants.back() || self.paired.back() || self.check.cancel()
     }
     pub fn panel(&self, ui: &mut Ui, l: Lang) {
         heading(ui, l.t("Dateivergleich", "Confronto file"));
+        if self.variants.active {
+            self.variants.panel(ui,l);
+            return;
+        }
         if self.paired.mode != 0 {
             self.paired
                 .panel(ui, l, &self.original, &self.export, self.book.as_deref());
@@ -321,6 +338,9 @@ impl View {
             );
             println!("BP-GRAT-HEADER buildingphysics");
         }
+        if self.variants.active {
+            return self.variants.check_frame(visible);
+        }
         if self.paired.mode == source::MODE {
             if let Some(report) = self.paired.source.second_result()? {
                 anyhow::ensure!(
@@ -390,7 +410,9 @@ impl View {
     }
     pub fn show(&mut self, ui: &mut Ui, r: Rect, l: Lang, model: Option<&Arc<Template>>) {
         let mut card = sub(ui, r, "kh-return-files");
-        let page = if self.paired.mode != 0 {
+        let page = if self.variants.active {
+            self.variants.page()
+        } else if self.paired.mode != 0 {
             self.paired.scroll_id()
         } else if self.check.measurement.open {
             3
@@ -403,6 +425,11 @@ impl View {
         };
         ScrollArea::vertical().id_salt(("kh-return-files",page)).show(&mut card, |ui| {
             let Some(t)=self.load(ui,l,model) else {return};
+            if self.variants.active {
+                let queued=std::mem::take(&mut self.queued);
+                self.variants.show(ui,l,t,queued);
+                return;
+            }
             if std::mem::take(&mut self.queued) {
                 if self.paired.mode!=0{
                     self.paired.start(ui,l,t.clone(),&self.export)
@@ -410,7 +437,13 @@ impl View {
                     self.begin(files,t.clone(),l);
                 }
             }
-            if self.paired.mode==0 && self.check.prepare(ui,l,&t.sha256,None,&t) {return}
+            if self.paired.mode==0 && self.check.prepare(ui,l,&t.sha256,None,&t) {
+                if std::mem::take(&mut self.check.compare_two) && let Some(a)=self.paths() {
+                    self.variants.open(a,None);
+                    ui.ctx().request_repaint();
+                }
+                return
+            }
             let compact=r.height()<290. || ui.ctx().screen_rect().height()<630.;
             if compact {
                 ui.spacing_mut().item_spacing.y=4.;
@@ -446,10 +479,20 @@ impl View {
             if a||b||c {self.check.error.clear();}
             if let Some(files)=self.paths() {
                 if !compact {ui.add_space(8.);}
-                if action(ui,"kh-check-three",l.t("Drei Dateien vergleichen","Confronta tre file"),"FileSpreadsheet",true) {
+                let (one,two)=ui.columns(2, |cols| (
+                    action(&mut cols[0],"kh-check-three",l.t("Drei Dateien vergleichen","Confronta tre file"),"FileSpreadsheet",true),
+                    compare_link(&mut cols[1],l)
+                ));
+                if one {
                     self.begin(files,t,l);
                     ui.ctx().request_repaint();
+                } else if two {
+                    self.variants.open(files,None);
+                    ui.ctx().request_repaint();
                 }
+            } else if !compact {
+                text(ui,l.t("Für den Vergleich mit einem zweiten Import zuerst die drei Dateien von A auswählen.",
+                    "Per confrontare una seconda importazione selezionare prima i tre file di A."));
             }
         });
     }

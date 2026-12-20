@@ -20,6 +20,11 @@ pub(super) use read::read;
 // The description covers the merged E:F cell. Only E accepts input.
 const RECORD_COLS: [char; 7] = ['E', 'G', 'H', 'I', 'J', 'K', 'L'];
 pub const PERIODS: [u32; 6] = [5, 10, 15, 20, 25, 30];
+/// Calculation period, rates, energy price changes and energy prices.
+/// The round-trip audit checks the explicit inputs for these same rows.
+pub(super) const BASIS: [u32; 20] = [
+    20, 21, 22, 26, 27, 28, 29, 30, 31, 32, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+];
 pub const LIVES: [u32; 9] = [10, 15, 20, 25, 30, 40, 50, 75, 100];
 pub const OWNER: [u32; 14] = [6, 7, 9, 10, 11, 12, 13, 14, 17, 18, 19, 20, 21, 22];
 pub const USER: [u32; 15] = [26, 27, 28, 29, 30, 31, 33, 34, 36, 37, 39, 40, 41, 42, 43];
@@ -214,9 +219,7 @@ impl Balance {
     }
     pub fn same_basis(&self, other: &Self) -> bool {
         self.years.is_some()
-            && [20, 21, 22, 26, 27, 28, 29, 30, 31, 32]
-                .into_iter()
-                .chain(3..=12)
+            && BASIS.into_iter()
                 .all(|r| {
                     self.parameter(r)
                         .is_some_and(|v| Some(v) == other.parameter(r))

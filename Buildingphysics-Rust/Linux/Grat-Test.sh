@@ -43,9 +43,19 @@ else
     install -m 755 "$base/m/start.sh" "$root/bp/Start.sh"
 fi
 if test -f "$base/m/return-template.xlsm"; then
-    for file in return-template.xlsm return-source.xlsm return-export.xlsx return-returned.xlsm; do
-        install -m 444 "$base/m/$file" "$root/bp/$file"
-    done
+    install -m 444 "$base/m/return-template.xlsm" "$root/bp/return-template.xlsm"
+    if test -f "$base/m/return-pair-A-source.xlsm"; then
+        for letter in A B; do
+            for role in source.xlsm export.xlsx returned.xlsm; do
+                file="return-pair-$letter-$role"
+                install -m 444 "$base/m/$file" "$root/bp/$file"
+            done
+        done
+    else
+        for file in return-source.xlsm return-export.xlsx return-returned.xlsm; do
+            install -m 444 "$base/m/$file" "$root/bp/$file"
+        done
+    fi
     if test -f "$base/m/return-second.xlsx"; then
         install -m 444 "$base/m/return-second.xlsx" "$root/bp/return-second.xlsx"
         install -m 444 "$base/m/return-raft.kionovbp" "$root/bp/return-raft.kionovbp"
@@ -160,7 +170,7 @@ guest /bin/bash /bp/desktop.sh shell || {
     exit 1
 }
 test -s "$root/run/probe/ok"
-grep -E 'BP-GRAT|BP-ELEMENTS|BP-FULL|BP-RETURN-SCREEN|BP-PAIRED-SCREEN|BP-EXPORTS-SCREEN' "$root/run/probe/log"
+grep -E 'BP-GRAT|BP-ELEMENTS|BP-FULL|BP-RETURN-SCREEN|BP-TWO-RETURNS-SCREEN|BP-PAIRED-SCREEN|BP-EXPORTS-SCREEN' "$root/run/probe/log"
 test -f "$root/run/probe/Ergebnis.kionovbp"
 cp "$root/run/probe/Ergebnis.kionovbp" grat.kionovbp
 cp "$root/run/probe/Solver64.kionovbp" Solver64.kionovbp

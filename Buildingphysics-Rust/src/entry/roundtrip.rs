@@ -7,6 +7,7 @@ use std::ffi::OsString;
 #[derive(Clone, Copy)]
 pub(super) enum Mode {
     Comparison,
+    Two,
     Pair,
     Source,
     Exports,
@@ -15,6 +16,7 @@ impl Mode {
     pub fn from_flag(flag: &std::ffi::OsStr) -> Option<Self> {
         match flag.to_str()? {
             "--kh-open-roundtrip" => Some(Self::Comparison),
+            "--kh-open-roundtrip-pair" => Some(Self::Two),
             "--kh-open-xlsx" => Some(Self::Pair),
             "--kh-open-import-source" => Some(Self::Source),
             "--kh-open-exports" => Some(Self::Exports),
@@ -27,6 +29,7 @@ pub(crate) enum ReturnSources {
     Source(PathBuf),
     Exports { first: PathBuf, second: PathBuf },
     Comparison(Files),
+    Two { a: Files, b: Files },
     Paired { export: PathBuf, companion: PathBuf },
 }
 
@@ -62,7 +65,115 @@ fn read(args: &mut impl Iterator<Item = OsString>, extension: &str) -> Result<Pa
     Ok(path)
 }
 
-fn parse(mut args: impl Iterator<Item = OsString>, mode: Mode) -> Result<Command> {
+fn triple(args: &mut impl Iterator<Item = OsString>) -> Result<Files> {
+    let f = Files {
+        original: read(args, "xlsm")?,
+        export: read(args, "xlsx")?,
+        imported: read(args, "xlsm")?,
+    };
+    ensure!(
+        f.original != f.imported,
+        "Verschiedene Projektdateien wählen / Scegliere due file di progetto diversi"
+    );
+    Ok(f)
+}
+
+fn two(args: &mut std::iter::Peekable<impl Iterator<Item = OsString>>) -> Result<(Files, Files)> {
+    let a = triple(args)?;
+    let file = read(args, "xlsm")?;
+    let b = if args.peek().is_some_and(|s| {
+        std::path::Path::new(s)
+            .extension()
+            .is_some_and(|x| x.eq_ignore_ascii_case("xlsx"))
+    }) {
+        Files {
+            original: file,
+            export: read(args, "xlsx")?,
+            imported: read(args, "xlsm")?,
+        }
+    } else {
+        Files {
+            imported: file,
+            ..a.clone()
+        }
+    };
+    ensure!(
+        a.imported != b.imported
+            && b.imported != b.original
+            && a.original != b.imported
+            && a.imported != b.original,
+        "Zwei verschiedene Importe wählen / Scegliere due importazioni diverse"
+    );
+    Ok((a, b))
+}
+
+struct Batch {
+    a: Files,
+    b: Files,
+    dir: PathBuf,
+    template: Option<PathBuf>,
+    lang: Lang,
+}
+
+fn parse_batch(args: impl Iterator<Item = OsString>) -> Result<Batch> {
+    let mut args = args.peekable();
+    let mut files = None;
+    let mut template = None;
+    let mut lang = None;
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("--kh-check-roundtrip-pair") if files.is_none() => {
+                let (a, b) = two(&mut args)?;
+                let dest = args
+                    .next()
+                    .ok_or_else(|| anyhow::anyhow!("Zielordner / Cartella di destinazione"))?;
+                let s = dest.to_string_lossy();
+                ensure!(
+                    !s.is_empty()
+                        && !s.starts_with("--")
+                        && !s.starts_with("//")
+                        && !s.starts_with(r"\\")
+                        && !s.contains("://"),
+                    "Lokaler Zielordner / Cartella di destinazione locale"
+                );
+                files = Some((a, b, PathBuf::from(dest)));
+            }
+            Some("--kh-template") if template.is_none() => {
+                template = Some(read(&mut args, "xlsm")?)
+            }
+            Some("--de") if lang.is_none() => lang = Some(Lang::De),
+            Some("--it") if lang.is_none() => lang = Some(Lang::It),
+            _ => anyhow::bail!(
+                "--kh-check-roundtrip-pair XLSM XLSX XLSM [XLSM XLSX] XLSM Ordner/Cartella [--kh-template XLSM] [--de / --it]"
+            ),
+        }
+    }
+    let (a, b, dir) = files.ok_or_else(|| anyhow::anyhow!("--kh-check-roundtrip-pair"))?;
+    Ok(Batch {
+        a,
+        b,
+        dir,
+        template,
+        lang: lang.unwrap_or(Lang::De),
+    })
+}
+
+pub(super) fn batch(args: impl Iterator<Item = OsString>) -> Result<()> {
+    use crate::klimahaus::static137::{Template, exchange::imported::variants::Comparison};
+    let cmd = parse_batch(args)?;
+    ensure!(
+        !cmd.dir.try_exists()? && std::fs::symlink_metadata(&cmd.dir).is_err(),
+        "Neuen Ordner angeben / Indicare una nuova cartella"
+    );
+    let t = Template::load(cmd.template.as_deref())?;
+    let pair = Comparison::read(&t, cmd.a, cmd.b)?;
+    pair.write(&t, &cmd.dir, cmd.lang)?;
+    println!("{}\n{}", pair.headline(cmd.lang), cmd.dir.display());
+    Ok(())
+}
+
+fn parse(args: impl Iterator<Item = OsString>, mode: Mode) -> Result<Command> {
+    let mut args = args.peekable();
     let files = if matches!(mode, Mode::Source) {
         ReturnSources::Source(read(&mut args, "xlsx")?)
     } else if matches!(mode, Mode::Exports) {
@@ -78,17 +189,11 @@ fn parse(mut args: impl Iterator<Item = OsString>, mode: Mode) -> Result<Command
             export: read(&mut args, "xlsx")?,
             companion: read(&mut args, "json")?,
         }
+    } else if matches!(mode, Mode::Two) {
+        let (a, b) = two(&mut args)?;
+        ReturnSources::Two { a, b }
     } else {
-        let f = Files {
-            original: read(&mut args, "xlsm")?,
-            export: read(&mut args, "xlsx")?,
-            imported: read(&mut args, "xlsm")?,
-        };
-        ensure!(
-            f.original != f.imported,
-            "Verschiedene Projektdateien wählen / Scegliere due file di progetto diversi"
-        );
-        ReturnSources::Comparison(f)
+        ReturnSources::Comparison(triple(&mut args)?)
     };
     let mut command = Command {
         view: ReturnView {
@@ -115,7 +220,7 @@ fn parse(mut args: impl Iterator<Item = OsString>, mode: Mode) -> Result<Command
                 command.capture = Some(read(&mut args, "png")?)
             }
             _ => anyhow::bail!(
-                "--kh-open-roundtrip / --kh-open-xlsx / --kh-open-import-source / --kh-open-exports · --kh-template / --study / --de / --it / --software / --native-probe"
+                "--kh-open-roundtrip / --kh-open-roundtrip-pair / --kh-open-xlsx / --kh-open-import-source / --kh-open-exports · --kh-template / --study / --de / --it / --software / --native-probe"
             ),
         }
     }
@@ -154,6 +259,65 @@ mod tests {
     use super::*;
     fn args(s: &str) -> impl Iterator<Item = OsString> + '_ {
         s.split_whitespace().map(OsString::from)
+    }
+    #[test]
+    fn two_roundtrips_require_four_or_six_local_files_and_no_project_write() {
+        let flag = std::ffi::OsStr::new("--kh-open-roundtrip-pair");
+        let mode = Mode::from_flag(flag).unwrap();
+        let c = parse(
+            args("X.xlsm X.xlsx A.xlsm B.xlsm --it --study W.kionovbp"),
+            mode,
+        )
+        .unwrap();
+        let ReturnSources::Two { a, b } = c.view.files else {
+            panic!("pair")
+        };
+        assert_eq!(a.original, b.original);
+        assert_eq!(a.export, b.export);
+        assert_eq!(b.imported, PathBuf::from("B.xlsm"));
+        let c = parse(
+            args("X.xlsm X.xlsx A.xlsm Y.xlsm Y.xlsx B.xlsm --kh-template T.xlsm"),
+            mode,
+        )
+        .unwrap();
+        let ReturnSources::Two { a, b } = c.view.files else {
+            panic!("pair")
+        };
+        assert_ne!(a.original, b.original);
+        assert_eq!(b.export, PathBuf::from("Y.xlsx"));
+        for s in [
+            "X.xlsm X.xlsx A.xlsm",
+            "X.xlsm X.xlsx A.xlsm A.xlsm",
+            "X.xlsm X.xlsx A.xlsm //host/B.xlsm",
+            "X.xlsm X.xlsx A.xlsm X.xlsm",
+            "X.xlsm X.xlsx A.xlsm B.xlsm --save file.kionovbp",
+            "X.xlsm X.xlsx A.xlsm Y.xlsm Y.xlsx X.xlsm",
+            "X.xlsm X.xlsx A.xlsm Y.xlsm Y.xlsx",
+            "X.xlsm X.xlsx A.xlsm B.xlsm --kh-check-in-excel",
+        ] {
+            assert!(parse(args(s), mode).is_err(), "{s}");
+        }
+    }
+
+    #[test]
+    fn two_roundtrip_reports_require_one_local_destination() {
+        let valid = "--kh-check-roundtrip-pair X.xlsm X.xlsx A.xlsm B.xlsm";
+        assert!(parse_batch(args(&format!("--it {valid} out --kh-template T.xlsm"))).is_ok());
+        for suffix in [
+            "",
+            " //host/f",
+            " dir --save x",
+            " dir --it --de",
+            " dir --study w.kionovbp",
+            " dir --kh-check-open-excel",
+            " dir other",
+            " dir --kh-template T.xlsm --kh-template U.xlsm",
+        ] {
+            assert!(
+                parse_batch(args(&format!("{valid}{suffix}"))).is_err(),
+                "{suffix}"
+            );
+        }
     }
     #[test]
     fn two_exports_are_bound_to_two_distinct_local_files() {

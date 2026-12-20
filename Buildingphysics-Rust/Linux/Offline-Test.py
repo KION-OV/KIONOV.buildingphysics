@@ -535,9 +535,33 @@ def copy_inputs(kind, live=False):
     return output
 
 
+def grat_pair_assets(assets, kind):
+    """Reuse the checked Windows reference for both sides of one A/B comparison."""
+    if kind not in SERIES_CASES or copy_variants(kind) != "AB":
+        raise ValueError("Grat needs two checked imports")
+    template = Path(os.environ["KIONOV_KH_TEMPLATE"])
+    if not template.is_file() or template.is_symlink() or template.stat().st_size > 64*1024**2:
+        raise ValueError("Template")
+    payload = template.read_bytes()
+    pins = {"return-template.xlsm": hashlib.sha256(payload).hexdigest()}
+    assets.append(("return-template.xlsm", payload))
+    data = []
+    proof = series_assets(data, [kind], pins["return-template.xlsm"])
+    files = dict(data)
+    for letter, case in zip("AB", series_names([kind]), strict=True):
+        for role, ext in (("source", "xlsm"), ("export", "xlsx"), ("returned", "xlsm")):
+            key = f"{case}-{role}.{ext}"
+            target = f"return-pair-{letter}-{role}.{ext}"
+            pins[target] = proof["hashes"][key]
+            assets.append((target, files[key]))
+    return {"case": f"{kind}-AB", "pins": pins, "pair_marker": pair_marker([kind], proof)}
+
+
 def grat_return_assets(assets, name):
-    """Bind the headless Grat launch to exactly one checked synthetic triplet."""
+    """Bind the Grat launch to one or two checked synthetic triplets."""
     kind, variant = name.rsplit("-", 1)
+    if variant == "AB":
+        return grat_pair_assets(assets, kind)
     if kind not in COPY_GROUPS or variant not in tuple(copy_variants(kind)):
         raise ValueError("Missing synthetic case for Grat")
     sys.path.insert(0,str(PROJECT/"tests"))
@@ -602,7 +626,9 @@ def check_grat_return(out, record, body):
     for file,pin in test["pins"].items():
         if body.splitlines().count(f"{pin}  {file}")!=2:
             raise RuntimeError(f"Different or missing Grat workbook {file}")
-    marker="BP-RETURN-SCREEN "+test["pins"]["return-export.xlsx"]+" "+" ".join(map(str,test["counts"]))
+    marker = test.get("pair_marker")
+    if marker is None:
+        marker="BP-RETURN-SCREEN "+test["pins"]["return-export.xlsx"]+" "+" ".join(map(str,test["counts"]))
     paired="paired" in test
     second = test["pins"].get("return-second.xlsx")
     headers = 2 + 2 * int(paired) + 2 * int(bool(second))
@@ -661,11 +687,13 @@ def check_grat_return(out, record, body):
             test["raft_" + lang] = pin
 
 
-def return_screen(kind, variant):
+def return_screen(kind, variant, pair=False):
     """Use the same isolated X11 probe as the full-year guest test."""
     if kind not in COPY_GROUPS or variant not in tuple(copy_variants(kind)):
         raise ValueError("Missing synthetic case for the return window")
-    return f"""BP_TEST_GUEST=isolated-arch BP_RETURN_VIEW={kind}-{variant} python3 /run/bp/m/display-test.py
+    prefix = "BP_RETURN_PAIR=1 " if pair else ""
+    case = SERIES_CASES[kind] if pair else kind
+    return f"""BP_TEST_GUEST=isolated-arch {prefix}BP_RETURN_VIEW={case}-{variant} python3 /run/bp/m/display-test.py
 modprobe virtio_console || true
 for name in /sys/class/virtio-ports/*/name; do
     if [ -f "$name" ] && [ "$(cat "$name")" = 'bp.proof' ]; then
@@ -996,12 +1024,36 @@ for case_id in @CASES@; do
     language=--de
     case "$case_id" in *-B) language=--it;; esac
     sha256sum "$original" "$exported" "$returned" "$ref"
-    ./kionov --kh-check-roundtrip "$original" "$exported" "$returned" "$dest" "$language"
+    if [ -n "$pair_dir" ]; then
+        dest="$pair_dir/${case_id##*-}"
+    else
+        ./kionov --kh-check-roundtrip "$original" "$exported" "$returned" "$dest" "$language"
+    fi
     python3 /run/bp/m/check_klimahaus_import_cells.py "$dest"
     python3 /run/bp/m/check_klimahaus_import_series.py "$case_id" "$ref" "$dest"
     sha256sum "$original" "$exported" "$returned" "$ref"
 done
 """
+
+
+def pair_marker(kinds, proof):
+    imports = [proof["hashes"][f"{case}-returned.xlsm"] for case in series_names(kinds)]
+    return " ".join(["BP-TWO-RETURNS-SCREEN", *imports, *proof["changes"]])
+
+
+def series_commands(kinds, pair=False):
+    cases = series_names(kinds)
+    checks = SERIES_CHECKS.replace("@CASES@", " ".join(cases))
+    if not pair:
+        return "pair_dir=''\n" + checks
+    if len(cases) != 2 or len(kinds) != 1 or tuple(copy_variants(kinds[0])) != ("A", "B"):
+        raise ValueError("The pair probe requires a single A/B series")
+    files = " ".join(f"/run/bp/m/{case}-{role}.{ext}" for case in cases
+                     for role, ext in (("source", "xlsm"), ("export", "xlsx"), ("returned", "xlsm")))
+    return f"""pair_dir=/var/tmp/return-pair
+./kionov --kh-check-roundtrip-pair {files} "$pair_dir" --it
+python3 /run/bp/m/check_klimahaus_return_pair.py "$pair_dir" --sources {files}
+""" + checks + return_screen(kinds[0], "A", pair=True)
 
 
 def series_names(kinds):
@@ -1020,7 +1072,7 @@ def series_assets(assets, kinds, template):
     for suffix in ("cells", "import_cells", "import_series"):
         script = f"check_klimahaus_{suffix}.py"
         assets.append((script, (PROJECT / "tests" / script).read_bytes()))
-    hashes, expected = {}, []
+    hashes, expected, changes = {}, [], []
     for kind in kinds:
         files = (dict(heating_assets(kind)) if kind in IMPORT_GROUPS
                  else copy_inputs(kind, live=kind == "direct"))
@@ -1044,7 +1096,8 @@ def series_assets(assets, kinds, template):
             assets.append((name, payload))
             hashes[name] = hashlib.sha256(payload).hexdigest()
             expected.append(marker(case, ref))
-    return {"hashes": hashes, "expected": expected}
+            changes.append(str(data["roundtrip"]["different"]))
+    return {"hashes": hashes, "expected": expected, "changes": changes}
 
 
 def check_series(body, record):
@@ -1374,7 +1427,9 @@ def wait_until_done(proc, timeout, work):
                 raise
 
 
-def run(folder, win, grat=False, package=False, climate=False, package_dir=None, compact_work=False, planning_only=False, imports=(), wood=False, edge=False, support=False, residential=False, workbooks=(), nature=False, ram_work=False, copies=(), return_view=None, grat_return=None, copy_only=False, series=()):
+def run(folder, win, grat=False, package=False, climate=False, package_dir=None, compact_work=False, planning_only=False, imports=(), wood=False, edge=False, support=False, residential=False, workbooks=(), nature=False, ram_work=False, copies=(), return_view=None, grat_return=None, copy_only=False, series=(), pair=False):
+    if pair and (len(series) != 1 or series[0] not in SERIES_CASES or tuple(copy_variants(series[0])) != ("A", "B")):
+        raise ValueError("Use --planning-return-pair with exactly one A/B --planning-series")
     if series and (not planning_only or copy_only or copies or return_view or imports or
                    workbooks or residential or nature or edge or support or wood or
                    len(set(series)) != len(series) or not set(series) <= set(SERIES_CASES)):
@@ -1418,7 +1473,7 @@ def run(folder, win, grat=False, package=False, climate=False, package_dir=None,
             raise ValueError("Invalid package directory")
     if package and not grat:
         raise ValueError("Package window test requires --grat")
-    image = PROJECT.parents[1]/"Grat/out/Grat-labseventeen.iso"
+    image = Path(os.environ.get("KIONOV_BP_GRAT_IMAGE", PROJECT.parents[1]/"Grat/out/Grat-labseventeen.iso"))
     image_sha = "f260dec4f49073b82d7700f6f34e26868cce6d19206fed1fcf9ebc05444bfb8d"
     if grat and (not image.is_file() or digest(image)!=image_sha):
         raise RuntimeError("The tested, read-only Grat ISO is unavailable or changed")
@@ -1597,7 +1652,7 @@ echo BP-WORK-START "$(df -Pk /var/tmp | tail -1)"
 export TMPDIR=/var/tmp
 export KIONOV_KH_TEMPLATE=/run/bp/m/template.xlsm
 sha256sum /run/bp/m/template.xlsm
-"""+(SERIES_CHECKS.replace("@CASES@", " ".join(series_names(series))) if series else
+"""+(series_commands(series, pair) if series else
      "echo BP-COPY-ONLY\n" if copy_only else PLANNING_CHECKS)+(HOUSE_CHECKS if residential else "")+(NATURE_CHECKS if nature else "")+(
             NATURE_HOUSE_CHECKS if nature and residential else "")+(IMPORT_CHECKS if imports else "")+(
             WORKBOOK_CHECKS.replace("@GROUPS@", " ".join(workbooks)) if workbooks else "")+(
@@ -2216,6 +2271,9 @@ modprobe virtio_console"""+script.split("modprobe virtio_console",1)[1]
         record["planning_copy_only"]=copy_only
         if series:
             record["planning_series"]=series_assets(assets,series,record["planning_template"])
+            if pair:
+                script = "check_klimahaus_return_pair.py"
+                assets.append((script, (PROJECT / "tests" / script).read_bytes()))
         if not (copy_only or series):
             for script in ("methods","submission","fem","planning_aid"):
                 assets.append((script+".py",(PROJECT/f"tests/check_klimahaus_{script}.py").read_bytes()))
@@ -2735,6 +2793,17 @@ modprobe virtio_console"""+script.split("modprobe virtio_console",1)[1]
                     raise RuntimeError("Incomplete wood checks for "+marker)
         if series:
             check_series(body,record["planning_series"])
+            if pair:
+                compare = record["planning_series"]
+                rendered = pair_marker(series, compare)
+                measured = " ".join(["BP-CHECK-RETURNS variants", *compare["changes"], "OK"])
+                lines = body.splitlines()
+                png = out/"Linux.png"
+                if (lines.count(measured) != 1 or lines.count(rendered) != 1
+                        or lines.count("BP-PORT") != 1 or not png.is_file() or png.stat().st_size < 16000
+                        or f"BP-X11-PNG {digest(png)} {png.stat().st_size}" not in lines):
+                    raise RuntimeError("Missing or different A/B comparison on Linux")
+                record["return_pair"] = rendered
         elif copy_only:
             if body.splitlines().count("BP-COPY-ONLY")!=1 or "BP-PLANNING planning OK" in body:
                 raise RuntimeError("Missing or inconsistent focused return test")
@@ -2857,11 +2926,15 @@ if __name__=="__main__":
                         help="Recalculate verified Excel copies of synthetic projects using only the Linux app")
     parser.add_argument("--planning-copy-only",action="store_true",
                         help="Run the selected copy and return checks alone, without generating the two other planning dossiers")
+    parser.add_argument("--planning-return-pair", action="store_true",
+                        help="Calculate one A/B series together and verify the desktop comparison on X11")
     parser.add_argument("--planning-return-window",choices=("A","B"),
                         help="Render the direct file comparison for this variant of the first --planning-copy group")
-    parser.add_argument("--grat-return-window",choices=[f"{k}-{v}" for k in COPY_GROUPS for v in copy_variants(k)],
-                        help="Open the return comparison in German and Italian in the Grat desktop guest")
+    singles = [f"{k}-{v}" for k in COPY_GROUPS for v in copy_variants(k)]
+    pairs = [f"{k}-AB" for k in SERIES_CASES if copy_variants(k) == "AB"]
+    parser.add_argument("--grat-return-window", choices=singles+pairs,
+                        help="Open a single or A/B return comparison in German and Italian under Grat")
     options=parser.parse_args()
     for part in (options.folder,options.windows):
         if not part.replace("-","").replace("_","").isalnum():raise ValueError("Invalid name")
-    run(options.folder,options.windows,options.grat,options.package,options.klimahaus,options.package_dir,options.compact_work,options.planning,options.planning_import,options.planning_wood,options.planning_edge,options.planning_support,options.planning_residential,options.planning_workbook,options.planning_nature,options.ram_work,options.planning_copy,options.planning_return_window,options.grat_return_window,options.planning_copy_only,options.planning_series)
+    run(options.folder,options.windows,options.grat,options.package,options.klimahaus,options.package_dir,options.compact_work,options.planning,options.planning_import,options.planning_wood,options.planning_edge,options.planning_support,options.planning_residential,options.planning_workbook,options.planning_nature,options.ram_work,options.planning_copy,options.planning_return_window,options.grat_return_window,options.planning_copy_only,options.planning_series,options.planning_return_pair)

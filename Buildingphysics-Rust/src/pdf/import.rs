@@ -3,6 +3,7 @@
 use super::*;
 pub(crate) mod companion;
 pub(crate) mod reexport;
+pub(crate) mod variants;
 use crate::klimahaus::static137::exchange::imported::{
     Report,
     checklist::{Entry, numbers, show},
@@ -55,6 +56,10 @@ pub(crate) fn render(
     } else {
         b.page(l.t("Rückimport prüfen", "Verifica della reimportazione"));
         b.para(&r.project, DARK);
+        let alert = a.impact().headline(l);
+        if !alert.is_empty() {
+            b.para(&alert, AMBER);
+        }
         b.para(l.t(
         "Mit der Original-XLSM weiterarbeiten. Der Rückimport prüft die Übertragung per XLSX.",
         "Proseguire con il file XLSM originale. La reimportazione verifica il trasferimento tramite XLSX.",

@@ -8,6 +8,8 @@ Die Desktop-App rechnet lokal. Die Oberfläche lässt sich zwischen Deutsch und 
 
 ![Das Beispiel Haus am Hof mit ausgewähltem Fenster und Varianten A und B](Buildingphysics-Rust/Einblick/01-Gebaeude.png)
 
+Auf `main` kannst du seit dem ersten Vorabrelease zusätzlich [zwei Rückimporte aus ProCasaClima vergleichen](Buildingphysics-Rust/KlimaHaus.md#zwei-rückimporte-vergleichen). Diese Funktion ist im Quellcode verfügbar. Die folgenden Downloads enthalten Alpha 12.
+
 ## Fertige Downloads
 
 | System | Paket für die erste öffentliche Version | Start nach dem Entpacken |

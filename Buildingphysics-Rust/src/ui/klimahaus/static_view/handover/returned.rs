@@ -405,12 +405,14 @@ const PAGE_SIZE: usize = 40;
 
 #[derive(Default)]
 pub(super) struct ImportCheck {
+    compare_two: bool,
+    pair_tag: Option<&'static str>,
     sent: sent::View,
     draft: Option<direct::Draft>,
     job: Option<Job<(Report, Option<imported::reconcile::Files>)>>,
     copy: copy::View,
     measurement: measure::View,
-    report: Option<Report>,
+    report: Option<Arc<Report>>,
     file: String,
     phase: String,
     stamp: String,
@@ -426,6 +428,11 @@ pub(super) struct ImportCheck {
     location: String,
 }
 impl ImportCheck {
+    fn show_report(&mut self, report: Arc<Report>, files: Option<imported::reconcile::Files>) {
+        self.measurement = measure::View::from_report(&report, files.clone());
+        self.copy = copy::View::from_report(&report, files);
+        self.report = Some(report);
+    }
     pub(super) fn cancel(&mut self) -> bool {
         if self.measurement.open && !self.measurement.working() {
             self.measurement.open = false;
@@ -480,11 +487,7 @@ impl ImportCheck {
         }
         if let Some(res) = poll(ui, &mut self.job) {
             match res {
-                Ok((report, files)) => {
-                    self.measurement = measure::View::from_report(&report, files.clone());
-                    self.copy = copy::View::from_report(&report, files);
-                    self.report = Some(report);
-                }
+                Ok((report, files)) => self.show_report(Arc::new(report), files),
                 Err(e) => self.error = e,
             }
         }
@@ -508,48 +511,68 @@ impl ImportCheck {
             return true;
         }
         if let Some(rep) = self.report.as_ref() {
-            if row(
-                ui,
-                "import-back",
-                "FileSpreadsheet",
-                if study.is_none() {
+            let back = |ui: &mut Ui| {
+                let label = if self.pair_tag.is_some() {
+                    l.t("Zurück zum Vergleich A/B", "Torna al confronto A/B")
+                } else if study.is_none() {
                     l.t("Zurück zur Dateiauswahl", "Torna alla selezione dei file")
                 } else {
                     l.t(
                         "Zurück zu ProCasaClima und XLSX",
                         "Torna a ProCasaClima e XLSX",
                     )
-                },
-            ) {
+                };
+                row(ui, "import-back", "FileSpreadsheet", label)
+            };
+            let close = if self.pair_tag.is_none() && study.is_none() && rep.roundtrip.is_some() {
+                ui.columns(2, |cols| {
+                    self.compare_two = separate::compare_link(&mut cols[1], l);
+                    back(&mut cols[0])
+                })
+            } else {
+                back(ui)
+            };
+            if close {
                 *self = Self::default();
                 ui.ctx().request_repaint();
                 return true;
             }
-            heading(
-                ui,
-                if study.is_none() || self.draft.is_some() {
-                    l.t("Rückimport aus Dateien", "Reimportazione da file")
-                } else {
-                    l.t("Import prüfen", "Verifica importazione")
-                },
-            );
+            let title = if study.is_none() || self.draft.is_some() {
+                l.t("Rückimport aus Dateien", "Reimportazione da file")
+            } else {
+                l.t("Import prüfen", "Verifica importazione")
+            };
+            if let Some(tag) = self.pair_tag {
+                heading(ui, &format!("{tag}   ·   {title}"));
+            } else {
+                heading(ui, title);
+            }
             if study.is_none() {
                 text(
                     ui,
                     &format!("{}   ·   {}", rep.project, rep.layout.label(l)),
                 );
                 if let Some(a) = &rep.roundtrip {
-                    text(
-                        ui,
-                        &format!(
-                            "{}   ·   {} {}   ·   {} {}",
-                            l.t("Original → Import", "Originale → Importazione"),
-                            a.changed,
-                            l.t("geänderte Eingaben", "dati modificati"),
-                            a.different,
-                            l.t("abweichende Kennwerte", "risultati diversi")
-                        ),
-                    );
+                    let alert = a.impact().headline(l);
+                    let title = l.t("Original → Import", "Originale → Importazione");
+                    if alert.is_empty() {
+                        text(
+                            ui,
+                            &format!(
+                                "{title}   ·   {} {}   ·   {} {}",
+                                a.changed,
+                                l.t("geänderte Eingaben", "dati modificati"),
+                                a.different,
+                                l.t("abweichende Kennwerte", "risultati diversi")
+                            ),
+                        );
+                    } else {
+                        ui.label(
+                            egui::RichText::new(format!("{title}   ·   {alert}"))
+                                .font(bold(13.))
+                                .color(WARN),
+                        );
+                    }
                 }
             } else {
                 text(
@@ -562,6 +585,12 @@ impl ImportCheck {
                         self.file
                     ),
                 );
+                if let Some(a) = &rep.roundtrip {
+                    let alert = a.impact().headline(l);
+                    if !alert.is_empty() {
+                        ui.label(egui::RichText::new(alert).font(bold(13.)).color(WARN));
+                    }
+                }
             }
 
             if !rep.structure.matches()
@@ -771,7 +800,15 @@ impl ImportCheck {
             if study.is_some() && matches!(self.view, 0 | 2) && self.measurement.offer(ui, l) {
                 return true;
             }
-            if let Some(path) = &self.output {
+            if self.pair_tag.is_some() {
+                text(
+                    ui,
+                    l.t(
+                        "Der A/B-Bericht enthält beide Einzelprüfungen.",
+                        "La relazione A/B include entrambe le verifiche singole.",
+                    ),
+                );
+            } else if let Some(path) = &self.output {
                 text(ui, &path.display().to_string());
                 if row(
                     ui,

@@ -145,6 +145,9 @@ pub fn start() -> Result<()> {
         return roundtrip::open(std::env::args_os().skip(2),mode);
     }
     let mut args = std::env::args_os().skip(1);
+    if std::env::args_os().skip(1).any(|a| a == "--kh-check-roundtrip-pair") {
+        return roundtrip::batch(args);
+    }
     if std::env::args_os().skip(1).any(|a| a == "--kh-check-import-source" || a == "--kh-compare-exports" || a == "--kh-prepare-xlsx" || a == "--kh-recalculate-xlsx" || a == "--kh-match-xlsx" || a == "--kh-check-paired-import") {
         return crate::klimahaus::static137::exchange::companion::batch(args);
     }

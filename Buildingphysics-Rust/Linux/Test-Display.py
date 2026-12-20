@@ -135,7 +135,14 @@ if __name__=="__main__":
             files = [f"/run/bp/m/{kind}-{k}-{v}.{ext}" for k, ext in
                      (("source","xlsm"),("export","xlsx"),("returned","xlsm"))]
             command = "--kh-open-roundtrip"
-            if os.getenv("BP_RETURN_EXPORTS") == "1":
+            if os.getenv("BP_RETURN_PAIR") == "1":
+                if os.getenv("BP_RETURN_EXPORTS"):
+                    raise ValueError("Conflicting export and A/B probes")
+                command = "--kh-open-roundtrip-pair"
+                files = [f"/run/bp/m/{kind}-{letter}-{role}.{ext}"
+                         for letter in "AB"
+                         for role, ext in (("source", "xlsm"), ("export", "xlsx"), ("returned", "xlsm"))]
+            elif os.getenv("BP_RETURN_EXPORTS") == "1":
                 screenshot = "linux-exports.png"
                 command = "--kh-open-exports"
                 files = [files[1], f"/run/bp/m/{kind}-second-{v}.xlsx"]

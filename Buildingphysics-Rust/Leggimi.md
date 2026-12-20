@@ -4,6 +4,8 @@
 
 Verifica il codice SHA-256 dell’archivio prima di estrarlo. I pacchetti pubblici includono l’applicazione, il solutore e gli esempi. Per i progetti nativi di KIONOV.plan occorrono programmi separati. Per l’esportazione ufficiale servono ProCasaClima ed Excel su Windows. Questa versione preliminare non è certificata.
 
+**Sviluppo successivo alla versione Alpha 12** · In **CasaClima → Calcolo → Verifica reimportazione** seleziona l’originale, il file XLSX e il progetto reimportato di A. Scegli [Confronta due importazioni](KlimaHaus.md#zwei-rückimporte-vergleichen) e aggiungi i file di B. Se hai importato due volte lo stesso file, attiva **Usa originale e XLSX di A**. In **Dati** puoi cercare una cella come `D20` e vedere come è cambiata la durata del calcolo economico. **Verifica solo A** e **Verifica solo B** aprono il dettaglio di ciascuna importazione. Con Esc torni al confronto. Lo studio resta invariato.
+
 In **CasaClima → Tavole → Superfici** seleziona **Volumi e solai** per verificare il volume lordo e il volume d’aria di ogni piano. Le tavole distinguono la proiezione orizzontale dalla superficie inclinata del tetto. **Involucro** mostra le pareti con le aperture. Puoi esportare le tavole in PDF e DXF oppure aprire una copia modificabile in KIONOV.plan.
 
 **Alpha 12** · [Posa e prova triennale](Beispiel/Details12/README.md) · Avviare `Dettagli-posa.cmd` oppure `sh Linux/Dettagli-posa.sh`.
