@@ -1,0 +1,99 @@
+﻿Aufbau und Version;Hz;R [dB];Ln [dB];α innen, unten oder B;α oben oder A;Prüfquelle
+AW01@1;63;28,00000;;0,03000;;Synthetisches Beispiel / Esempio sintetico
+AW01@1;125;34,00000;;0,04000;;Synthetisches Beispiel / Esempio sintetico
+AW01@1;250;40,00000;;0,05000;;Synthetisches Beispiel / Esempio sintetico
+AW01@1;500;47,00000;;0,06000;;Synthetisches Beispiel / Esempio sintetico
+AW01@1;1000;51,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+AW01@1;2000;55,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+AW01@1;4000;59,00000;;0,09000;;Synthetisches Beispiel / Esempio sintetico
+AW02@1;63;19,00000;;0,09000;;Synthetisches Beispiel / Esempio sintetico
+AW02@1;125;27,00000;;0,09000;;Synthetisches Beispiel / Esempio sintetico
+AW02@1;250;34,00000;;0,08000;;Synthetisches Beispiel / Esempio sintetico
+AW02@1;500;40,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+AW02@1;1000;46,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+AW02@1;2000;49,00000;;0,06000;;Synthetisches Beispiel / Esempio sintetico
+AW02@1;4000;53,00000;;0,06000;;Synthetisches Beispiel / Esempio sintetico
+AW03@1;63;32,00000;;0,04000;;Synthetisches Beispiel / Esempio sintetico
+AW03@1;125;38,00000;;0,04000;;Synthetisches Beispiel / Esempio sintetico
+AW03@1;250;46,00000;;0,05000;;Synthetisches Beispiel / Esempio sintetico
+AW03@1;500;54,00000;;0,06000;;Synthetisches Beispiel / Esempio sintetico
+AW03@1;1000;58,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+AW03@1;2000;60,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+AW03@1;4000;63,00000;;0,08000;;Synthetisches Beispiel / Esempio sintetico
+AW05@1;63;;;0,09000;;
+AW05@1;125;;;0,09000;;
+AW05@1;250;;;0,08000;;
+AW05@1;500;;;0,07000;;
+AW05@1;1000;;;0,07000;;
+AW05@1;2000;;;0,06000;;
+AW05@1;4000;;;0,06000;;
+BP01@1;63;;;0,02000;;
+BP01@1;125;;;0,02000;;
+BP01@1;250;;;0,02000;;
+BP01@1;500;;;0,03000;;
+BP01@1;1000;;;0,03000;;
+BP01@1;2000;;;0,03000;;
+BP01@1;4000;;;0,04000;;
+DA02@1;63;19,00000;;0,09000;;Synthetisches Beispiel / Esempio sintetico
+DA02@1;125;27,00000;;0,09000;;Synthetisches Beispiel / Esempio sintetico
+DA02@1;250;34,00000;;0,08000;;Synthetisches Beispiel / Esempio sintetico
+DA02@1;500;40,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+DA02@1;1000;46,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+DA02@1;2000;49,00000;;0,06000;;Synthetisches Beispiel / Esempio sintetico
+DA02@1;4000;53,00000;;0,06000;;Synthetisches Beispiel / Esempio sintetico
+FE01@1;63;19,00000;;0,10000;;Synthetisches Beispiel / Esempio sintetico
+FE01@1;125;21,00000;;0,09000;;Synthetisches Beispiel / Esempio sintetico
+FE01@1;250;26,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+FE01@1;500;32,00000;;0,05000;;Synthetisches Beispiel / Esempio sintetico
+FE01@1;1000;36,00000;;0,04000;;Synthetisches Beispiel / Esempio sintetico
+FE01@1;2000;39,00000;;0,04000;;Synthetisches Beispiel / Esempio sintetico
+FE01@1;4000;44,00000;;0,03000;;Synthetisches Beispiel / Esempio sintetico
+FE02@1;63;21,00000;;0,10000;;Synthetisches Beispiel / Esempio sintetico
+FE02@1;125;25,00000;;0,09000;;Synthetisches Beispiel / Esempio sintetico
+FE02@1;250;32,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+FE02@1;500;39,00000;;0,05000;;Synthetisches Beispiel / Esempio sintetico
+FE02@1;1000;44,00000;;0,04000;;Synthetisches Beispiel / Esempio sintetico
+FE02@1;2000;48,00000;;0,04000;;Synthetisches Beispiel / Esempio sintetico
+FE02@1;4000;50,00000;;0,03000;;Synthetisches Beispiel / Esempio sintetico
+FE03@1;63;16,00000;;0,10000;;Synthetisches Beispiel / Esempio sintetico
+FE03@1;125;20,00000;;0,09000;;Synthetisches Beispiel / Esempio sintetico
+FE03@1;250;25,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+FE03@1;500;29,00000;;0,05000;;Synthetisches Beispiel / Esempio sintetico
+FE03@1;1000;34,00000;;0,04000;;Synthetisches Beispiel / Esempio sintetico
+FE03@1;2000;37,00000;;0,04000;;Synthetisches Beispiel / Esempio sintetico
+FE03@1;4000;39,00000;;0,03000;;Synthetisches Beispiel / Esempio sintetico
+GD02@1;63;20,00000;78,00000;0,09000;0,06000;Synthetisches Beispiel / Esempio sintetico
+GD02@1;125;28,00000;75,00000;0,09000;0,07000;Synthetisches Beispiel / Esempio sintetico
+GD02@1;250;35,00000;69,00000;0,08000;0,08000;Synthetisches Beispiel / Esempio sintetico
+GD02@1;500;42,00000;60,00000;0,07000;0,09000;Synthetisches Beispiel / Esempio sintetico
+GD02@1;1000;48,00000;55,00000;0,07000;0,08000;Synthetisches Beispiel / Esempio sintetico
+GD02@1;2000;54,00000;49,00000;0,06000;0,08000;Synthetisches Beispiel / Esempio sintetico
+GD02@1;4000;55,00000;44,00000;0,06000;0,10000;Synthetisches Beispiel / Esempio sintetico
+IW01@1;63;17,00000;;0,09000;0,09000;Synthetisches Beispiel / Esempio sintetico
+IW01@1;125;23,00000;;0,09000;0,09000;Synthetisches Beispiel / Esempio sintetico
+IW01@1;250;29,00000;;0,08000;0,08000;Synthetisches Beispiel / Esempio sintetico
+IW01@1;500;39,00000;;0,07000;0,07000;Synthetisches Beispiel / Esempio sintetico
+IW01@1;1000;49,00000;;0,07000;0,07000;Synthetisches Beispiel / Esempio sintetico
+IW01@1;2000;55,00000;;0,06000;0,06000;Synthetisches Beispiel / Esempio sintetico
+IW01@1;4000;54,00000;;0,06000;0,06000;Synthetisches Beispiel / Esempio sintetico
+IW02@1;63;24,00000;;0,04000;0,04000;Synthetisches Beispiel / Esempio sintetico
+IW02@1;125;28,00000;;0,04000;0,04000;Synthetisches Beispiel / Esempio sintetico
+IW02@1;250;34,00000;;0,05000;0,05000;Synthetisches Beispiel / Esempio sintetico
+IW02@1;500;40,00000;;0,06000;0,06000;Synthetisches Beispiel / Esempio sintetico
+IW02@1;1000;44,00000;;0,07000;0,07000;Synthetisches Beispiel / Esempio sintetico
+IW02@1;2000;48,00000;;0,07000;0,07000;Synthetisches Beispiel / Esempio sintetico
+IW02@1;4000;50,00000;;0,08000;0,08000;Synthetisches Beispiel / Esempio sintetico
+TE01@1;63;20,00000;;0,10000;;Synthetisches Beispiel / Esempio sintetico
+TE01@1;125;24,00000;;0,08000;;Synthetisches Beispiel / Esempio sintetico
+TE01@1;250;28,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+TE01@1;500;34,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+TE01@1;1000;36,00000;;0,08000;;Synthetisches Beispiel / Esempio sintetico
+TE01@1;2000;39,00000;;0,08000;;Synthetisches Beispiel / Esempio sintetico
+TE01@1;4000;41,00000;;0,08000;;Synthetisches Beispiel / Esempio sintetico
+TI01@1;63;13,00000;;0,10000;;Synthetisches Beispiel / Esempio sintetico
+TI01@1;125;15,00000;;0,08000;;Synthetisches Beispiel / Esempio sintetico
+TI01@1;250;19,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+TI01@1;500;24,00000;;0,07000;;Synthetisches Beispiel / Esempio sintetico
+TI01@1;1000;25,00000;;0,08000;;Synthetisches Beispiel / Esempio sintetico
+TI01@1;2000;26,00000;;0,08000;;Synthetisches Beispiel / Esempio sintetico
+TI01@1;4000;29,00000;;0,08000;;Synthetisches Beispiel / Esempio sintetico

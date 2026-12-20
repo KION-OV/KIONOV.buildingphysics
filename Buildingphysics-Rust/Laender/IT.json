@@ -1,0 +1,63 @@
+{
+  "code": "IT",
+  "edition": "IT-0.1.0",
+  "title": [
+    "Italien",
+    "Italia"
+  ],
+  "levels": [
+    [
+      "Nationale Grundlagen",
+      "Riferimenti nazionali"
+    ],
+    [
+      "Region oder autonome Provinz",
+      "Regione o provincia autonoma"
+    ],
+    [
+      "Technische Regeln",
+      "Regole tecniche"
+    ]
+  ],
+  "areas": [
+    "Abruzzo",
+    "Basilicata",
+    "Calabria",
+    "Campania",
+    "Emilia-Romagna",
+    "Friuli-Venezia Giulia",
+    "Lazio",
+    "Liguria",
+    "Lombardia",
+    "Marche",
+    "Molise",
+    "Piemonte",
+    "Puglia",
+    "Sardegna",
+    "Sicilia",
+    "Toscana",
+    "Trentino-Alto Adige / Südtirol",
+    "Provincia autonoma di Bolzano",
+    "Provincia autonoma di Trento",
+    "Umbria",
+    "Valle d’Aosta",
+    "Veneto"
+  ],
+  "subjects": [
+    "THERMAL",
+    "BRIDGE",
+    "MOISTURE",
+    "ENERGY",
+    "SUMMER",
+    "VENT",
+    "LIGHT",
+    "RT",
+    "AIR",
+    "IMPACT",
+    "HVAC",
+    "NOISE",
+    "GLAZING"
+  ],
+  "status": "unreviewed",
+  "approved": []
+}

@@ -1,0 +1,133 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "A.11 · Fiktive Temperaturangaben, nur Rechentest. Keine Nachweise. / Temperature fittizie, solo prova di calcolo.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!I6": 3,
+        "Objektdaten - dati dell'oggetto!J8": 3
+      },
+      "audit": {
+        "target": "renovation",
+        "openings": {
+          "F-23": {
+            "status": "absent",
+            "special_sill": true
+          }
+        },
+        "joints": {
+          "types": {
+            "910f685b3a8b882e709c8722bb8c745ce91d3d865948b42bfa6ba03d8215a092": {
+              "method": "fem",
+              "reference": "TEST-FEM-1",
+              "surface": 9.5,
+              "interior": 20,
+              "exterior": -0.5,
+              "rsi": 0.25,
+              "rse": 0.04,
+              "validated": true,
+              "work": "renovated",
+              "relative_humidity": 45,
+              "omit_resolved": true
+            }
+          },
+          "places": {
+            "611ac08cb75f6fa10982e7133c7df27d5bd74814fb828e9455f9921627f36536": {
+              "method": "fem",
+              "reference": "A11-Test J-0003",
+              "surface": 17,
+              "interior": 20,
+              "exterior": -0.5,
+              "rsi": 0.25,
+              "rse": 0.04,
+              "validated": true,
+              "omit_resolved": true,
+              "work": "renovated"
+            },
+            "5fe008a4df4cce736c35ea48907f287a9dd70ad2341e62ec3d3f546626aacafe": {
+              "method": "fem",
+              "reference": "TEST-FEM-1",
+              "surface": 12.6,
+              "interior": 20,
+              "exterior": -0.5,
+              "rsi": 0.17,
+              "rse": 0.04,
+              "validated": true,
+              "work": "renovated",
+              "face": "down",
+              "omit_resolved": true
+            }
+          },
+          "terminals": [
+            "room/0/1-2-7-9-10/1"
+          ]
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "A.11 · Fiktive Temperaturangaben, nur Rechentest. Keine Nachweise. / Temperature fittizie, solo prova di calcolo.",
+      "audit": {
+        "openings": {
+          "F-23": {
+            "status": "absent",
+            "special_sill": true
+          },
+          "T-13": {
+            "status": "new",
+            "special_sill": true
+          }
+        },
+        "joints": {
+          "types": {
+            "13be52244a5605f6aafab93f1e9df5bc14788d359ea147554be376eca3a7af42": {
+              "method": "fem",
+              "reference": "TEST-FEM-1",
+              "surface": 17,
+              "interior": 20,
+              "exterior": -0.5,
+              "rsi": 0.25,
+              "rse": 0.04,
+              "validated": true,
+              "omit_resolved": true
+            }
+          },
+          "places": {
+            "1a289ea9f0185c362dd0fd47d939ef99ac4bed66216907a34d718df95ff2f0dd": {
+              "method": "fem",
+              "reference": "TEST-FEM-1",
+              "surface": 16.999,
+              "interior": 20,
+              "exterior": -0.5,
+              "rsi": 0.25,
+              "rse": 0.04,
+              "validated": true,
+              "omit_resolved": true
+            },
+            "611ac08cb75f6fa10982e7133c7df27d5bd74814fb828e9455f9921627f36536": {
+              "method": "fem",
+              "reference": "TEST-FEM-1",
+              "surface": 17,
+              "interior": 20,
+              "exterior": -16.755,
+              "rsi": 0.25,
+              "rse": 0.04,
+              "validated": true,
+              "omit_resolved": true
+            },
+            "831a35e253d886c7462bfcfb6bd12bc0364a0b40f5404d2b8bd799356e10d9e7": {
+              "method": "catalogue",
+              "comparable": true,
+              "reference": "A11 TEST · KH-09-003",
+              "surface": 17.1,
+              "omit_resolved": true
+            }
+          },
+          "conservative": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "north_confirmed": true,
+      "surfaces_confirmed": false,
+      "gauge": {
+        "foundation": "raft"
+      },
+      "fields": {
+        "Objektdaten - dati dell'oggetto!G18": 0,
+        "Allg. Daten - dati generali!E13": "KIONOV Hof Aussen A"
+      },
+      "solar": {
+        "projected": true,
+        "confirmed": false,
+        "flat": true,
+        "setback": 0.5,
+        "reference": "Beispiel mit 10 Modulen. Randabstände und Attika angenommen. / Esempio con 10 moduli. Distanze e parapetto ipotizzati.",
+        "arrays": [
+          {
+            "kind": "pv",
+            "columns": 5,
+            "rows": 2,
+            "width": 1,
+            "length": 2,
+            "gap_x": 0.02,
+            "gap_y": 1.8,
+            "net_m2": 2,
+            "peak_w": 400,
+            "azimuth": 0,
+            "tilt": 25,
+            "parapet": true,
+            "parapet_m": 0.6,
+            "middle_m": 0.55
+          }
+        ]
+      },
+      "notes": "Haus am Hof. Bozen auf 262 m, Differenz zum Gemeindeamt 0 m. Modellnord 0°, Gründungsplatte, Flachdach und Zwischendecke 330 mm. Vier Personen, Wärmepumpe, mechanische Lüftung und 4 kWp PV angenommen. Ohne weiteren Sonnenschutz. / Casa al maso. Bolzano a 262 m, differenza dal municipio 0 m. Nord di progetto 0°, platea, tetto piano e solaio intermedio di 330 mm. Quattro persone, pompa di calore, VMC e FV da 4 kWp ipotetici. Senza altre schermature."
+    },
+    "B": {
+      "example": true,
+      "north_confirmed": true,
+      "surfaces_confirmed": false,
+      "gauge": {
+        "foundation": "raft"
+      },
+      "fields": {
+        "Objektdaten - dati dell'oggetto!G18": 0,
+        "Allg. Daten - dati generali!E13": "KIONOV Hof Aussen B"
+      },
+      "solar": {
+        "projected": true,
+        "confirmed": false,
+        "flat": true,
+        "setback": 0.5,
+        "reference": "Beispiel mit 10 Modulen. Randabstände und Attika angenommen. / Esempio con 10 moduli. Distanze e parapetto ipotizzati.",
+        "arrays": [
+          {
+            "kind": "pv",
+            "columns": 5,
+            "rows": 2,
+            "width": 1,
+            "length": 2,
+            "gap_x": 0.02,
+            "gap_y": 1.8,
+            "net_m2": 2,
+            "peak_w": 400,
+            "azimuth": 0,
+            "tilt": 25,
+            "parapet": true,
+            "parapet_m": 0.6,
+            "middle_m": 0.55
+          }
+        ]
+      },
+      "notes": "Haus am Hof. Bozen auf 262 m, Differenz zum Gemeindeamt 0 m. Modellnord 0°, Gründungsplatte, Flachdach und Zwischendecke 330 mm. Vier Personen, Wärmepumpe, mechanische Lüftung und 4 kWp PV angenommen. Außenjalousien, Nachtlüftung nur im Stundenmodell. / Casa al maso. Bolzano a 262 m, differenza dal municipio 0 m. Nord di progetto 0°, platea, tetto piano e solaio intermedio di 330 mm. Quattro persone, pompa di calore, VMC e FV da 4 kWp ipotetici. Frangisole esterni, ventilazione notturna solo nel modello orario."
+    }
+  }
+}

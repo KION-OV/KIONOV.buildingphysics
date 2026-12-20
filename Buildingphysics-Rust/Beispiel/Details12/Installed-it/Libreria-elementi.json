@@ -1,0 +1,147 @@
+{
+  "schema": "KIONOV.library/2",
+  "hz": [
+    63,
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "materials": {
+    "FI-A3": {
+      "name": "FI A3 · Isover RKL, 30 mm · Mittel · Labor",
+      "role": "Glass_wool_board_30mm",
+      "lambda": 0.0305,
+      "rho": 73.0,
+      "cp": 850.0,
+      "mu": 1.4,
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A3 · Mittel · 3cdc0161d8e72a61",
+      "alpha": null
+    },
+    "HAM0": {
+      "name": "Keramischer Ziegel Belgien",
+      "role": "OpenHAM",
+      "lambda": 0.960833,
+      "rho": 1952.21,
+      "cp": 862.624,
+      "mu": 19.368,
+      "source": "https://github.com/ghorwin/OpenHAM/tree/fd0c49cd5512c82b906ee93c4faa44025e7858c7/data/examples/steady_state/materials/CeramicBrick_513.m6",
+      "alpha": null
+    },
+    "HAM1": {
+      "name": "Klimaplatte (bis 2001)",
+      "role": "OpenHAM",
+      "lambda": 0.06895,
+      "rho": 270.137,
+      "cp": 1157.88,
+      "mu": 3.84795,
+      "source": "https://github.com/ghorwin/OpenHAM/tree/fd0c49cd5512c82b906ee93c4faa44025e7858c7/data/examples/steady_state/materials/CalsithermCalciumsilikatHamstad_571.m6",
+      "alpha": null
+    },
+    "HAM2": {
+      "name": "Wärmedämmunterputz",
+      "role": "OpenHAM",
+      "lambda": 0.1,
+      "rho": 610.0,
+      "cp": 1000.0,
+      "mu": 6.9,
+      "source": "https://github.com/ghorwin/OpenHAM/tree/fd0c49cd5512c82b906ee93c4faa44025e7858c7/data/examples/steady_state/materials/TrassMineralInsulationPlaster_251.m6",
+      "alpha": null
+    }
+  },
+  "components": [
+    {
+      "id": "BP12-A3",
+      "revision": 1,
+      "name": "D02 · Versuch / Prova · 360 mm",
+      "source": "Test / Prova · OpenHAM + Tampere A3",
+      "kind": "wall",
+      "layers": [
+        {
+          "material": "HAM2",
+          "mm": 10.0
+        },
+        {
+          "material": "FI-A3",
+          "mm": 150.0
+        },
+        {
+          "material": "HAM0",
+          "mm": 185.0
+        },
+        {
+          "material": "HAM2",
+          "mm": 15.0
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "id": "H-D",
+      "revision": 1,
+      "name": "Decke / Solaio",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "kind": "slab",
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 200.0
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "id": "H-I120",
+      "revision": 1,
+      "name": "Innenwand / Tramezzo 120 mm",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "kind": "partition",
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 120.0
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "id": "H-R",
+      "revision": 1,
+      "name": "Dach / Tetto",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "kind": "roof",
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 200.0
+        },
+        {
+          "material": "HAM1",
+          "mm": 60.0
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "id": "HAM-B",
+      "revision": 1,
+      "name": "Bodenplatte Labor / Pavimento di prova",
+      "source": "Synthetischer Rechentest / Esempio sintetico",
+      "kind": "floor",
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 200.0
+        }
+      ],
+      "rsi": 0.17,
+      "rse": 0.04
+    }
+  ]
+}

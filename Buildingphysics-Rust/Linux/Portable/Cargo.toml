@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+
+[package]
+name = "kionov-buildingphysics-portable"
+version = "0.6.0-alpha.12"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-only"
+repository = "https://github.com/KION-OV/KIONOV.buildingphysics"
+
+[[bin]]
+name = "kionov-buildingphysics"
+path = "../../src/main.rs"
+
+[dependencies]
+kionov-buildingphysics = {path = "../..", default-features = false}
+
+[profile.release]
+opt-level = 2
+strip = true

@@ -1,0 +1,130 @@
+{
+  "schema": "KIONOV.library/2",
+  "hz": [
+    63,
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "materials": {
+    "HAM0": {
+      "name": "Keramischer Ziegel Belgien",
+      "role": "OpenHAM",
+      "source": "https://github.com/ghorwin/OpenHAM/tree/fd0c49cd5512c82b906ee93c4faa44025e7858c7/data/examples/steady_state/materials/CeramicBrick_513.m6",
+      "rho": 1952.21,
+      "cp": 862.624,
+      "mu": 19.368,
+      "lambda": 0.960833
+    },
+    "HAM1": {
+      "name": "Klimaplatte (bis 2001)",
+      "role": "OpenHAM",
+      "source": "https://github.com/ghorwin/OpenHAM/tree/fd0c49cd5512c82b906ee93c4faa44025e7858c7/data/examples/steady_state/materials/CalsithermCalciumsilikatHamstad_571.m6",
+      "rho": 270.137,
+      "cp": 1157.88,
+      "mu": 3.84795,
+      "lambda": 0.06895
+    },
+    "HAM2": {
+      "name": "Wärmedämmunterputz",
+      "role": "OpenHAM",
+      "source": "https://github.com/ghorwin/OpenHAM/tree/fd0c49cd5512c82b906ee93c4faa44025e7858c7/data/examples/steady_state/materials/TrassMineralInsulationPlaster_251.m6",
+      "rho": 610,
+      "cp": 1000,
+      "mu": 6.9,
+      "lambda": 0.1
+    }
+  },
+  "components": [
+    {
+      "kind": "wall",
+      "id": "H-W1",
+      "name": "Ziegel innen gedämmt / Laterizio isolato internamente",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 300
+        },
+        {
+          "material": "HAM1",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "H-W2",
+      "name": "Ziegel und Putz / Laterizio e intonaco",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM2",
+          "mm": 20
+        },
+        {
+          "material": "HAM0",
+          "mm": 340
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "partition",
+      "id": "H-I",
+      "name": "Innenwand / Tramezzo",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 180
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "slab",
+      "id": "H-D",
+      "name": "Decke / Solaio",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 200
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "roof",
+      "id": "H-R",
+      "name": "Dach / Tetto",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 200
+        },
+        {
+          "material": "HAM1",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Sicherheitsproblem vertraulich melden
+    url: https://github.com/KION-OV/KIONOV.buildingphysics/security/advisories/new
+    about: Bitte keine sensiblen Details in öffentlichen Issues beschreiben.

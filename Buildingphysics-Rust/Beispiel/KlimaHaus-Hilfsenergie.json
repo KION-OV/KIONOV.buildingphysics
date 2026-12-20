@@ -1,0 +1,221 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Neubau mit angenommenen Pumpen und Ventilator. Keine Produktnachweise. / Nuova costruzione con pompe e ventilatore ipotetici. Nessuna prova del prodotto.",
+      "fields": {
+        "Heizanlagen - Riscaldamento!L10": 2,
+        "Heizanlagen - Riscaldamento!F11": 300,
+        "Heizanlagen - Riscaldamento!F12": 4,
+        "Heizanlagen - Riscaldamento!F13": 45,
+        "Heizanlagen - Riscaldamento!F14": 18,
+        "Wasseranlagen-ACS!L14": 2,
+        "Wasseranlagen-ACS!L15": 3,
+        "Wasseranlagen-ACS!F16": 250,
+        "Wasseranlagen-ACS!F17": 8,
+        "Wasseranlagen-ACS!F18": 55,
+        "Wasseranlagen-ACS!F19": 24,
+        "Elektr Ener - Ausil elettrici!L5": 2,
+        "Elektr Ener - Ausil elettrici!E18": 25,
+        "Elektr Ener - Ausil elettrici!L18": 2,
+        "Elektr Ener - Ausil elettrici!M18": 2,
+        "Elektr Ener - Ausil elettrici!E30": 40,
+        "Elektr Ener - Ausil elettrici!L30": 1,
+        "Elektr Ener - Ausil elettrici!M30": 2,
+        "Elektr Ener - Ausil elettrici!E59": 20,
+        "Elektr Ener - Ausil elettrici!L59": 2,
+        "Elektr Ener - Ausil elettrici!M59": 1,
+        "Elektr Ener - Ausil elettrici!E91": 30,
+        "Elektr Ener - Ausil elettrici!L91": 2,
+        "Elektr Ener - Ausil elettrici!J91": 6,
+        "Elektr Ener - Ausil elettrici!E94": 10,
+        "Elektr Ener - Ausil elettrici!L94": 1,
+        "Elektr Ener - Ausil elettrici!M94": 1
+      },
+      "audit": {
+        "supply": {
+          "scope": "building",
+          "central": true,
+          "floors": 2,
+          "replacement": true,
+          "meter_count": 1,
+          "load_control": true,
+          "sensor_north": true,
+          "schedule": true,
+          "weekly": true,
+          "local": true,
+          "air": true,
+          "humidistat": true,
+          "complete": true,
+          "pipes": {
+            "heat": {
+              "stage": "installed",
+              "present": true,
+              "all_pipes": true,
+              "balanced": true
+            },
+            "cool": {
+              "stage": "installed",
+              "present": true,
+              "all_pipes": true,
+              "balanced": true
+            },
+            "water": {
+              "stage": "installed",
+              "present": true,
+              "all_pipes": true,
+              "balanced": true
+            }
+          },
+          "tanks": {
+            "heat": {
+              "stage": "installed",
+              "lambda": 0.05
+            },
+            "water": {
+              "stage": "installed",
+              "lambda": 0.05
+            }
+          },
+          "machines": {
+            "18": {
+              "stage": "installed",
+              "marked": true,
+              "eei": 0.23,
+              "class_a": true
+            },
+            "30": {
+              "stage": "installed"
+            },
+            "59": {
+              "stage": "installed",
+              "marked": true,
+              "eei": 0.21
+            },
+            "91": {
+              "stage": "installed",
+              "marked": true,
+              "eei": 0.21,
+              "timer": true
+            },
+            "94": {
+              "stage": "installed",
+              "marked": true,
+              "eei": 0.21
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Fiktive Sanierung, Speicher und Dauerbetrieb der Zirkulation als Gegenproben. / Risanamento ipotetico, accumuli e ricircolo continuo come controprove.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J8": 3,
+        "Heizanlagen - Riscaldamento!L10": 3,
+        "Heizanlagen - Riscaldamento!F11": 300,
+        "Heizanlagen - Riscaldamento!F12": 7,
+        "Heizanlagen - Riscaldamento!F13": 45,
+        "Heizanlagen - Riscaldamento!F14": 18,
+        "Wasseranlagen-ACS!L14": 2,
+        "Wasseranlagen-ACS!L15": 3,
+        "Wasseranlagen-ACS!F16": 250,
+        "Wasseranlagen-ACS!F17": 4,
+        "Wasseranlagen-ACS!F18": 55,
+        "Wasseranlagen-ACS!F19": 24,
+        "Elektr Ener - Ausil elettrici!L5": 2,
+        "Elektr Ener - Ausil elettrici!E18": 25,
+        "Elektr Ener - Ausil elettrici!L18": 2,
+        "Elektr Ener - Ausil elettrici!M18": 2,
+        "Elektr Ener - Ausil elettrici!E30": 40,
+        "Elektr Ener - Ausil elettrici!L30": 2,
+        "Elektr Ener - Ausil elettrici!M30": 2,
+        "Elektr Ener - Ausil elettrici!E59": 20,
+        "Elektr Ener - Ausil elettrici!L59": 2,
+        "Elektr Ener - Ausil elettrici!M59": 1,
+        "Elektr Ener - Ausil elettrici!E91": 30,
+        "Elektr Ener - Ausil elettrici!L91": 2,
+        "Elektr Ener - Ausil elettrici!J91": 24,
+        "Elektr Ener - Ausil elettrici!E94": 10,
+        "Elektr Ener - Ausil elettrici!L94": 1,
+        "Elektr Ener - Ausil elettrici!M94": 1
+      },
+      "audit": {
+        "target": "renovation",
+        "supply": {
+          "scope": "building",
+          "central": true,
+          "floors": 2,
+          "replacement": true,
+          "meter_count": 1,
+          "load_control": true,
+          "sensor_north": true,
+          "schedule": true,
+          "weekly": true,
+          "local": true,
+          "air": true,
+          "humidistat": true,
+          "complete": true,
+          "pipes": {
+            "heat": {
+              "stage": "installed",
+              "present": true,
+              "all_pipes": true,
+              "balanced": true
+            },
+            "cool": {
+              "present": true,
+              "stage": "retained",
+              "accessible": true
+            },
+            "water": {
+              "stage": "installed",
+              "present": true,
+              "all_pipes": true,
+              "balanced": true
+            }
+          },
+          "tanks": {
+            "heat": {
+              "stage": "installed",
+              "lambda": 0.05
+            },
+            "water": {
+              "stage": "retained",
+              "lambda": 0.05
+            }
+          },
+          "machines": {
+            "18": {
+              "stage": "installed",
+              "marked": true,
+              "eei": 0.23,
+              "class_a": true
+            },
+            "30": {
+              "stage": "installed"
+            },
+            "59": {
+              "stage": "installed",
+              "marked": true,
+              "eei": 0.21
+            },
+            "91": {
+              "stage": "installed",
+              "marked": true,
+              "eei": 0.21,
+              "timer": true
+            },
+            "94": {
+              "stage": "installed",
+              "marked": true,
+              "eei": 0.21
+            }
+          }
+        }
+      }
+    }
+  }
+}

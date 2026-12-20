@@ -1,0 +1,36 @@
+{
+  "material": "WF",
+  "cells": 24,
+  "thickness_m": 0.1,
+  "initial_c": 5,
+  "initial_kg_m3": 24,
+  "permeability_m2": 1.81e-12,
+  "ice": true,
+  "steps_per_hour": 4,
+  "stages": [
+    {
+      "hours": 24,
+      "left_c": -14,
+      "right_c": -4,
+      "left_rh_pct": 80,
+      "right_rh_pct": 60,
+      "pressure_pa": 10
+    },
+    {
+      "hours": 12,
+      "left_c": -14,
+      "right_c": 8,
+      "left_rh_pct": 80,
+      "right_rh_pct": 50,
+      "pressure_pa": -10
+    },
+    {
+      "hours": 36,
+      "left_c": 12,
+      "right_c": 12,
+      "left_rh_pct": 60,
+      "right_rh_pct": 60,
+      "pressure_pa": 0
+    }
+  ]
+}

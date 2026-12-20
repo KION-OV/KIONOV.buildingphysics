@@ -1,0 +1,190 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Annahmen zur Montage für den 2D-Vergleich. Keine Produktnachweise. / Ipotesi di posa per confronto 2D. Dati di esempio.",
+      "audit": {
+        "joints": {
+          "installation": {
+            "head": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 121,
+              "gap_mm": 12,
+              "cover_mm": 14,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042
+            },
+            "jamb": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 121,
+              "gap_mm": 12,
+              "cover_mm": 14,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042
+            },
+            "sill": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 121,
+              "gap_mm": 12,
+              "cover_mm": 0,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042
+            },
+            "door_head": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 84,
+              "recess_mm": 121,
+              "gap_mm": 15,
+              "cover_mm": 14,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042,
+              "door_frame": {
+                "visible_mm": 85,
+                "uf": 1.41
+              }
+            },
+            "door_jamb": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 84,
+              "recess_mm": 121,
+              "gap_mm": 15,
+              "cover_mm": 14,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042,
+              "door_frame": {
+                "visible_mm": 85,
+                "uf": 1.41
+              }
+            },
+            "threshold": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 84,
+              "recess_mm": 121,
+              "gap_mm": 15,
+              "cover_mm": 0,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042,
+              "door_frame": {
+                "visible_mm": 85,
+                "uf": 1.41
+              }
+            },
+            "jamb/F-20": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 134,
+              "gap_mm": 12,
+              "cover_mm": 14,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Annahmen zur Montage für den 2D-Vergleich. Keine Produktnachweise. / Ipotesi di posa per confronto 2D. Dati di esempio.",
+      "audit": {
+        "joints": {
+          "installation": {
+            "head": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 94,
+              "gap_mm": 12,
+              "cover_mm": 32,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033
+            },
+            "jamb": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 94,
+              "gap_mm": 12,
+              "cover_mm": 32,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033
+            },
+            "sill": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 94,
+              "gap_mm": 12,
+              "cover_mm": 0,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033
+            },
+            "door_head": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 84,
+              "recess_mm": 94,
+              "gap_mm": 15,
+              "cover_mm": 32,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033,
+              "door_frame": {
+                "visible_mm": 85,
+                "uf": 1.41
+              }
+            },
+            "door_jamb": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 84,
+              "recess_mm": 94,
+              "gap_mm": 15,
+              "cover_mm": 32,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033,
+              "door_frame": {
+                "visible_mm": 85,
+                "uf": 1.41
+              }
+            },
+            "threshold": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 84,
+              "recess_mm": 94,
+              "gap_mm": 15,
+              "cover_mm": 0,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033,
+              "door_frame": {
+                "visible_mm": 85,
+                "uf": 1.41
+              }
+            },
+            "jamb/F-20": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 134,
+              "gap_mm": 12,
+              "cover_mm": 32,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033
+            }
+          }
+        }
+      }
+    }
+  }
+}

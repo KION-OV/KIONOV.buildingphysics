@@ -1,0 +1,44 @@
+name: Fehler melden
+description: Ein Ergebnis, eine Datei oder die Bedienung verhält sich anders als erwartet.
+title: "[Fehler] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bitte verwende synthetische Beispiele. Veröffentliche keine Kundendaten, Arbeitsmappen oder persönlichen Pfade. Sicherheitsprobleme gehören in die [private Meldung](https://github.com/KION-OV/KIONOV.buildingphysics/security/advisories/new).
+        Puoi scrivere anche in italiano. Usa soltanto esempi fittizi.
+  - type: input
+    id: version
+    attributes:
+      label: Version oder Commit
+      placeholder: 0.6.0-alpha.12
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: System, Sprache und Startweg
+      placeholder: Windows 11, DE, Bauteile.cmd
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Wie lässt sich das Verhalten nachstellen?
+      description: Nenne das Beispiel, die Variante und die geänderten Eingaben.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Beobachtetes Ergebnis
+      description: Bei Berechnungen bitte die Einheit angeben.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Erwartetes Ergebnis
+      description: Bei Berechnungen helfen Bezugsfläche, Quelle, Referenzwert und Toleranz.
+    validations:
+      required: true

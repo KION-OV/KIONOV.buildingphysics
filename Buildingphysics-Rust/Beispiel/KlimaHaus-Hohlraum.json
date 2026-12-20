@@ -1,0 +1,64 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Beispiel F4 mit belüftetem Hohlraum und A.11. Annahmen für Maßbezug, Wind, Öffnungen und Grundwasser. / Ipotesi F4 con vespaio aerato e A.11. Dati di prova per quote, vento, aperture e falda.",
+      "types": {
+        "BP01@1": 11
+      },
+      "gauge": {
+        "foundation": "ventilated",
+        "floor_depth_mm": 496
+      },
+      "north_confirmed": true,
+      "fields": {
+        "calc boden-terr(det)!G6": 2,
+        "calc boden-terr(det)!G7": 2,
+        "calc boden-terr(det)!G9": 12,
+        "calc boden-terr(det)!G10": 0,
+        "calc boden-terr(det)!E19": 0.6,
+        "calc boden-terr(det)!F19": 1.8,
+        "calc boden-terr(det)!G19": 0.3,
+        "calc boden-terr(det)!H19": 0.0015,
+        "calc boden-terr(det)!I19": 2.4,
+        "calc boden-terr(det)!J19": 0.05
+      },
+      "audit": {
+        "joints": {
+          "conservative": true
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Beispiel F5 mit unterseitiger Dämmung, belüftetem Hohlraum und A.11. Annahmen für Maßbezug, Wind, Öffnungen und Grundwasser. / Ipotesi F5 con isolamento inferiore, vespaio aerato e A.11. Dati di prova per quote, vento, aperture e falda.",
+      "types": {
+        "BP01@1": 11
+      },
+      "gauge": {
+        "foundation": "insulated",
+        "floor_depth_mm": 380
+      },
+      "north_confirmed": true,
+      "fields": {
+        "calc boden-terr(det)!G6": 2,
+        "calc boden-terr(det)!G7": 2,
+        "calc boden-terr(det)!G9": 12,
+        "calc boden-terr(det)!G10": 0.00001,
+        "calc boden-terr(det)!E19": 0.6,
+        "calc boden-terr(det)!F19": 0.21,
+        "calc boden-terr(det)!G19": 0.3,
+        "calc boden-terr(det)!H19": 0.0015,
+        "calc boden-terr(det)!I19": 2.4,
+        "calc boden-terr(det)!J19": 0.02
+      },
+      "audit": {
+        "joints": {
+          "conservative": true
+        }
+      }
+    }
+  }
+}

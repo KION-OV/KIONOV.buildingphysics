@@ -1,0 +1,200 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "north_confirmed": true,
+      "surfaces_confirmed": true,
+      "gauge": {
+        "foundation": "raft"
+      },
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J8": 3
+      },
+      "stock": {
+        "items": [
+          {
+            "product": "AW01@1",
+            "targets": [
+              "W-2",
+              "W-3"
+            ],
+            "year": 1979,
+            "materials": {
+              "A": {
+                "value": "plaster"
+              },
+              "Z": {
+                "value": "perforated"
+              },
+              "M": {
+                "value": "fibre",
+                "position": "outside",
+                "year": 2009,
+                "measured": true,
+                "source": "Beispiel A. Aufmaß am geöffneten Bauteil, 160 mm angenommen."
+              }
+            },
+            "confirmed": true,
+            "reference": "Beispiel A. Hochlochziegel. Baujahr und Putz sind Annahmen."
+          },
+          {
+            "product": "AW02@1",
+            "targets": [
+              "W-38"
+            ],
+            "year": 1997,
+            "materials": {
+              "H": {
+                "value": "fibre",
+                "position": "outside"
+              },
+              "M": {
+                "value": "database",
+                "lambda": 0.038,
+                "source": "Beispiel. Neue Gefachdämmung. Datenbankwert angenommen."
+              }
+            },
+            "audited": true,
+            "confirmed": true,
+            "reference": "Beispiel A. Holzfaser außen 60 mm als Bestand. Audit nur im Prüffall bestätigt."
+          },
+          {
+            "product": "TE01@1",
+            "targets": [
+              "T-13"
+            ],
+            "year": 1998,
+            "door": "hardwood",
+            "confirmed": true,
+            "reference": "Beispiel A. Ausführung der Eingangstür nach C4 angenommen."
+          },
+          {
+            "product": "FE01@1",
+            "targets": [
+              "F-20",
+              "F-22"
+            ],
+            "year": 1996,
+            "glass": "double_air",
+            "gap_mm": 10,
+            "frame": "aluminium",
+            "frame_size": 8,
+            "confirmed": true,
+            "reference": "Beispiel A. Gleiche Scheibenabstände und Rahmen für beide Fenster angenommen."
+          },
+          {
+            "product": "FE02@1",
+            "targets": [
+              "F-54"
+            ],
+            "year": 2003,
+            "glass": "triple_clear",
+            "gap_mm": 6,
+            "frame": "hardwood",
+            "frame_size": 70,
+            "confirmed": true,
+            "reference": "Beispiel A. Holzrahmen. Sichtbreite und Randverbund bleiben wie im Modell."
+          }
+        ]
+      }
+    },
+    "B": {
+      "example": true,
+      "north_confirmed": true,
+      "surfaces_confirmed": true,
+      "gauge": {
+        "foundation": "raft"
+      },
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J8": 3
+      },
+      "stock": {
+        "items": [
+          {
+            "product": "AW01@1",
+            "targets": [
+              "W-2",
+              "W-3"
+            ],
+            "year": 2000,
+            "materials": {
+              "A": {
+                "value": "plaster"
+              },
+              "Z": {
+                "value": "perforated"
+              },
+              "M": {
+                "value": "declaration",
+                "lambda": 0.034,
+                "source": "Beispiel B. Neue Mineralwolle, DoP hier nur angenommen."
+              }
+            },
+            "confirmed": true,
+            "reference": "Beispiel B. Hochlochziegel. Baujahr und Putz sind Annahmen."
+          },
+          {
+            "product": "AW02@1",
+            "targets": [
+              "W-38"
+            ],
+            "year": 2002,
+            "materials": {
+              "H": {
+                "value": "fibre",
+                "position": "outside"
+              },
+              "M": {
+                "value": "database",
+                "lambda": 0.038,
+                "source": "Beispiel. Neue Gefachdämmung. Datenbankwert angenommen."
+              }
+            },
+            "audited": true,
+            "confirmed": true,
+            "reference": "Beispiel B. Holzfaser außen 60 mm als Bestand. Audit nur im Prüffall bestätigt."
+          },
+          {
+            "product": "TE01@1",
+            "targets": [
+              "T-13"
+            ],
+            "year": 1998,
+            "door": "wood30",
+            "confirmed": true,
+            "reference": "Beispiel B. Ausführung der Eingangstür nach C4 angenommen."
+          },
+          {
+            "product": "FE01@1",
+            "targets": [
+              "F-20",
+              "F-22"
+            ],
+            "year": 2006,
+            "glass": "triple_argon",
+            "gap_mm": 14,
+            "frame": "pvc",
+            "frame_size": 4,
+            "confirmed": true,
+            "reference": "Beispiel B. Gleiche Scheibenabstände und Rahmen für beide Fenster angenommen."
+          },
+          {
+            "product": "FE02@1",
+            "targets": [
+              "F-54"
+            ],
+            "year": 2003,
+            "glass": "double_argon",
+            "gap_mm": 16,
+            "frame": "softwood",
+            "frame_size": 90,
+            "confirmed": true,
+            "reference": "Beispiel B. Holzrahmen. Sichtbreite und Randverbund bleiben wie im Modell."
+          }
+        ]
+      }
+    }
+  }
+}

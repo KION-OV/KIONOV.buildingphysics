@@ -1,0 +1,24 @@
+﻿Größe;Einheit;A;Auswahl B;Δ;Land;Version;Freigabe
+Öffnungsfläche F-21;m²;3,00;3,30;0,30;IT;0.6.0-alpha.12;Offen
+Restwand der Fassade;m²;22,80;22,50;-0,30;IT;0.6.0-alpha.12;Offen
+Anschlusslänge aller Fenster;m;101,60;102,00;0,40;IT;0.6.0-alpha.12;Offen
+Außenwand U;W/(m²K);0,7394;0,7394;0,0000;IT;0.6.0-alpha.12;Offen
+Transmission H;W/K;236,39;227,75;-8,65;IT;0.6.0-alpha.12;Offen
+ψ;W/(mK);0,10702;0,05241;-0,05461;IT;0.6.0-alpha.12;Offen
+χ;W/K;0,00580;0,00451;-0,00129;IT;0.6.0-alpha.12;Offen
+Innenoberfläche min.;°C;6,63;3,83;-2,80;IT;0.6.0-alpha.12;Offen
+Wasser je Außenfläche;kg/m²;2,32692;2,31996;-0,00695;IT;0.6.0-alpha.12;Offen
+Feuchte am Ende max.;%;99,93;99,93;0,00;IT;0.6.0-alpha.12;Offen
+Heizwärme;kWh;72,68;71,57;-1,11;IT;0.6.0-alpha.12;Offen
+Kühlenergie;kWh;0,00;0,00;0,00;IT;0.6.0-alpha.12;Offen
+Heizspitze;kW;3,61;3,51;-0,10;IT;0.6.0-alpha.12;Offen
+Übertemperatur;Zonen-h;0;0;0;IT;0.6.0-alpha.12;Offen
+Operativ max.;°C;19,77;19,78;0,01;IT;0.6.0-alpha.12;Offen
+CO₂ max.;ppm;1724;1724;0;IT;0.6.0-alpha.12;Offen
+Tageslicht · Mittel;lx;1268;864;-404;IT;0.6.0-alpha.12;Offen
+T₃₀ · 500 Hz;s;0,665;0,406;-0,260;IT;0.6.0-alpha.12;Offen
+Luftschall · 500 Hz;dB;43,07;49,28;6,21;IT;0.6.0-alpha.12;Offen
+Trittschall · 500 Hz;dB;69,18;59,20;-9,99;IT;0.6.0-alpha.12;Offen
+Anlagengeräusche · 500 Hz;dB;64,63;52,86;-11,77;IT;0.6.0-alpha.12;Offen
+Außenlärm · 500 Hz;dB;31,61;25,96;-5,65;IT;0.6.0-alpha.12;Offen
+Fensterprüfung · 500 Hz;dB;29,00;33,00;4,00;IT;0.6.0-alpha.12;Offen

@@ -1,0 +1,52 @@
+# Builds the existing --bp-snapshot entry point from the adjacent KIONOV.plan workspace.
+[package]
+name = "kionov-plan"
+version = "0.9.9"
+edition = "2021"
+publish = false
+
+[workspace]
+resolver = "2"
+
+[dependencies]
+aufmasskern = { path = "../../../Plan-Rust/Aufmasskern" }
+geometriekern = { path = "../../../Plan-Rust/Geometriekern" }
+bildkern = { path = "../../../Plan-Rust/Bildkern" }
+ifc-lite-core = "=33.0.0"
+ifc-lite-geometry = "=33.0.0"
+rustc-hash = "2.1"
+eframe = { version = "=0.31.1", default-features = false, features = ["wgpu","glow","default_fonts","x11","wayland"] }
+bytemuck = {version = "1.25",features=["derive"]}
+rusqlite = {version = "0.37", features=["bundled"]}
+sha2 = "0.10"
+base64 = "0.22"
+ring = "0.17"
+ureq = {version = "3", default-features=false, features=["rustls-no-provider","rustls-webpki-roots","json"]}
+rustls = {version="0.23",default-features=false,features=["std","ring","tls12"]}
+url = "2"
+webbrowser = "1"
+zeroize = {version="1",features=["derive"]}
+serde = {version = "1", features = ["derive"]}
+serde_json = { version = "1", features = ["float_roundtrip"] }
+rfd = {version = "0.15", default-features = false,features=["xdg-portal","tokio"]}
+png = "0.18"
+image = { version = "=0.25.10", default-features = false, features = ["png","jpeg"] }
+xml-rs = "=0.8.29"
+flate2 = "=1.1.11"
+crc32fast = "=1.5.6"
+ttf-parser = "=0.25.1"
+nalgebra = { version = "=0.35.0", default-features = false, features = ["std"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = {version="0.61",features=["Win32_Security_Cryptography","Win32_Foundation","Win32_Storage_FileSystem","Win32_System_Memory","Win32_System_Threading","Win32_System_Diagnostics_Debug"]}
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+opt-level = 1
+strip = true
+
+[[bin]]
+name="kionov-plan"
+path="../../../Plan-Rust/src/main.rs"

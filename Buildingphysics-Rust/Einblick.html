@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self' file:; img-src 'self' file:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>KIONOV.buildingphysics · Einblick</title>
+<link rel="icon" href="assets/Icon.png">
+<style>
+@font-face{font-family:Inter;src:url('assets/Inter-Regular.ttf')}@font-face{font-family:Inter;font-weight:600;src:url('assets/Inter-SemiBold.ttf')}
+@font-face{font-family:Montserrat;font-weight:600;src:url('assets/Montserrat-SemiBold.ttf')}
+:root{color-scheme:light;--text:#122034;--muted:#50617b;--cyan:#006f80;--line:#cfdbe6;--ink:#0f1b2b;--pale:#e5f4f6;--paper:#f5f7f9;font-family:Inter,"Segoe UI",sans-serif;color:var(--text);background:var(--paper);font-size:14px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header,nav,.tools,.pdf,.buttons,.language,footer,.brand{display:flex;align-items:center}
+header,nav,.tools,footer{gap:16px;padding:0 clamp(16px,3vw,60px)}
+header{height:60px;background:white;border-bottom:1px solid var(--line);justify-content:space-between}
+.brand{font-size:20px;letter-spacing:-.7px;font-weight:600;white-space:nowrap;line-height:1}
+.brand img{width:125px;height:auto}.brand span{margin-top:3px}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+button,select{font:600 14px Inter,"Segoe UI",sans-serif;color:inherit;cursor:pointer;background:white;border:1px solid var(--line);border-radius:8px;min-height:36px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #009ab0;outline-offset:3px}
+button:hover,select:hover{background:#e8eff4}
+button:disabled{opacity:.52}
+.pdf{gap:15px;margin-left:auto;color:var(--muted);font-size:13px;font-weight:600}.pdf a{color:var(--cyan)}
+.language{gap:2px;background:#edf2f7;border:1px solid var(--line);border-radius:9px;padding:2px}
+.language button{background:transparent;min-height:30px;font-size:13px;border:none;padding:0 12px;border-radius:6px;color:var(--muted)}
+.language [aria-pressed=true]{color:var(--text);background:white;box-shadow:0 1px 3px #0f1b2b1f}
+nav{height:47px;background:var(--ink);color:#d2dfef;gap:6px;overflow-x:auto;scrollbar-width:thin}
+nav button{min-height:46px;white-space:nowrap;padding:0 14px;border:0;border-bottom:3px solid transparent;border-radius:0;font:600 13px Inter,sans-serif;background:transparent;color:inherit}
+nav button:hover{background:#1c3046}nav [aria-current=true]{border-bottom-color:#14c3d6;background:#1a3048;color:white}
+main{width:100%;margin:auto;flex:1;display:flex;flex-direction:column}
+.tools{padding-top:14px;padding-bottom:13px;flex-wrap:wrap}
+h1{font:600 20px/1.26 Montserrat,Inter,sans-serif;letter-spacing:-.5px;margin:0}
+#select{min-width:215px;max-width:min(310px,100%);padding:0 12px;text-overflow:ellipsis}
+.buttons{margin-left:auto;gap:7px}.buttons button{width:38px;display:grid;place-items:center}
+#count{min-width:70px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600}
+figure{margin:0 auto;width:100%;padding:0 clamp(14px,3vw,60px);text-align:center;display:grid;justify-items:center;align-content:center;flex:1}
+#full{display:block;cursor:zoom-in;border-radius:7px;box-shadow:0 8px 26px #0f24371a,0 0 0 1px #cdd9e5;background:white}
+#shot{display:block;max-width:100%;width:auto;height:auto;max-height:max(310px,calc(100vh - 275px));max-height:max(310px,calc(100dvh - 275px));border-radius:7px}
+figcaption{max-width:1000px;color:var(--muted);line-height:1.55;padding:15px 0 12px}
+footer{min-height:43px;background:#eaf0f5;border-top:1px solid var(--line);justify-content:space-between;color:var(--muted);font-size:12px;line-height:1.45}
+footer a{color:var(--cyan);font-weight:600}
+@media(min-width:1450px){#shot{max-height:calc(100dvh - 260px)}}
+@media(max-width:850px){nav{height:auto;flex-wrap:wrap;justify-content:center;gap:0 4px}nav button{min-height:40px;padding:0 10px}.pdf span{display:none}.brand{font-size:17px}.brand img{width:104px}header,.tools,footer{gap:12px}.tools h1{width:100%}#shot{max-height:calc(100dvh - 278px)}.tools select{flex:1}footer{padding-block:8px}}
+@media(max-width:640px){header{flex-wrap:wrap;height:auto;padding-block:10px}.pdf{width:100%;order:3;gap:12px}.pdf span{display:block}nav{padding:0 5px}nav button{padding:0 9px}figure{padding-top:10px;display:block;align-content:start}#full{display:inline-block}#shot{max-height:none}#select{min-width:0;font-size:12px;padding:0 4px}#count{font-size:12px;min-width:44px}.buttons{gap:4px}.buttons button{width:31px}footer{flex-wrap:wrap}figcaption{text-align:left}.brand{font-size:16px}.brand img{width:96px}.language button{padding:0 7px}}
+@media(max-width:450px){nav{padding:0 5px}nav button{font-size:12px;padding:0 7px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><img alt="KIONOV" src="assets/Logo.png"><span>.buildingphysics</span></div>
+<div class="pdf"><span id="reports">Arbeitsberichte</span><a href="Beispiel/Deutsch/Arbeitsbericht-DE.pdf" lang="de">PDF · DE</a><a href="Beispiel/Italiano/Relazione-IT.pdf" lang="it">PDF · IT</a></div>
+<div class="language" role="group" aria-label="Deutsch · Italiano"><button id="de" aria-pressed="true" lang="de" title="Deutsch">DE</button><button id="it" aria-pressed="false" lang="it" title="Italiano">IT</button></div>
+</header>
+<nav id="groups" aria-label="Bereiche"></nav>
+<main>
+<div class="tools">
+<h1 id="heading">Gebäude</h1>
+<div class="buttons">
+<button id="back" aria-label="Zurück"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<output id="count"></output>
+<button id="next" aria-label="Weiter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</div>
+<select id="select" aria-label="Ansicht"></select>
+</div>
+<figure>
+<a id="full" href="Einblick/01-Gebaeude.png" target="_blank" rel="noopener" title="Originalgröße"><img id="shot" alt="Haus am Hof" src="Einblick/01-Gebaeude.png"></a>
+<figcaption id="caption" aria-live="polite">Das Beispiel „Haus am Hof“ öffnet mit dem räumlichen Modell und den Eigenschaften von F-21.</figcaption>
+</figure>
+</main>
+<footer><span id="status">Aufnahmen der Rust-App · Beispieldaten · Validierung offen</span><span id="help">Pfeiltasten zum Blättern · Bild für Originalgröße anklicken</span><a href="README.md" id="guide">Anleitung</a></footer>
+<script>
+'use strict';
+const data=[[0,"01-Gebaeude","Gebäude","Edificio","Das Beispiel „Haus am Hof“ öffnet mit dem räumlichen Modell und den Eigenschaften von F-21.","La casa «Haus am Hof» si apre con il modello tridimensionale e le proprietà di F-21."],
+[0,"02-Grundriss","Grundriss","Planimetria","Der Grundriss zeigt die gewählte Öffnung im Zusammenhang mit den Räumen.","La pianta mostra la posizione della finestra rispetto ai locali."],
+[0,"03-Entwurf","Entwurf B","Variante B","In B wächst die Öffnung von 3,00 auf 3,30 m². Die Referenz A bleibt erhalten.","In B la superficie della finestra passa da 3,00 a 3,30 m². Il riferimento A resta invariato."],
+[0,"04-Masse","Fenster bearbeiten","Modifica finestra","Beim Bearbeiten ändern sich Öffnungsfläche und verbleibende Wandfläche gemeinsam.","La modifica aggiorna la superficie della finestra e quella della parete opaca."],
+[0,"Fenster-Einsetzen","Fenster einsetzen","Inserisci finestra","Eine neue Öffnung braucht einen freien Wandabschnitt. Die App prüft die Maße vor der Übernahme.","Per aprire una nuova finestra serve un tratto di parete libero. Le misure vengono controllate prima della conferma."],
+[0,"07-Bauteile","Bauteile","Elementi","Die Bauteile teilen sich die Geometrie mit dem Gebäudemodell.","Gli elementi usano la geometria del modello comune."],
+[0,"08-Materialien","Materialien","Materiali","Schichtdicken, Stoffwerte und Kennlinien bilden die Grundlage für die Detailrechnung.","Spessori, proprietà e curve dei materiali costituiscono la base per il calcolo del dettaglio."],
+[0,"Retention","Feuchtespeicherung","Accumulo di umidità","Die Materialkurven stammen aus den lokalen Beispieldaten.","Le curve dei materiali provengono dai dati locali di esempio."],
+[0,"Dampf","Dampftransport","Trasporto di vapore","Neben der Schichtfolge sind die feuchteabhängigen Stoffwerte einsehbar.","Oltre alla stratigrafia sono visibili le proprietà che dipendono dall’umidità."],
+[0,"Fluessigtransport","Flüssigtransport","Trasporto di acqua liquida","Das gewählte Material bestimmt die dargestellte Transportkurve.","Il materiale selezionato determina la curva di trasporto visualizzata."],
+[0,"09-Zonen","Räume und Zonen","Locali e zone","Neun Zonen auf zwei Geschossen teilen sich Innenwände und Decken.","Nove zone su due piani condividono pareti divisorie e solai."],
+[0,"10-Standort","Standort und Nutzung","Sito e utilizzo","Land, Gebiet, Ort und Stichtag bleiben beim Sprachwechsel erhalten.","Paese, territorio, comune e data restano invariati al cambio di lingua."],
+[1,"11-Waerme","Wärmeschutz","Protezione termica","Die Schichten bestimmen Wärmedurchgang und Temperaturprofil.","Gli strati determinano trasmittanza e profilo delle temperature."],
+[1,"Anschluesse","Anschlüsse","Nodi","Die Liste ordnet die Anschlüsse den Bauteilen des Modells zu.","L’elenco associa i nodi agli elementi del modello."],
+[1,"Anschluesse-3D","Anschlüsse am Gebäude","Nodi sull’edificio","Die räumliche Ansicht zeigt, wo die Anschlüsse am Gebäude liegen.","La vista tridimensionale mostra la posizione dei nodi sull’edificio."],
+[1,"12-Bruecke","Wärmebrücke im Schnitt","Sezione del ponte termico","Das stationäre Temperaturfeld zeigt den Einfluss des Anschlusses.","Il campo stazionario delle temperature mostra l’effetto del nodo."],
+[1,"3D-Bruecke","Räumliches Detail","Dettaglio tridimensionale","Die Volumenansicht zeigt die Lage der Unterbrechung im Modell.","La vista del volume mostra la discontinuità nel modello."],
+[1,"13-Wetter","Wetter und Schlagregen","Clima e pioggia battente","Die Wetterprobe für Bozen umfasst 24 Stunden. Sie beschreibt keinen Jahresverlauf.","Il campione di Bolzano copre 24 ore e non rappresenta un intero anno."],
+[1,"14-Hygro","Hygrothermik","Igrotermia","Das Feld stammt aus einem separaten Hygro3D-Entwicklungslauf. Die fachliche Validierung ist offen.","Il campo proviene da una prova separata con Hygro3D. La validazione tecnica è in corso."],
+[1,"3D-Hygro","Räumliches Feuchtefeld","Campo igrometrico 3D","Die gespeicherten Werte sind auch ohne laufenden Solver sichtbar.","I risultati salvati si possono consultare anche senza un solutore attivo."],
+[1,"15-Energie","Energie","Energia","Die Energiebilanz gilt für den gewählten Wetterzeitraum.","Il bilancio energetico si riferisce al periodo meteorologico selezionato."],
+[1,"16-Raumklima","Raumklima","Clima interno","Die ausgewählte Zone verbindet Temperatur, Luftfeuchte und CO₂ mit dem Nutzungsprofil.","La zona selezionata collega temperatura, umidità e CO₂ al profilo di utilizzo."],
+[1,"17-Licht","Tageslicht","Luce naturale","Die Messpunkte verteilen sich in der Nutzebene des gewählten Raums.","I punti di misura si distribuiscono sul piano di lavoro del locale selezionato."],
+[2,"18-Akustik","Raumakustik","Acustica ambientale","Die Nachhallzeit wird für einzelne Oktavbänder berechnet. Die Eingaben sind Musterwerte.","Il tempo di riverberazione è calcolato per bande d’ottava. I dati sono ipotetici."],
+[2,"Schall-3D","Schallwege in 3D","Percorsi sonori 3D","Quelle, Empfänger und frühe Reflexionen werden im Raum verortet.","La sorgente, il ricevitore e le prime riflessioni sono posizionati nel locale."],
+[2,"Schall-2","Luftschall","Rumori aerei","Direkter Weg und Flanken gehen gemeinsam in die Übertragung ein.","Il percorso diretto e quelli laterali concorrono alla trasmissione."],
+[2,"Schall-3","Trittschall","Calpestio","Decke, Belag und Empfangsraum beeinflussen den Pegel.","Solaio, rivestimento e locale ricevente influiscono sul livello."],
+[2,"Schall-4","Anlagengeräusche","Impianti","Die App verbindet die Anteile über Luft und Baukörper energetisch.","I contributi per via aerea e strutturale si sommano energeticamente."],
+[2,"Schall-5","Außenlärm","Rumore esterno","Die Fassade und ihre Öffnungen bestimmen die Übertragung von außen.","La facciata e le sue aperture influenzano il rumore trasmesso dall’esterno."],
+[2,"Schall-6","Fenster und Fassade","Serramenti e facciata","Die Bewertung verbindet die Fensterfläche mit den verwendeten Oktavdaten.","Il calcolo combina la superficie vetrata con i dati in bande d’ottava."],
+[3,"19-Varianten","Varianten","Varianti","Die Referenz bleibt beim Vergleich mit weiteren Entwürfen erhalten.","Il riferimento resta disponibile nel confronto con altre varianti."],
+[3,"20-Pruefstand","Prüfstand","Controlli","Der Prüfstand trennt offene Eingaben von den vorliegenden Rechenständen.","La vista distingue i dati da completare dai calcoli già disponibili."],
+[3,"21-Nachweise","Nachweise","Verifiche","Für DE, AT und IT sind je 13 Prüfthemen angelegt. Alle fachlichen Freigaben stehen aus.","Per DE, AT e IT sono previsti 13 temi ciascuno. Le approvazioni tecniche sono ancora aperte."],
+[3,"22-Bericht","Arbeitsbericht","Relazione di lavoro","Arbeitsberichte stehen als PDF, CSV und JSON zur Verfügung.","Le relazioni di lavoro sono disponibili in PDF, CSV e JSON."],
+[4,"IT-Model","Gebäude · 1280 × 720","Edificio · 1280 × 720","Ein kleineres Fenster zeigt dasselbe Gebäudemodell und die aktuelle Auswahl.","La finestra più piccola conserva il modello e la selezione corrente."],
+[4,"IT-Bridge","Wärmebrücken · 1280 × 720","Ponti termici · 1280 × 720","Das Schnittbild passt sich an die verfügbare Fläche an.","La sezione si adatta allo spazio disponibile."],
+[4,"IT-Sound","Akustik · 1280 × 720","Acustica · 1280 × 720","Alle sechs Akustikbereiche bleiben erreichbar.","I sei ambiti acustici rimangono accessibili."],
+[4,"05-Suche","Suche","Ricerca","Mit Strg+K nach einem Bauteil oder einem Fachbereich suchen.","Con Ctrl+K puoi trovare un elemento o un ambito di lavoro."],
+[4,"Kompakt","Kompakte Navigation","Navigazione compatta","Ein eingeklapptes Menü lässt mehr Platz für das Modell.","Il menu compatto lascia più spazio per il modello."],
+[4,"Schmal","Schmales Fenster","Finestra stretta","Bei geringer Breite teilen sich Modell und Eigenschaften die Arbeitsfläche.","Quando lo spazio è ridotto, modello e proprietà condividono l’area di lavoro."],
+[4,"Schmal-Details","Eigenschaften","Proprietà","Ein Wechsel macht die Eigenschaften auch im schmalen Fenster zugänglich.","Un comando permette di vedere le proprietà anche in una finestra stretta."],
+[4,"Hilfe","Quellen und Hilfe","Fonti e aiuto","F1 öffnet in der App die Hinweise zur Bedienung und zu den Datenquellen.","Nell’app F1 apre le istruzioni e le informazioni sulle fonti."],
+[5,"Bauteilliste","Verschiedene Wände","Pareti diverse","W-01 grenzt an zwei Räume. Die Wand erscheint einmal mit ihrer ganzen Fläche. Die Nachbarwand hat einen anderen Aufbau.","W-01 delimita due locali e compare una volta con l’intera superficie. La parete accanto ha una stratigrafia diversa."],
+[5,"Wandmix","Holzrahmenwand","Parete a telaio","Neun Schichten bilden die Außenwand. In der vierten Lage nimmt das Konstruktionsholz 14 % der Fläche ein.","Nove strati compongono la parete esterna. Il legno strutturale occupa il 14% della superficie del quarto strato."],
+[5,"Innen","Innenwände","Pareti interne","Eine Trennwand verbindet zwei oder mehr Räume. Die Auswahl gilt für alle zugehörigen Abschnitte.","Una parete interna separa due o più locali. L’assegnazione riguarda tutti i tratti dell’elemento."],
+[5,"Decken","Geschossdecken","Solai interpiano","Der Aufbau läuft von oben nach unten. Für die Trittschallprüfung gehört Ln zur gesamten Decke.","Gli strati sono elencati dall’alto al basso. Per il calpestio Ln si riferisce al solaio completo."],
+[5,"Dach","Dachflächen","Coperture","Die Dächer lassen sich je Raum zuordnen. Das Raummodell liefert die horizontale Projektionsfläche.","Le coperture si assegnano per locale. Il modello fornisce la superficie della proiezione orizzontale."],
+[5,"Boden","Bodenplatte","Pavimento a terra","Die Schichten beginnen auf der Erdseite und enden mit dem raumseitigen Belag.","Gli strati partono dal terreno e terminano con il rivestimento interno."],
+[5,"Fenster","Fenster und Rahmen","Finestre e telai","Die Vorschau berechnet Uw je Öffnung aus Glas, Rahmen und Randverbund. Für mehrere Fenster zeigt sie die Spanne.","L’anteprima calcola Uw per apertura da vetro, telaio e bordo. Per più finestre mostra l’intervallo."],
+[5,"Tueren","Türen","Porte","Türen erhalten einen eigenen Wärmedurchgangskoeffizienten Ud und eigene Schalldämmwerte.","Le porte hanno una trasmittanza Ud e dati di isolamento acustico propri."],
+[5,"Eigene-Fassung","Eigene Fassung","Versione personale","Im freien Rechenmodell bringt eine weitere Putzschicht die Wand auf 370 mm. Die Vorschau zeigt sofort den neuen U-Wert.","Nel modello libero un altro strato di intonaco porta lo spessore a 370 mm. L’anteprima aggiorna la trasmittanza."],
+[5,"Schallwerte","Schallwerte nach Oktave","Dati acustici per ottava","Die Tabelle zeigt R, Ln und Absorption bei 125 Hz. Ein Strich kennzeichnet fehlende Angaben.","La tabella confronta R, Ln e assorbimento a 125 Hz. Un trattino indica un dato mancante."],
+[5,"Waermebilanz","Bilanz der Hülle","Bilancio dell’involucro","Die Liste sortiert die Beiträge zu H nach Größe. Der Inspektor fasst die Verluste je Bauteilart zusammen.","L’elenco ordina i contributi a H per entità. Il pannello laterale mostra le dispersioni per tipo di elemento."],
+[5,"Detail","Einzelne Wand","Singola parete","Das Temperaturprofil gehört zur gewählten Außenwand. Der Gesamtwert H umfasst die ganze Hülle.","Il profilo termico riguarda la parete esterna selezionata. Il valore H comprende l’intero involucro."],
+[5,"Libreria-compatto","Schmales Fenster","Finestra ridotta","In kleinen Fenstern wechselt die Bibliothek zwischen Bauteilauswahl und Aufbau.","Nelle finestre piccole la libreria separa la scelta degli elementi da quella del tipo."],
+[6,"23-KlimaHaus","Gebäudehülle","Involucro","Die Hüllflächen und das Konturvolumen stammen aus dem Modell der gewählten Variante.","Le superfici dell’involucro e il volume di contorno derivano dal modello della variante selezionata."],
+[6,"KH-Grundriss","Grundriss","Pianta","Der Grundriss zeigt die Bauteile und Öffnungen aus dem aktuellen Modell.","La pianta mostra gli elementi e le aperture del modello corrente."],
+[6,"KH-Schnitt","Gebäudeschnitt","Sezione","Im Schnitt lassen sich die Höhen und die Geschosse am Modell prüfen.","La sezione permette di verificare le altezze e i piani dell’edificio."],
+[6,"KH-Fassade","Fassade","Facciata","Die Ansicht zeigt die Anordnung der Öffnungen auf der ausgewählten Gebäudeseite.","Il prospetto mostra la disposizione delle aperture sul lato selezionato dell’edificio."]];
+const names=[['Projekt','Bauphysik','Akustik','Auswertung','Bedienung','Bibliothek','KlimaHaus'],['Progetto','Fisica edile','Acustica','Risultati','Interfaccia','Libreria','CasaClima']];
+const el=id=>document.getElementById(id);
+let lang=0, index=0;
+function navigate(i,update=true){
+    index=(i+data.length)%data.length;
+    const entry=data[index];
+    el('heading').textContent=entry[2+lang];
+    el('count').textContent=String(index+1).padStart(2,'0')+' / '+data.length;
+    el('caption').textContent=entry[4+lang];
+    el('select').value=String(index);
+    el('shot').alt=entry[2+lang]+' · KIONOV.buildingphysics';
+    el('shot').src=el('full').href='Einblick/'+(lang?'IT/':'')+entry[1]+'.png';
+    document.title=entry[2+lang]+' · KIONOV.buildingphysics';
+    for (const [k,b] of [...el('groups').children].entries()) b.setAttribute('aria-current',String(k===entry[0]));
+    showCurrentGroup();
+    if(update && location.hash!=='#'+entry[1]) location.hash=entry[1];
+}
+function showCurrentGroup(){
+    const nav=el('groups'),active=nav.querySelector('[aria-current=true]');
+    if(!active)return;
+    const rect=active.getBoundingClientRect(),area=nav.getBoundingClientRect();
+    if(rect.left<area.left||rect.right>area.right)
+        nav.scrollLeft+=rect.left-area.left-16;
+}
+window.addEventListener('resize',showCurrentGroup);
+document.fonts.ready.then(showCurrentGroup);
+function setLanguage(l){
+    lang=l;
+    document.documentElement.lang=l?'it':'de';
+    el('de').setAttribute('aria-pressed',String(!l));
+    el('it').setAttribute('aria-pressed',String(Boolean(l)));
+    el('reports').textContent=l?'Relazioni di lavoro':'Arbeitsberichte';
+    el('guide').textContent=l?'Istruzioni':'Anleitung';
+    el('guide').href=l?'Leggimi.md':'README.md';
+    el('help').textContent=l?'Frecce per scorrere · Clic per le dimensioni originali':'Pfeiltasten zum Blättern · Bild für Originalgröße anklicken';
+    el('status').textContent=l?'Immagini dell’app Rust · Dati di esempio · Validazione in corso':'Aufnahmen der Rust-App · Beispieldaten · Validierung offen';
+    el('full').title=l?'Dimensioni originali':'Originalgröße';
+    el('back').setAttribute('aria-label',l?'Precedente':'Zurück');
+    el('next').setAttribute('aria-label',l?'Successiva':'Weiter');
+    el('groups').setAttribute('aria-label',l?'Ambiti':'Bereiche');
+    el('select').setAttribute('aria-label',l?'Vista':'Ansicht');
+    el('groups').replaceChildren();el('select').replaceChildren();
+    names[l].forEach((label,group)=>{
+        const b=document.createElement('button');b.textContent=label;b.onclick=()=>navigate(data.findIndex(row=>row[0]===group));el('groups').append(b);
+        const g=document.createElement('optgroup');g.label=label;
+        data.forEach((row,i)=>{if(row[0]===group)g.append(new Option(row[2+l],String(i)))});
+        el('select').append(g);
+    });
+    navigate(index,false);
+}
+function visit(){navigate(Math.max(0,data.findIndex(row=>row[1]===location.hash.slice(1))),false)}
+el('select').onchange=e=>navigate(Number(e.target.value));
+el('next').onclick=()=>navigate(index+1);el('back').onclick=()=>navigate(index-1);
+el('de').onclick=()=>setLanguage(0);el('it').onclick=()=>setLanguage(1);
+window.addEventListener('keydown',e=>{
+    if(e.target.tagName==='SELECT'||e.metaKey||e.altKey||e.ctrlKey)return;
+    const actions={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:data.length-1};
+    if(Object.hasOwn(actions,e.key)){e.preventDefault();navigate(actions[e.key])}
+});
+window.addEventListener('hashchange',visit);
+setLanguage(0);visit();
+</script>
+</body></html>

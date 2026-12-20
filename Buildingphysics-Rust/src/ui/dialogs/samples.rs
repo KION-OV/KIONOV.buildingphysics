@@ -1,0 +1,245 @@
+//! Open a detached, reproducible Haus am Hof case from the project dialog.
+//! Building the annual records and reading the local product list are worker tasks.
+use super::*;
+use crate::klimahaus::static137::{HouseExample, review::mechanical::catalogue};
+use std::sync::mpsc::{self, Receiver, TryRecvError};
+
+#[derive(Default)]
+pub(in crate::ui) struct HousePicker {
+    year: Option<i32>,
+    use_year: bool,
+    list: Option<PathBuf>,
+    loading: Option<Receiver<Result<Study, String>>>,
+    pick_list: bool,
+}
+
+impl App {
+    pub(super) fn house_examples(&mut self, ui: &mut Ui, fresh: bool) -> Result<()> {
+        let l = self.lang();
+        if fresh {
+            let year = HouseExample::weather_year(&self.study.project);
+            self.house_picker = HousePicker {
+                year,
+                use_year: year.is_some(),
+                list: HouseExample::ventilation_list(),
+                ..Default::default()
+            };
+        }
+        let picker = &mut self.house_picker;
+        if let Some(rx) = &picker.loading {
+            match rx.try_recv() {
+                Ok(result) => {
+                    picker.loading = None;
+                    let study = result.map_err(anyhow::Error::msg)?;
+                    self.replace_into(study, None, Page::Climate);
+                }
+                Err(TryRecvError::Disconnected) => {
+                    picker.loading = None;
+                    anyhow::bail!(
+                        "{}",
+                        l.t(
+                            "Beispiel konnte nicht geladen werden.",
+                            "Impossibile caricare l’esempio."
+                        )
+                    );
+                }
+                Err(TryRecvError::Empty) => {
+                    text(
+                        ui,
+                        l.t(
+                            "Varianten A und B werden berechnet …",
+                            "Calcolo delle varianti A e B …",
+                        ),
+                    );
+                    ui.ctx()
+                        .request_repaint_after(std::time::Duration::from_millis(100));
+                    if action(
+                        ui,
+                        "kh-sample-cancel",
+                        l.t("Abbrechen", "Annulla"),
+                        "X",
+                        false,
+                    ) {
+                        self.show(Dialog::Project);
+                    }
+                }
+            }
+            return Ok(());
+        }
+        let mut selected = None;
+        if picker.pick_list {
+            text(ui,l.t(
+                "Für das Beispiel die Geräteliste der Agentur vom 05.11.2026 auswählen. Die App prüft die Datei und speichert eine lokale Kopie. Sie führt keine Makros aus.",
+                "L’esempio VMC usa l’elenco dell’Agenzia del 05.11.2026. L’app verifica il file e ne salva una copia locale senza attivare le macro."
+            ));
+            ui.hyperlink_to(l.t("Geräteliste der Agentur","Elenco dell’Agenzia"),l.t(catalogue::URL,"https://www.agenziacasaclima.it/it/elenco-ventilazione-meccanica--10-1181.html"));
+            field(
+                ui,
+                l.t("Pfad zur Geräteliste", "Percorso elenco VMC"),
+                &mut self.filename,
+            );
+            #[cfg(target_os = "windows")]
+            if row(
+                ui,
+                "kh-list-browse",
+                "Folder",
+                l.t("Datei wählen", "Scegli file"),
+            ) && let Some(file) = rfd::FileDialog::new()
+                .add_filter(l.t("Geräteliste", "Elenco VMC"), &["xlsm", "xlsx"])
+                .pick_file()
+            {
+                self.filename = file.display().to_string();
+            }
+            if action(
+                ui,
+                "kh-list-use",
+                l.t(
+                    "Liste prüfen und Beispiel öffnen",
+                    "Verifica elenco e apri esempio",
+                ),
+                "wind",
+                true,
+            ) {
+                selected = Some(HouseExample::Ventilation(local_path(&self.filename)?));
+            }
+            if action(
+                ui,
+                "kh-list-back",
+                l.t("Zurück zu den Beispielen", "Torna agli esempi"),
+                "back",
+                false,
+            ) {
+                picker.pick_list = false;
+                self.problem.clear();
+                return Ok(());
+            }
+        } else {
+            text(ui,l.t(
+                "Haus am Hof in Bozen · Je zwei Varianten mit vier Personen. Die Beispiele öffnen sich als Kopie. Die Jahresrechnung benötigt die lokale ProCasaClima-Vorlage 1.3.7.",
+                "Casa al maso a Bolzano · Due varianti con quattro persone. Gli esempi si aprono come copie. Il calcolo annuale richiede il modello locale ProCasaClima 1.3.7."
+            ));
+            ui.add_space(6.);
+            for (demo, id, icon, title) in [
+                (
+                    HouseExample::Residential,
+                    "kh-sample-house",
+                    "cube",
+                    l.t("Wohnen · Neubau", "Abitazione · Nuova costruzione"),
+                ),
+                (
+                    HouseExample::Renovation,
+                    "kh-sample-phases",
+                    "Layers",
+                    l.t(
+                        "Umbau · Bestand und Entwurf",
+                        "Risanamento · Stato di fatto e progetto",
+                    ),
+                ),
+                (
+                    HouseExample::Nature,
+                    "kh-sample-nature",
+                    "sun",
+                    l.t(
+                        "Nature · Wasser und Solarenergie",
+                        "Nature · Acqua ed energia solare",
+                    ),
+                ),
+                (
+                    HouseExample::CasaClimaR,
+                    "kh-sample-r",
+                    "insulation",
+                    l.t(
+                        "KlimaHaus R · Sanierung und Kosten",
+                        "CasaClima R · Risanamento e costi",
+                    ),
+                ),
+                (
+                    HouseExample::CasaClimaRA11,
+                    "kh-sample-r-a11",
+                    "Layers",
+                    l.t(
+                        "KlimaHaus R · Sockel und Wärmebrücken",
+                        "CasaClima R · Basamento e ponti termici",
+                    ),
+                ),
+            ] {
+                if row(ui, id, icon, title) {
+                    selected = Some(demo);
+                }
+            }
+            if row(
+                ui,
+                "kh-sample-air",
+                "wind",
+                l.t("Nature · Zentrale Lüftung", "Nature · VMC centralizzata"),
+            ) {
+                if let Some(path) = &picker.list {
+                    selected = Some(HouseExample::Ventilation(path.clone()))
+                } else {
+                    picker.pick_list = true;
+                    self.filename.clear();
+                    self.problem.clear();
+                    return Ok(());
+                }
+            }
+            ui.add_space(7.);
+            heading(
+                ui,
+                l.t("Separate Stundenrechnung", "Calcolo orario separato"),
+            );
+            if let Some(year) = picker.year {
+                ui.checkbox(
+                    &mut picker.use_year,
+                    if l == Lang::De {
+                        format!("Wetterjahr {year} aus dem geöffneten Beispiel übernehmen")
+                    } else {
+                        format!("Usa i dati meteo del {year} dell’esempio aperto")
+                    },
+                );
+            }
+            if !picker.use_year {
+                text(ui,l.t(
+                    "Der Wetterdatensatz umfasst 24 Stunden. Für den Jahresvergleich unter „Wetter und Klima“ ein vollständiges Jahr laden.",
+                    "I dati meteo coprono 24 ore. Per il confronto annuale caricare un anno completo in «Dati climatici»."
+                ));
+            }
+            if action(
+                ui,
+                "kh-sample-back",
+                l.t("Zurück zu „Projekt öffnen“", "Torna ad «Apri progetto»"),
+                "back",
+                false,
+            ) {
+                self.show(Dialog::Project);
+                return Ok(());
+            }
+        }
+        if let Some(demo) = selected {
+            ensure!(
+                self.job.is_none(),
+                "{}",
+                l.t("Lauf zuerst beenden", "Terminare il calcolo")
+            );
+            let weather = picker.use_year.then(|| self.study.project.weather.clone());
+            let (tx, rx) = mpsc::channel();
+            let ctx = ui.ctx().clone();
+            std::thread::Builder::new()
+                .name("klimahaus-example".into())
+                .stack_size(32 * 1024 * 1024)
+                .spawn(move || {
+                    let result = demo
+                        .detached(weather)
+                        .map(|mut study| {
+                            study.lang = l;
+                            study
+                        })
+                        .map_err(|e| format!("{e:#}"));
+                    let _ = tx.send(result);
+                    ctx.request_repaint();
+                })?;
+            picker.loading = Some(rx);
+            self.problem.clear();
+        }
+        Ok(())
+    }
+}

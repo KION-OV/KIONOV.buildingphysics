@@ -1,0 +1,62 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Fiktive Sanierung mit angenommenen Prüfwerten. Kein echter Prüfbericht. / Risanamento ipotetico con dati di prova assunti. Nessun rapporto reale.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J8": 3
+      },
+      "audit": {
+        "target": "renovation",
+        "generators": {
+          "units": {
+            "WP-H": {
+              "stage": "installed",
+              "source": "laboratory",
+              "title": "Simulation A · 10 kW",
+              "reference": "Test A · Prüfbericht / rapporto di prova",
+              "rated": 10,
+              "sink": "water",
+              "fan": true,
+              "variable_compressor": true,
+              "hot_proof": true,
+              "tested": true,
+              "cools": true,
+              "cooling": 3.5
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Fiktiver Sanierungsfall mit ungeprüften COP-Angaben, vor dem Abschlag. / Risanamento ipotetico con COP non verificati, prima della riduzione.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J8": 3
+      },
+      "audit": {
+        "target": "renovation",
+        "generators": {
+          "units": {
+            "WP-H": {
+              "stage": "installed",
+              "source": "raw",
+              "title": "Simulation B · 9 kW",
+              "reference": "Test B · Hersteller / produttore",
+              "rated": 9,
+              "sink": "water",
+              "fan": false,
+              "variable_compressor": true,
+              "hot_proof": false,
+              "tested": false,
+              "cools": true,
+              "cooling": 4.7
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Fiktiver Rechenort Agrigento auf Bezugshöhe 230 m. Vergleich mit Tabelle 6, ohne Südtiroler Einreichung. / Simulazione ad Agrigento alla quota di riferimento di 230 m per confronto con la tabella 6, senza deposito in Alto Adige.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!I6": 3,
+        "Objektdaten - dati dell'oggetto!J8": 3,
+        "Objektdaten - dati dell'oggetto!I15": 1,
+        "Objektdaten - dati dell'oggetto!I16": 1,
+        "Objektdaten - dati dell'oggetto!I17": 1,
+        "Objektdaten - dati dell'oggetto!G18": 0,
+        "Allg. Daten - dati generali!E14": "Agrigento",
+        "Allg. Daten - dati generali!E15": "Agrigento"
+      },
+      "audit": {
+        "target": "renovation",
+        "opaque": {
+          "surfaces": {
+            "W-1": {
+              "exposed": true,
+              "renovated": true,
+              "absorption": 0.4,
+              "emissivity": 0.86,
+              "winter": 0.8,
+              "summer": 0.65,
+              "sky": 0.8,
+              "reference": "TEST-W1"
+            },
+            "W-2": {
+              "exposed": true,
+              "renovated": true
+            },
+            "W-3": {
+              "exposed": true,
+              "renovated": false
+            },
+            "W-4": {
+              "exposed": true,
+              "renovated": true
+            },
+            "W-5": {
+              "exposed": false,
+              "renovated": true
+            },
+            "W-6": {
+              "exposed": true,
+              "renovated": false
+            },
+            "W-37": {
+              "exposed": true,
+              "renovated": true
+            },
+            "W-38": {
+              "exposed": true,
+              "renovated": true
+            },
+            "W-39": {
+              "exposed": true,
+              "renovated": true
+            },
+            "W-40": {
+              "exposed": true,
+              "renovated": true
+            },
+            "W-41": {
+              "exposed": false,
+              "renovated": true
+            },
+            "W-42": {
+              "exposed": true,
+              "renovated": true
+            },
+            "R-room/1/37-42-43-45/1": {
+              "exposed": true,
+              "renovated": true
+            },
+            "R-room/1/37-38-43-45-46/1": {
+              "exposed": true,
+              "renovated": true
+            },
+            "R-room/1/39-40-41-42-43-44-46-48/1": {
+              "exposed": true,
+              "renovated": true
+            },
+            "R-room/1/41-42-44-48/1": {
+              "exposed": true,
+              "renovated": true
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Fiktiver Rechenort Agrigento auf Bezugshöhe 230 m. Vergleich mit Tabelle 6, ohne Südtiroler Einreichung. / Simulazione ad Agrigento alla quota di riferimento di 230 m per confronto con la tabella 6, senza deposito in Alto Adige.",
+      "audit": {
+        "opaque": {
+          "surfaces": {
+            "W-1": {
+              "exposed": true,
+              "absorption": 0.4,
+              "emissivity": 0.86,
+              "winter": 0.8,
+              "summer": 0.65,
+              "sky": 0.8,
+              "reference": "TEST-W1"
+            },
+            "W-2": {
+              "exposed": true
+            },
+            "W-3": {
+              "exposed": true
+            },
+            "W-4": {
+              "exposed": true
+            },
+            "W-5": {
+              "exposed": false
+            },
+            "W-6": {
+              "exposed": true
+            },
+            "W-37": {
+              "exposed": true
+            },
+            "W-38": {
+              "exposed": true
+            },
+            "W-39": {
+              "exposed": true
+            },
+            "W-40": {
+              "exposed": true
+            },
+            "W-41": {
+              "exposed": false
+            },
+            "W-42": {
+              "exposed": true
+            },
+            "R-room/1/37-42-43-45/1": {
+              "exposed": true
+            },
+            "R-room/1/37-38-43-45-46/1": {
+              "exposed": true
+            },
+            "R-room/1/39-40-41-42-43-44-46-48/1": {
+              "exposed": true
+            },
+            "R-room/1/41-42-44-48/1": {
+              "exposed": true
+            }
+          },
+          "coverage_pct": 100
+        }
+      },
+      "fields": {
+        "Objektdaten - dati dell'oggetto!I15": 1,
+        "Objektdaten - dati dell'oggetto!I16": 1,
+        "Objektdaten - dati dell'oggetto!I17": 1,
+        "Objektdaten - dati dell'oggetto!G18": 0,
+        "Allg. Daten - dati generali!E14": "Agrigento",
+        "Allg. Daten - dati generali!E15": "Agrigento"
+      }
+    }
+  }
+}

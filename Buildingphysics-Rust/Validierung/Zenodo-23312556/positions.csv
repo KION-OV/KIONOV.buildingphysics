@@ -1,0 +1,26 @@
+type;id;x_m;y_m;z_m;height_above_floor_m;region
+source;S1;-8,14;12,19;1,5;1,5;main hall
+source;S2;-0,22;10,42;1,5;1,5;apse
+source;S3;-0,22;10,42;7,44;1,5;gallery level
+receiver;R1;-5,5;10,5;1,2;1,2;main hall
+receiver;R2;-5,5;8,86;1,2;1,2;main hall
+receiver;R3;-5,5;6,27;1,2;1,2;main hall
+receiver;R4;-5,5;3,47;1,2;1,2;main hall
+receiver;R5;-8,33;10,5;1,2;1,2;main hall
+receiver;R6;-8,33;8,86;1,2;1,2;main hall
+receiver;R7;-8,33;6,27;1,2;1,2;main hall
+receiver;R8;-8,33;3,47;1,2;1,2;main hall
+receiver;R9;-11,16;10,5;1,2;1,2;main hall
+receiver;R10;-11,16;8,86;1,2;1,2;main hall
+receiver;R11;-11,16;6,27;1,2;1,2;main hall
+receiver;R12;-11,16;3,47;1,2;1,2;main hall
+receiver;R13;-7,98;7,58;1,7;1,7;main hall
+receiver;R14;-2,61;10,55;1,7;1,7;ambulatory and aisles
+receiver;R15;-2,61;7,69;1,7;1,7;ambulatory and aisles
+receiver;R16;-2,61;4,98;1,7;1,7;ambulatory and aisles
+receiver;R17;-2,87;0,78;1,7;1,7;ambulatory and aisles
+receiver;R18;-6,26;0,96;1,7;1,7;ambulatory and aisles
+receiver;R19;-9,86;0,96;1,7;1,7;ambulatory and aisles
+receiver;R20;-13,14;0,96;1,7;1,7;ambulatory and aisles
+receiver;R21;-13,14;5,02;1,7;1,7;ambulatory and aisles
+receiver;R22;-13,14;10,57;1,7;1,7;ambulatory and aisles

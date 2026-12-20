@@ -1,0 +1,130 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Kompaktgerät mit ungeprüften Heizleistungen vor dem Abzug nach B.2. / Unità compatta con potenze termiche non verificate, prima della riduzione secondo B.2.",
+      "fields": {
+        "Lüftung - ventilazione!D12": null,
+        "Lüftung - ventilazione!G13": null,
+        "Lüftung - ventilazione!G14": null,
+        "Lüftung - ventilazione!G17": null,
+        "Lüftung - ventilazione!G18": null,
+        "Lüftung - ventilazione!G19": null,
+        "Lüftung - ventilazione!D53": 1,
+        "Lüftung - ventilazione!I53": 1,
+        "Lüftung - ventilazione!G55": 130,
+        "Lüftung - ventilazione!G56": 40,
+        "Lüftung - ventilazione!G58": 0,
+        "Lüftung - ventilazione!I59": 1,
+        "Lüftung - ventilazione!E60": 0.9,
+        "Lüftung - ventilazione!G60": 0.34,
+        "Lüftung - ventilazione!E61": 1.2,
+        "Lüftung - ventilazione!G61": 0.37,
+        "Lüftung - ventilazione!E62": 1.55,
+        "Lüftung - ventilazione!G62": 0.42
+      },
+      "audit": {
+        "measures": {
+          "vent_max_4": 300,
+          "vent_ref_4": 210
+        },
+        "mechanical": {
+          "equipped": 1,
+          "all_building": true,
+          "devices": {
+            "4": {
+              "kind": "pump",
+              "stage": "installed",
+              "source": "default_values",
+              "exchanger": true,
+              "hours": "normal",
+              "gross_flow": 180,
+              "zones": [
+                "room/0/1-6-7-9/1",
+                "room/0/1-2-7-9-10/1",
+                "room/0/3-4-5-6-7-8-10-12/1",
+                "room/0/5-6-8-11/1",
+                "room/0/5-8-11-12/1",
+                "room/1/37-42-43-45/1",
+                "room/1/37-38-43-45-46/1",
+                "room/1/39-40-41-42-43-44-46-48/1",
+                "room/1/41-42-44-48/1"
+              ],
+              "levels": 3,
+              "panel": true,
+              "automatic": true,
+              "balanced": true,
+              "away": 90
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Hypothetische Prüfwerte eines Kompaktgeräts. Kein Prüfbericht. / Dati di prova ipotetici di un apparecchio compatto. Nessun rapporto reale.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J8": 3,
+        "Lüftung - ventilazione!D12": null,
+        "Lüftung - ventilazione!G13": null,
+        "Lüftung - ventilazione!G14": null,
+        "Lüftung - ventilazione!G17": null,
+        "Lüftung - ventilazione!G18": null,
+        "Lüftung - ventilazione!G19": null,
+        "Lüftung - ventilazione!D53": 1,
+        "Lüftung - ventilazione!I53": 1,
+        "Lüftung - ventilazione!G55": 130,
+        "Lüftung - ventilazione!G56": 40,
+        "Lüftung - ventilazione!G58": 0,
+        "Lüftung - ventilazione!I59": 1,
+        "Lüftung - ventilazione!E60": 0.9,
+        "Lüftung - ventilazione!G60": 0.34,
+        "Lüftung - ventilazione!E61": 1.2,
+        "Lüftung - ventilazione!G61": 0.37,
+        "Lüftung - ventilazione!E62": 1.55,
+        "Lüftung - ventilazione!G62": 0.42,
+        "Lüftung - ventilazione!G57": 70,
+        "Lüftung - ventilazione!G63": 0.4
+      },
+      "audit": {
+        "target": "renovation",
+        "measures": {
+          "vent_max_4": 300,
+          "vent_ref_4": 210
+        },
+        "mechanical": {
+          "equipped": 1,
+          "all_building": true,
+          "devices": {
+            "4": {
+              "kind": "pump",
+              "stage": "installed",
+              "source": "laboratory",
+              "exchanger": true,
+              "hours": "normal",
+              "gross_flow": 180,
+              "zones": [
+                "room/0/1-6-7-9/1",
+                "room/0/1-2-7-9-10/1",
+                "room/0/3-4-5-6-7-8-10-12/1",
+                "room/0/5-6-8-11/1",
+                "room/0/5-8-11-12/1",
+                "room/1/37-42-43-45/1",
+                "room/1/37-38-43-45-46/1",
+                "room/1/39-40-41-42-43-44-46-48/1",
+                "room/1/41-42-44-48/1"
+              ],
+              "levels": 3,
+              "panel": true,
+              "automatic": true,
+              "balanced": true,
+              "away": 90
+            }
+          }
+        }
+      }
+    }
+  }
+}

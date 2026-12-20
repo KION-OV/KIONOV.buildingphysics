@@ -1,0 +1,1407 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "north_confirmed": true,
+      "surfaces_confirmed": true,
+      "gauge": {
+        "foundation": "raft"
+      },
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J8": 6,
+        "Objektdaten - dati dell'oggetto!F28": 1.11,
+        "Solaranlage - Impianti solari!J40": 88,
+        "Solaranlage - Impianti solari!G40": 30,
+        "Solaranlage - Impianti solari!G42": 6,
+        "Wkw-idrico!G39": "residenziale",
+        "Wkw-idrico!I41": 365,
+        "Wkw-idrico!I42": 1,
+        "Wkw-idrico!I45": 783,
+        "Wkw-idrico!I46": 5,
+        "Wkw-idrico!I47": 0,
+        "Wkw-idrico!I14": 190,
+        "Wkw-idrico!I15": 30,
+        "Wkw-idrico!B16": "Tetto classico (tegole o lamiera)",
+        "Wkw-idrico!G16": "serbatoio irrigazione",
+        "Wkw-idrico!I16": 88,
+        "Wkw-idrico!B17": "Pavimentazione, lastre, cubetti",
+        "Wkw-idrico!G17": "pozzi disperdenti sotterranei",
+        "Wkw-idrico!I17": 32,
+        "Wkw-idrico!B52": "Bidet",
+        "Wkw-idrico!C52": 2,
+        "Wkw-idrico!D52": "Basso consumo",
+        "Wkw-idrico!E52": "NO",
+        "Wkw-idrico!F52": "NO",
+        "Wkw-idrico!B53": "Doccia",
+        "Wkw-idrico!C53": 2,
+        "Wkw-idrico!D53": "Bassissimo consumo",
+        "Wkw-idrico!E53": "NO",
+        "Wkw-idrico!F53": "NO",
+        "Wkw-idrico!B54": "Lavandino bagno",
+        "Wkw-idrico!C54": 2,
+        "Wkw-idrico!D54": "Basso consumo",
+        "Wkw-idrico!E54": "NO",
+        "Wkw-idrico!F54": "NO",
+        "Wkw-idrico!B55": "Lavandino cucina",
+        "Wkw-idrico!C55": 1,
+        "Wkw-idrico!D55": "Basso consumo",
+        "Wkw-idrico!E55": "NO",
+        "Wkw-idrico!F55": "NO",
+        "Wkw-idrico!B56": "WC",
+        "Wkw-idrico!C56": 2,
+        "Wkw-idrico!D56": "Basso consumo",
+        "Wkw-idrico!E56": "NO",
+        "Wkw-idrico!F56": "NO",
+        "Heizanlagen - Riscaldamento!L7": 7
+      },
+      "dormers": {
+        "total": 2,
+        "all_confirmed": true,
+        "items": [
+          {
+            "room": "room/1/37-42-43-45/1",
+            "points": [
+              {
+                "x": 1.3,
+                "y": 0.85
+              },
+              {
+                "x": 3.7,
+                "y": 0.85
+              },
+              {
+                "x": 3.7,
+                "y": 2.25
+              },
+              {
+                "x": 1.3,
+                "y": 2.25
+              }
+            ],
+            "sides": [
+              0.152,
+              0.152
+            ],
+            "junction": true,
+            "windows": [
+              {
+                "width": 1.2,
+                "height": 1.05,
+                "protected": true,
+                "declaration": {
+                  "leaves": 2,
+                  "glass_m2": 0.88,
+                  "source": "Beispiel-A-DG-1"
+                }
+              }
+            ],
+            "confirmed": true,
+            "reference": "Beispiel. U der Seiten wie die Dachfläche angenommen. Anschluss und Verschattung noch am Bau zu belegen."
+          },
+          {
+            "room": "room/1/41-42-44-48/1",
+            "points": [
+              {
+                "x": 1.8,
+                "y": 5.1
+              },
+              {
+                "x": 4,
+                "y": 5.1
+              },
+              {
+                "x": 4,
+                "y": 7
+              },
+              {
+                "x": 1.8,
+                "y": 7
+              }
+            ],
+            "sides": [
+              0.152,
+              0.152
+            ],
+            "junction": true,
+            "windows": [
+              {
+                "width": 1.2,
+                "height": 1.05,
+                "protected": false
+              }
+            ],
+            "confirmed": true,
+            "reference": "Beispiel. U der Seiten wie die Dachfläche angenommen. Anschluss und Verschattung noch am Bau zu belegen."
+          }
+        ]
+      },
+      "notes": "Fiktives Satteldach mit Gauben. Dachstärke aus dem Aufbau, Zwischendecke 330 mm mit 50 mm Estrich. Fußbodenheizung, Wasser- und Umweltangaben nur für den Rechenvergleich. / Esempio di tetto a falde con abbaini. Spessore del tetto da stratigrafia, solaio 330 mm con 50 mm di massetto. Dati di prova per riscaldamento a pavimento, acqua e ambiente.",
+      "audit": {
+        "light_rooms": {
+          "room/1/37-42-43-45/1": {
+            "usage": "living"
+          }
+        },
+        "target": "nature",
+        "products": {
+          "products": {
+            "AW02@1/material/T": {
+              "material": "wood",
+              "certificate": "fsc",
+              "certification": "FSC · Muster / Esempio",
+              "origin": "database",
+              "storage": true,
+              "process_source": "Beispiel / Esempio"
+            },
+            "AW01@1/material/Z": {
+              "material": "brick",
+              "regional": true,
+              "distances": [
+                125,
+                204,
+                315,
+                500
+              ],
+              "origin": "epd_a1",
+              "issued": "2028-07-14",
+              "expires": "2032-07-14",
+              "independent": true,
+              "storage": false
+            },
+            "BP01@1/material/E": {
+              "origin": "database",
+              "storage": false
+            },
+            "BP01@1/material/S": {
+              "origin": "database",
+              "storage": false
+            },
+            "BP01@1/material/L": {
+              "origin": "database",
+              "storage": false
+            },
+            "BP01@1/material/B": {
+              "origin": "database",
+              "storage": false
+            },
+            "BP01@1/material/D": {
+              "origin": "database",
+              "storage": false
+            },
+            "BP01@1/material/X": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW01@1/material/I": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW01@1/material/M": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW01@1/material/A": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW03@1/material/K": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW03@1/material/B": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW03@1/material/X": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW03@1/material/A": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW02@1/material/P": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW02@1/material/V": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW02@1/material/M": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW02@1/material/O": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW02@1/material/H": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW02@1/material/K": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE02@1/glass": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE01@1/frame": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE02@1/frame": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE01@1/spacer": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE02@1/spacer": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE01@1/glass": {
+              "origin": "database",
+              "storage": false
+            },
+            "TE01@1/door": {
+              "origin": "database",
+              "storage": false
+            },
+            "DA01@1/material/R": {
+              "origin": "database",
+              "storage": false
+            },
+            "DA01@1/material/D": {
+              "origin": "database",
+              "storage": false
+            },
+            "DA01@1/material/X": {
+              "origin": "database",
+              "storage": false
+            },
+            "DA01@1/material/V": {
+              "origin": "database",
+              "storage": false
+            },
+            "DA01@1/material/B": {
+              "origin": "database",
+              "storage": false
+            },
+            "DA01@1/material/I": {
+              "origin": "database",
+              "storage": false
+            }
+          },
+          "checks": {
+            "finishes": true,
+            "etics": true,
+            "reused": true,
+            "ozone": true,
+            "metal": true,
+            "tin": true,
+            "plasticizers": true,
+            "lead": true,
+            "tropical": true
+          },
+          "concrete": true
+        }
+      },
+      "environment": {
+        "BP01@1/material/E": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/S": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/L": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/B": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/D": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/X": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW01@1/material/I": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW01@1/material/Z": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW01@1/material/M": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW01@1/material/A": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW03@1/material/K": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW03@1/material/B": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW03@1/material/X": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW03@1/material/A": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/P": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/T": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/V": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/M": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/O": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/H": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/K": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "FE02@1/glass": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 50,
+          "gwp": 58,
+          "gwp_process": 58,
+          "ap": 0.24,
+          "penrt": 1000
+        },
+        "FE01@1/frame": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 40,
+          "gwp": 89,
+          "gwp_process": 89,
+          "ap": 0.35,
+          "penrt": 1400
+        },
+        "FE02@1/frame": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 40,
+          "gwp": 89,
+          "gwp_process": 89,
+          "ap": 0.35,
+          "penrt": 1400
+        },
+        "FE01@1/spacer": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 20,
+          "gwp": 0.76,
+          "gwp_process": 0.76,
+          "ap": 0.006,
+          "penrt": 17
+        },
+        "FE02@1/spacer": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 20,
+          "gwp": 0.76,
+          "gwp_process": 0.76,
+          "ap": 0.006,
+          "penrt": 17
+        },
+        "FE01@1/glass": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 50,
+          "gwp": 58,
+          "gwp_process": 58,
+          "ap": 0.24,
+          "penrt": 1000
+        },
+        "TE01@1/door": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 50,
+          "gwp_process": 50,
+          "ap": 0.21,
+          "penrt": 750
+        },
+        "DA01@1/material/R": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA01@1/material/D": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA01@1/material/X": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA01@1/material/V": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA01@1/material/B": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA01@1/material/I": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "north_confirmed": true,
+      "surfaces_confirmed": true,
+      "gauge": {
+        "foundation": "raft"
+      },
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J8": 6,
+        "Objektdaten - dati dell'oggetto!F28": 1.11,
+        "Solaranlage - Impianti solari!J40": 88,
+        "Solaranlage - Impianti solari!G40": 30,
+        "Solaranlage - Impianti solari!G42": 6,
+        "Wkw-idrico!G39": "residenziale",
+        "Wkw-idrico!I41": 365,
+        "Wkw-idrico!I42": 1,
+        "Wkw-idrico!I45": 783,
+        "Wkw-idrico!I46": 5,
+        "Wkw-idrico!I47": 0,
+        "Wkw-idrico!I14": 190,
+        "Wkw-idrico!I15": 30,
+        "Wkw-idrico!B16": "Tetto classico (tegole o lamiera)",
+        "Wkw-idrico!G16": "serbatoio irrigazione",
+        "Wkw-idrico!I16": 88,
+        "Wkw-idrico!B17": "Pavimentazione, lastre, cubetti",
+        "Wkw-idrico!G17": "pozzi disperdenti sotterranei",
+        "Wkw-idrico!I17": 32,
+        "Wkw-idrico!B52": "Bidet",
+        "Wkw-idrico!C52": 2,
+        "Wkw-idrico!D52": "Basso consumo",
+        "Wkw-idrico!E52": "NO",
+        "Wkw-idrico!F52": "NO",
+        "Wkw-idrico!B53": "Doccia",
+        "Wkw-idrico!C53": 2,
+        "Wkw-idrico!D53": "Bassissimo consumo",
+        "Wkw-idrico!E53": "NO",
+        "Wkw-idrico!F53": "NO",
+        "Wkw-idrico!B54": "Lavandino bagno",
+        "Wkw-idrico!C54": 2,
+        "Wkw-idrico!D54": "Basso consumo",
+        "Wkw-idrico!E54": "NO",
+        "Wkw-idrico!F54": "NO",
+        "Wkw-idrico!B55": "Lavandino cucina",
+        "Wkw-idrico!C55": 1,
+        "Wkw-idrico!D55": "Basso consumo",
+        "Wkw-idrico!E55": "NO",
+        "Wkw-idrico!F55": "NO",
+        "Wkw-idrico!B56": "WC",
+        "Wkw-idrico!C56": 2,
+        "Wkw-idrico!D56": "Basso consumo",
+        "Wkw-idrico!E56": "NO",
+        "Wkw-idrico!F56": "NO",
+        "Heizanlagen - Riscaldamento!L7": 7
+      },
+      "dormers": {
+        "total": 2,
+        "all_confirmed": true,
+        "items": [
+          {
+            "room": "room/1/37-42-43-45/1",
+            "points": [
+              {
+                "x": 1.2,
+                "y": 0.65
+              },
+              {
+                "x": 3,
+                "y": 0.65
+              },
+              {
+                "x": 3,
+                "y": 2.75
+              },
+              {
+                "x": 1.2,
+                "y": 2.75
+              }
+            ],
+            "sides": [
+              0.14
+            ],
+            "junction": true,
+            "windows": [
+              {
+                "width": 1.2,
+                "height": 1.05,
+                "protected": true,
+                "declaration": {
+                  "leaves": 2,
+                  "glass_m2": 0.88,
+                  "source": "Beispiel-B-DG-1"
+                }
+              },
+              {
+                "width": 0.5,
+                "height": 0.8,
+                "plan_deg": 0,
+                "protected": false,
+                "declaration": {
+                  "leaves": 1,
+                  "glass_m2": 0.27,
+                  "source": "Beispiel-B-DG-2"
+                }
+              }
+            ],
+            "confirmed": true,
+            "reference": "Beispiel. U der Seiten wie die Dachfläche angenommen. Anschluss und Verschattung noch am Bau zu belegen."
+          },
+          {
+            "room": "room/1/39-40-41-42-43-44-46-48/1",
+            "points": [
+              {
+                "x": 8.35,
+                "y": 3.8
+              },
+              {
+                "x": 9.95,
+                "y": 3.8
+              },
+              {
+                "x": 9.95,
+                "y": 6.3
+              },
+              {
+                "x": 8.35,
+                "y": 6.3
+              }
+            ],
+            "sides": [
+              0.14
+            ],
+            "junction": true,
+            "windows": [
+              {
+                "width": 1.2,
+                "height": 1.05,
+                "protected": true
+              }
+            ],
+            "confirmed": true,
+            "reference": "Beispiel. U der Seiten wie die Dachfläche angenommen. Anschluss und Verschattung noch am Bau zu belegen."
+          }
+        ]
+      },
+      "notes": "Fiktives Satteldach mit Gauben. Dachstärke aus dem Aufbau, Zwischendecke 330 mm mit 55 mm Estrich. Fußbodenheizung, Wasser- und Umweltangaben nur für den Rechenvergleich. / Esempio di tetto a falde con abbaini. Spessore del tetto da stratigrafia, solaio 330 mm con 55 mm di massetto. Dati di prova per riscaldamento a pavimento, acqua e ambiente.",
+      "audit": {
+        "light_rooms": {
+          "room/1/37-42-43-45/1": {
+            "usage": "living"
+          }
+        },
+        "target": "nature",
+        "products": {
+          "products": {
+            "DA02@1/material/T": {
+              "material": "wood",
+              "regional": true,
+              "distances": [
+                485,
+                476,
+                10,
+                null
+              ],
+              "storage": true,
+              "process_source": "Beispiel / Esempio",
+              "origin": "database",
+              "certificate": "fsc",
+              "certification": "FSC · Muster / Esempio"
+            },
+            "AW05@1/material/T": {
+              "material": "wood",
+              "regional": true,
+              "distances": [
+                485,
+                476,
+                10,
+                null
+              ],
+              "storage": true,
+              "process_source": "Beispiel / Esempio",
+              "origin": "database"
+            },
+            "AW02@1/material/T": {
+              "material": "wood",
+              "certificate": "fsc",
+              "certification": "FSC · Muster / Esempio",
+              "origin": "database",
+              "storage": true,
+              "process_source": "Beispiel / Esempio"
+            },
+            "FE01@1/frame": {
+              "material": "wood",
+              "certificate": "iso14024",
+              "certification": "Typ I · Muster / Tipo I · Esempio",
+              "origin": "epd_a2",
+              "storage": true,
+              "process_source": "Beispiel / Esempio",
+              "regional": true,
+              "distances": [
+                485,
+                476,
+                10,
+                null
+              ],
+              "issued": "2028-01-02",
+              "expires": "2030-01-02",
+              "independent": true,
+              "a2_ghg": true,
+              "reference": "AP · Beispiel / Esempio"
+            },
+            "BP01@1/material/E": {
+              "origin": "database",
+              "storage": false
+            },
+            "BP01@1/material/S": {
+              "origin": "database",
+              "storage": false
+            },
+            "BP01@1/material/L": {
+              "origin": "database",
+              "storage": false
+            },
+            "BP01@1/material/B": {
+              "origin": "database",
+              "storage": false
+            },
+            "BP01@1/material/D": {
+              "origin": "database",
+              "storage": false
+            },
+            "BP01@1/material/X": {
+              "origin": "database",
+              "storage": false
+            },
+            "DA02@1/material/P": {
+              "origin": "database",
+              "storage": false
+            },
+            "DA02@1/material/V": {
+              "origin": "database",
+              "storage": false
+            },
+            "DA02@1/material/M": {
+              "origin": "database",
+              "storage": false
+            },
+            "DA02@1/material/O": {
+              "origin": "database",
+              "storage": false
+            },
+            "DA02@1/material/H": {
+              "origin": "database",
+              "storage": false
+            },
+            "DA02@1/material/D": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW05@1/material/P": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW05@1/material/M": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW05@1/material/V": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW05@1/material/O": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW05@1/material/H": {
+              "origin": "database",
+              "storage": true,
+              "process_source": "Beispiel / Esempio"
+            },
+            "AW05@1/material/K": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW01@1/material/I": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW01@1/material/Z": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW01@1/material/M": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW01@1/material/A": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW03@1/material/K": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW03@1/material/B": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW03@1/material/X": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW03@1/material/A": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW02@1/material/P": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW02@1/material/V": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW02@1/material/M": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW02@1/material/O": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW02@1/material/H": {
+              "origin": "database",
+              "storage": false
+            },
+            "AW02@1/material/K": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE02@1/glass": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE03@1/frame": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE02@1/frame": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE01@1/spacer": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE03@1/spacer": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE02@1/spacer": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE01@1/glass": {
+              "origin": "database",
+              "storage": false
+            },
+            "FE03@1/glass": {
+              "origin": "database",
+              "storage": false
+            },
+            "TE01@1/door": {
+              "origin": "database",
+              "storage": false
+            }
+          },
+          "checks": {
+            "finishes": true,
+            "etics": true,
+            "reused": true,
+            "ozone": true,
+            "metal": true,
+            "tin": true,
+            "plasticizers": true,
+            "lead": true,
+            "tropical": true
+          },
+          "concrete": true
+        }
+      },
+      "environment": {
+        "BP01@1/material/E": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/S": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/L": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/B": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/D": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/X": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 100,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/P": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 35,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/V": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 35,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/M": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 35,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/O": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 35,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/H": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 35,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/D": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 35,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/T": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 35,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/P": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 25,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/M": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 25,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/V": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 25,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/O": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 25,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/H": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 25,
+          "gwp": -0.43,
+          "gwp_process": 0.36,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/K": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 25,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/T": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 25,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW01@1/material/I": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 50,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW01@1/material/Z": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 50,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW01@1/material/M": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 50,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW01@1/material/A": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 50,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW03@1/material/K": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 80,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW03@1/material/B": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 80,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW03@1/material/X": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 80,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW03@1/material/A": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 80,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/P": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 60,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/T": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 60,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/V": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 60,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/M": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 60,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/O": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 60,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/H": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 60,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/K": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 60,
+          "gwp": 0.29,
+          "gwp_process": 0.29,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "FE02@1/glass": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 20,
+          "gwp": 58,
+          "gwp_process": 58,
+          "ap": 0.24,
+          "penrt": 1000
+        },
+        "FE01@1/frame": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 60,
+          "gwp": 89,
+          "gwp_process": 89,
+          "ap": 0.35,
+          "penrt": 1400
+        },
+        "FE03@1/frame": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 60,
+          "gwp": 89,
+          "gwp_process": 89,
+          "ap": 0.35,
+          "penrt": 1400
+        },
+        "FE02@1/frame": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 60,
+          "gwp": 89,
+          "gwp_process": 89,
+          "ap": 0.35,
+          "penrt": 1400
+        },
+        "FE01@1/spacer": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 25,
+          "gwp": 0.76,
+          "gwp_process": 0.76,
+          "ap": 0.006,
+          "penrt": 17
+        },
+        "FE03@1/spacer": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 25,
+          "gwp": 0.76,
+          "gwp_process": 0.76,
+          "ap": 0.006,
+          "penrt": 17
+        },
+        "FE02@1/spacer": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 25,
+          "gwp": 0.76,
+          "gwp_process": 0.76,
+          "ap": 0.006,
+          "penrt": 17
+        },
+        "FE01@1/glass": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 20,
+          "gwp": 58,
+          "gwp_process": 58,
+          "ap": 0.24,
+          "penrt": 1000
+        },
+        "FE03@1/glass": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 20,
+          "gwp": 58,
+          "gwp_process": 58,
+          "ap": 0.24,
+          "penrt": 1000
+        },
+        "TE01@1/door": {
+          "source": "Synthetische Bilanz / Bilancio sintetico",
+          "years": 50,
+          "gwp": 50,
+          "gwp_process": 50,
+          "ap": 0.21,
+          "penrt": 750
+        }
+      }
+    }
+  }
+}

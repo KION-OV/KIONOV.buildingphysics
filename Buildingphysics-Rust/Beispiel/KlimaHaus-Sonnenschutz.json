@@ -1,0 +1,199 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Fiktive Sanierung mit detaillierter Verschattung. / Risanamento di prova con ombreggiamento dettagliato.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!I6": 3,
+        "Objektdaten - dati dell'oggetto!J8": 3
+      },
+      "audit": {
+        "target": "renovation",
+        "sun": {
+          "complete": true,
+          "detailed": true,
+          "windows": {
+            "18": {
+              "kind": "chamber",
+              "product": 1,
+              "gtot": 0.2,
+              "replaced": true
+            },
+            "19": {
+              "kind": "exterior",
+              "product": 1,
+              "gtot": 0.1,
+              "replaced": true
+            },
+            "20": {
+              "kind": "projection",
+              "top": {
+                "depth": 3,
+                "gap": 0.1
+              },
+              "replaced": true
+            },
+            "21": {
+              "kind": "none",
+              "replaced": true
+            },
+            "22": {
+              "kind": "none",
+              "replaced": true
+            },
+            "23": {
+              "kind": "none",
+              "replaced": true
+            },
+            "24": {
+              "kind": "fixed",
+              "gtot": 0.22,
+              "reference": "TEST-FIX-1",
+              "replaced": true
+            },
+            "49": {
+              "kind": "sealed",
+              "product": 1,
+              "gtot": 0.2,
+              "sealed": {
+                "panes": 3,
+                "coating": "two_five",
+                "outer_g": 0.4,
+                "warm_edge": true,
+                "reflection": 0.8,
+                "lab": true,
+                "monitored": true
+              },
+              "replaced": true
+            },
+            "54": {
+              "kind": "fixed",
+              "gtot": 0.23,
+              "constrained": true,
+              "replaced": true
+            },
+            "55": {
+              "kind": "none",
+              "replaced": false
+            },
+            "56": {
+              "kind": "projection",
+              "left": {
+                "depth": 3,
+                "gap": 0.1
+              },
+              "replaced": true
+            },
+            "57": {
+              "kind": "none",
+              "replaced": true
+            },
+            "58": {
+              "kind": "none",
+              "replaced": true
+            },
+            "59": {
+              "kind": "none",
+              "replaced": true
+            },
+            "60": {
+              "kind": "exterior",
+              "product": 1,
+              "gtot": 0.1001,
+              "replaced": true
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Fiktiver Neubau mit vereinfachter Verschattung. / Nuova costruzione di prova con ombreggiamento semplificato.",
+      "audit": {
+        "sun": {
+          "complete": true,
+          "detailed": false,
+          "windows": {
+            "18": {
+              "kind": "sealed",
+              "product": 1,
+              "gtot": 0.19,
+              "sealed": {
+                "panes": 3,
+                "coating": "two_five",
+                "outer_g": 0.42,
+                "warm_edge": true,
+                "reflection": 0.79,
+                "lab": false,
+                "monitored": true
+              }
+            },
+            "19": {
+              "kind": "exterior",
+              "product": 2,
+              "absorption": 0.25,
+              "transmission": 0.2
+            },
+            "20": {
+              "kind": "projection",
+              "top": {
+                "depth": 1.25,
+                "gap": 0.1
+              }
+            },
+            "21": {
+              "kind": "projection",
+              "top": {
+                "depth": 4,
+                "gap": 0.1
+              }
+            },
+            "22": {
+              "kind": "none"
+            },
+            "23": {
+              "kind": "none"
+            },
+            "24": {
+              "kind": "projection",
+              "top": {
+                "depth": 1.71,
+                "gap": 0.1
+              }
+            },
+            "49": {
+              "kind": "fixed",
+              "gtot": 0.2,
+              "reference": "TEST-FIX-2"
+            },
+            "54": {
+              "kind": "none"
+            },
+            "55": {
+              "kind": "none"
+            },
+            "56": {
+              "kind": "interior",
+              "product": 2,
+              "gtot": 0.15
+            },
+            "57": {
+              "kind": "none"
+            },
+            "58": {
+              "kind": "none"
+            },
+            "59": {
+              "kind": "none"
+            },
+            "60": {
+              "kind": "none"
+            }
+          }
+        }
+      }
+    }
+  }
+}

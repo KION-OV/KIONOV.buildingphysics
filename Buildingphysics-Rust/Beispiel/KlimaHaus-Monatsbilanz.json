@@ -1,0 +1,149 @@
+{
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "version": 1,
+      "source": "Synthetische Annahmen für Rechentest, keine Produkt- oder Standortwerte",
+      "heating_degree_days": 2800,
+      "reference_degree_days": 2800,
+      "reference_heat_kwh_m2": null,
+      "gross_volume_m3": 506,
+      "loss_area_m2": 406,
+      "use_type": "Residential",
+      "hot_water_kwh": [185,185,185,185,185,185,185,185,185,185,185,185],
+      "dehumidification_kwh": [0,0,0,0,0,0,0,0,0,0,0,0],
+      "lighting_kwh": [11,11,11,11,11,11,11,11,11,11,11,11],
+      "auxiliary_kwh": [15,15,15,15,15,15,15,15,15,15,15,15],
+      "solar_thermal_kwh": [0,0,0,0,0,0,0,0,0,0,0,0],
+      "pv_kwh": [125,180,360,485,540,570,590,520,410,295,180,120],
+      "pv_self_use_limit_kwh": [120,120,120,120,120,120,120,120,120,120,120,120],
+      "grid": {
+        "name": "Strom · Beispiel",
+        "primary_nonrenewable": 1.9,
+        "primary_renewable": 0.4,
+        "co2_kg_kwh": 0.3,
+        "local_fossil_kg_kwh": 0,
+        "price_eur_kwh": 0.27
+      },
+      "generators": [
+        {
+          "name": "WP Heizung",
+          "service": "Heating",
+          "share": 1,
+          "efficiency": [3.7,3.7,3.7,3.7,3.7,3.7,3.7,3.7,3.7,3.7,3.7,3.7],
+          "delivery": 1,
+          "distribution": 0.95,
+          "regulation": 1,
+          "storage_loss_kwh": [0,0,0,0,0,0,0,0,0,0,0,0],
+          "fuel": null
+        },
+        {
+          "name": "WP Warmwasser",
+          "service": "HotWater",
+          "share": 1,
+          "efficiency": [2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5],
+          "delivery": 1,
+          "distribution": 0.95,
+          "regulation": 1,
+          "storage_loss_kwh": [0,0,0,0,0,0,0,0,0,0,0,0],
+          "fuel": null
+        },
+        {
+          "name": "Kälte",
+          "service": "Cooling",
+          "share": 1,
+          "efficiency": [2.6,2.6,2.6,2.6,2.6,2.6,2.6,2.6,2.6,2.6,2.6,2.6],
+          "delivery": 1,
+          "distribution": 0.95,
+          "regulation": 1,
+          "storage_loss_kwh": [0,0,0,0,0,0,0,0,0,0,0,0],
+          "fuel": null
+        }
+      ],
+      "economy": {
+        "investment_eur": 15000,
+        "grant_eur": 2000,
+        "yearly_maintenance_eur": 180,
+        "baseline_energy_eur": 2400,
+        "baseline_maintenance_eur": 130,
+        "discount": 0.03,
+        "escalation": 0.02,
+        "years": 20,
+        "replacements_eur": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,2500,0,0,0,0,0]
+      },
+      "nature": null
+    },
+    "B": {
+      "version": 1,
+      "source": "Synthetische Annahmen für Rechentest, keine Produkt- oder Standortwerte",
+      "heating_degree_days": 2800,
+      "reference_degree_days": 2800,
+      "reference_heat_kwh_m2": null,
+      "gross_volume_m3": 506,
+      "loss_area_m2": 406,
+      "use_type": "Residential",
+      "hot_water_kwh": [185,185,185,185,185,185,185,185,185,185,185,185],
+      "dehumidification_kwh": [0,0,0,0,0,0,0,0,0,0,0,0],
+      "lighting_kwh": [11,11,11,11,11,11,11,11,11,11,11,11],
+      "auxiliary_kwh": [15,15,15,15,15,15,15,15,15,15,15,15],
+      "solar_thermal_kwh": [0,0,0,0,0,0,0,0,0,0,0,0],
+      "pv_kwh": [125,180,360,485,540,570,590,520,410,295,180,120],
+      "pv_self_use_limit_kwh": [120,120,120,120,120,120,120,120,120,120,120,120],
+      "grid": {
+        "name": "Strom · Beispiel",
+        "primary_nonrenewable": 1.9,
+        "primary_renewable": 0.4,
+        "co2_kg_kwh": 0.3,
+        "local_fossil_kg_kwh": 0,
+        "price_eur_kwh": 0.27
+      },
+      "generators": [
+        {
+          "name": "WP Heizung",
+          "service": "Heating",
+          "share": 1,
+          "efficiency": [3.7,3.7,3.7,3.7,3.7,3.7,3.7,3.7,3.7,3.7,3.7,3.7],
+          "delivery": 1,
+          "distribution": 0.95,
+          "regulation": 1,
+          "storage_loss_kwh": [0,0,0,0,0,0,0,0,0,0,0,0],
+          "fuel": null
+        },
+        {
+          "name": "WP Warmwasser",
+          "service": "HotWater",
+          "share": 1,
+          "efficiency": [2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5],
+          "delivery": 1,
+          "distribution": 0.95,
+          "regulation": 1,
+          "storage_loss_kwh": [0,0,0,0,0,0,0,0,0,0,0,0],
+          "fuel": null
+        },
+        {
+          "name": "Kälte",
+          "service": "Cooling",
+          "share": 1,
+          "efficiency": [2.6,2.6,2.6,2.6,2.6,2.6,2.6,2.6,2.6,2.6,2.6,2.6],
+          "delivery": 1,
+          "distribution": 0.95,
+          "regulation": 1,
+          "storage_loss_kwh": [0,0,0,0,0,0,0,0,0,0,0,0],
+          "fuel": null
+        }
+      ],
+      "economy": {
+        "investment_eur": 15000,
+        "grant_eur": 2000,
+        "yearly_maintenance_eur": 180,
+        "baseline_energy_eur": 2400,
+        "baseline_maintenance_eur": 130,
+        "discount": 0.03,
+        "escalation": 0.02,
+        "years": 20,
+        "replacements_eur": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,2500,0,0,0,0,0]
+      },
+      "nature": null
+    }
+  }
+}

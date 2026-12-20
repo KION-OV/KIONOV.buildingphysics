@@ -1,0 +1,22 @@
+# Änderungen
+
+## 0.6.0-alpha.12 · Erster öffentlicher Vorabrelease
+
+Das Beispiel „Haus am Hof“ verbindet ein Gebäudemodell mit zwei Varianten. Änderungen an Bauteilen, Anschlussdetails und Nutzung lassen sich am selben Modell vergleichen. Die Oberfläche steht auf Deutsch und Italienisch zur Verfügung.
+
+### In dieser Ausgabe
+
+- **Gebäude und Bauteile** mit editierbaren Aufbauten, Flächen, Zonen und einem gemeinsamen Bauteilkatalog.
+- **Bauphysik** mit Wärmeschutz, Wärmebrücken, Feuchtetransport, Glaserdiagramm, Energie, Raumklima, Tageslicht und Akustik. Der eingebettete Solver 64 rechnet in einem eigenen Prozess.
+- **KlimaHaus** mit lokaler statischer Auswertung für die Vorlage 1.3.7, Variantenvergleich und getrenntem Stundenmodell. Eine eigene lizenzierte Vorlage ist für die statische Auswertung erforderlich.
+- **Dateivergleich** mit getrennter Prüfung von Original, Excel-Austauschdatei und zurückgelesener Projektmappe. Bei dynamischen Formeln unterscheidet die App die Ursprungsformel von fehlenden oder zusätzlichen Ausgabewerten.
+- **Pläne** mit abgeleiteten Ansichten und Anschlussdetails in PDF und DXF. Native KIONOV.plan-Dateien erfordern separate Werkzeuge.
+- **Entwicklung** mit getrennten Builds für Windows und Linux, reproduzierbaren Beispielen, Quellenhinweisen und einem Leitfaden für Beiträge.
+
+### Grenzen und Voraussetzungen
+
+Die Beispiele enthalten Annahmen und dienen zur technischen Prüfung. Die App hat keine Nachweisfreigabe. Die dynamische Simulation von ProCasaClima ist ausgenommen. Für den offiziellen Excel-Export ist Windows mit einer gesonderten Installation erforderlich. Prüfe nach dem Rückimport insbesondere Kostenangaben, Systemdaten und Bezugsflächen.
+
+Die Pakete enthalten die Desktop-App, den eingebetteten Rechenkern, Beispiele und Dokumentation. KIONOV.plan und fremde Installationsprogramme gehören nicht zum Lieferumfang. Die portable Linux-Ausgabe setzt eine lokale X11- oder XWayland-Sitzung voraus.
+
+[Downloads und Start](README.md) · [Verfahren](Buildingphysics-Rust/Verfahren.md) · [Prüfdaten](Buildingphysics-Rust/Validierung/README.md) · [Lizenzen](THIRD_PARTY_NOTICES.md)

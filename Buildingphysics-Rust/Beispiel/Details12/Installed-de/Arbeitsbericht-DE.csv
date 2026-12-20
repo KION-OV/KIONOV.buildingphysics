@@ -1,0 +1,24 @@
+﻿Größe;Einheit;A;Auswahl B;Δ;Land;Version;Freigabe
+Öffnungsfläche F-21;m²;3,00;3,30;0,30;IT;0.6.0-alpha.12;Offen
+Restwand der Fassade;m²;22,80;22,50;-0,30;IT;0.6.0-alpha.12;Offen
+Anschlusslänge aller Fenster;m;101,60;102,00;0,40;IT;0.6.0-alpha.12;Offen
+U Ø · Außenwände;W/(m²K);–;–;;IT;0.6.0-alpha.12;Offen
+Transmission H;W/K;–;–;;IT;0.6.0-alpha.12;Offen
+ψ;W/(mK);–;–;;IT;0.6.0-alpha.12;Offen
+χ;W/K;–;–;;IT;0.6.0-alpha.12;Offen
+Innenoberfläche min.;°C;–;–;;IT;0.6.0-alpha.12;Offen
+Wasser je Außenfläche;kg/m²;–;–;;IT;0.6.0-alpha.12;Offen
+Feuchte am Ende max.;%;–;–;;IT;0.6.0-alpha.12;Offen
+Heizwärme;kWh;–;–;;IT;0.6.0-alpha.12;Offen
+Kühlenergie;kWh;–;–;;IT;0.6.0-alpha.12;Offen
+Heizspitze;kW;–;–;;IT;0.6.0-alpha.12;Offen
+Übertemperatur;Zonen-h;–;–;;IT;0.6.0-alpha.12;Offen
+Operativ max.;°C;–;–;;IT;0.6.0-alpha.12;Offen
+CO₂ max.;ppm;–;–;;IT;0.6.0-alpha.12;Offen
+Tageslicht · Mittel;lx;–;–;;IT;0.6.0-alpha.12;Offen
+T₃₀ · 500 Hz;s;–;–;;IT;0.6.0-alpha.12;Offen
+Luftschall · 500 Hz;dB;–;–;;IT;0.6.0-alpha.12;Offen
+Trittschall · 500 Hz;dB;–;–;;IT;0.6.0-alpha.12;Offen
+Anlagengeräusche · 500 Hz;dB;–;–;;IT;0.6.0-alpha.12;Offen
+Außenlärm · 500 Hz;dB;–;–;;IT;0.6.0-alpha.12;Offen
+Fensterprüfung · 500 Hz;dB;–;–;;IT;0.6.0-alpha.12;Offen

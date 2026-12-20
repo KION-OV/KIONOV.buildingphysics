@@ -1,0 +1,57 @@
+{
+  "code": "DE",
+  "edition": "DE-0.1.0",
+  "title": [
+    "Deutschland",
+    "Germania"
+  ],
+  "levels": [
+    [
+      "Bundesrecht",
+      "Diritto federale"
+    ],
+    [
+      "Bundesland",
+      "Land"
+    ],
+    [
+      "Technische Regeln",
+      "Regole tecniche"
+    ]
+  ],
+  "areas": [
+    "Baden-Württemberg",
+    "Bayern",
+    "Berlin",
+    "Brandenburg",
+    "Bremen",
+    "Hamburg",
+    "Hessen",
+    "Mecklenburg-Vorpommern",
+    "Niedersachsen",
+    "Nordrhein-Westfalen",
+    "Rheinland-Pfalz",
+    "Saarland",
+    "Sachsen",
+    "Sachsen-Anhalt",
+    "Schleswig-Holstein",
+    "Thüringen"
+  ],
+  "subjects": [
+    "THERMAL",
+    "BRIDGE",
+    "MOISTURE",
+    "ENERGY",
+    "SUMMER",
+    "VENT",
+    "LIGHT",
+    "RT",
+    "AIR",
+    "IMPACT",
+    "HVAC",
+    "NOISE",
+    "GLAZING"
+  ],
+  "status": "unreviewed",
+  "approved": []
+}

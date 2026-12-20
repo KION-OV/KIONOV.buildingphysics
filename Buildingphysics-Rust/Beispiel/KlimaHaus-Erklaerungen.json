@@ -1,0 +1,86 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "code": "S2R",
+      "fields": {
+        "town": "Bozen",
+        "parcel": "TEST-7/A"
+      },
+      "sheets": {
+        "certificate": {
+          "values": {
+            "project_number": "TEST-137-A",
+            "owner_de": "Beispielhof & Gästehaus A",
+            "owner_it": "Maso di prova & foresteria A",
+            "town_de": "39100 Bozen",
+            "town_it": "39100 Bolzano",
+            "address_de": "Musterweg 7/A",
+            "address_it": "Via Esempio 7/A",
+            "cadastre_de": "Testgemeinde A",
+            "cadastre_it": "Comune di prova A",
+            "units": "1, 2"
+          }
+        },
+        "M2": {
+          "values": {
+            "declarant": "Beispiel Eigentum A",
+            "address": "Musterweg 7/A, Wohnung 1",
+            "province": "Bozen",
+            "monument": "yes",
+            "ensemble": "no",
+            "landscape": "no",
+            "urban": "no",
+            "height": "no",
+            "area": "no",
+            "other": "no",
+            "element_1": "Nordfassade",
+            "reason_1": "Beispiel A. Putz & Gliederung erhalten."
+          }
+        }
+      }
+    },
+    "B": {
+      "code": "S2R",
+      "fields": {
+        "town": "Bolzano",
+        "parcel": "TEST-7/B"
+      },
+      "sheets": {
+        "certificate": {
+          "values": {
+            "project_number": "TEST-137-B",
+            "owner_de": "Beispielhof B",
+            "owner_it": "Maso di prova B",
+            "town_de": "39100 Bozen",
+            "town_it": "39100 Bolzano",
+            "address_de": "Musterweg 7/B",
+            "address_it": "Via Esempio 7/B",
+            "cadastre_de": "Testgemeinde B",
+            "cadastre_it": "Comune di prova B",
+            "units": "3, 4"
+          }
+        },
+        "M2-it": {
+          "values": {
+            "declarant": "Proprietà di prova B",
+            "address": "Via Esempio 7/B, interno 3",
+            "province": "Bolzano",
+            "monument": "no",
+            "ensemble": "yes",
+            "landscape": "no",
+            "urban": "no",
+            "height": "no",
+            "area": "no",
+            "other": "yes",
+            "element_1": "Porta d’ingresso",
+            "reason_1": "Esempio B. Conservare il telaio originale.",
+            "element_2": "Parete est",
+            "reason_2": "Esempio B. Spazio disponibile < 40 mm."
+          }
+        }
+      }
+    }
+  }
+}

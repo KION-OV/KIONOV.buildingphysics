@@ -1,0 +1,22 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "fields": {
+        "Objektdaten - dati dell'oggetto!G18": 0.0,
+        "Allg. Daten - dati generali!E13": "KIONOV Hof Wohnen A"
+      },
+      "notes": "Haus am Hof. Fiktive Wohnung in Bozen auf 262 m, Differenz zum Gemeindeamt 0 m. Vier Personen. Wärmepumpe, mechanische Lüftung und 4 kWp PV als Annahme. Ohne zusätzlichen Sonnenschutz. / Casa al maso. Appartamento ipotetico a Bolzano a 262 m, differenza dal municipio 0 m. Quattro persone. Pompa di calore, VMC e FV da 4 kWp ipotetici. Senza ulteriori schermature."
+    },
+    "B": {
+      "example": true,
+      "fields": {
+        "Objektdaten - dati dell'oggetto!G18": 0.0,
+        "Allg. Daten - dati generali!E13": "KIONOV Hof Wohnen B"
+      },
+      "notes": "Haus am Hof. Fiktive Wohnung in Bozen auf 262 m, Differenz zum Gemeindeamt 0 m. Vier Personen. Wärmepumpe, mechanische Lüftung und 4 kWp PV als Annahme. Außenjalousien. Nächtliche Fensterlüftung nur im Stundenmodell. / Casa al maso. Appartamento ipotetico a Bolzano a 262 m, differenza dal municipio 0 m. Quattro persone. Pompa di calore, VMC e FV da 4 kWp ipotetici. Frangisole esterni. Ventilazione notturna dalle finestre solo nel modello orario."
+    }
+  }
+}

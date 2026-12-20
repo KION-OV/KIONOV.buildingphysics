@@ -1,0 +1,96 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Annahmen zur Prüfung der erneuerbaren Energien. Keine reale Anlage oder Einreichung. / Ipotesi per la verifica delle fonti rinnovabili. Nessun impianto reale o deposito.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J6": true,
+        "Objektdaten - dati dell'oggetto!J8": 1,
+        "Solaranlage - Impianti solari!J40": 95.3296,
+        "Solaranlage - Impianti solari!G40": 20,
+        "Solaranlage - Impianti solari!G42": 4
+      },
+      "audit": {
+        "legal": {
+          "application": "2026-12-10",
+          "intervention": "new"
+        },
+        "facts": [
+          "fer_current"
+        ],
+        "renewables": {
+          "method": "model",
+          "confirmed": true,
+          "joule": false,
+          "reference": "Rechenbeispiel A. Lüftung und Solarhilfen unverteilt, Netzstromanteil und passive Rückgewinnung abgezogen. / Esempio A. Ventilazione e ausiliari solari separati, esclusi il contributo di rete e il recupero passivo.",
+          "grid": false,
+          "passive": false,
+          "allocation": {
+            "ventilation": {
+              "heating": 0,
+              "cooling": 0,
+              "water": 0
+            },
+            "solar": {
+              "heating": 0,
+              "cooling": 0,
+              "water": 0
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Annahmen zur Prüfung der erneuerbaren Energien. Keine reale Anlage oder Einreichung. / Ipotesi per la verifica delle fonti rinnovabili. Nessun impianto reale o deposito.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J6": true,
+        "Objektdaten - dati dell'oggetto!I8": 1,
+        "Objektdaten - dati dell'oggetto!J8": 8,
+        "Solaranlage - Impianti solari!J40": 95.3296,
+        "Solaranlage - Impianti solari!G40": 20,
+        "Solaranlage - Impianti solari!G42": 4
+      },
+      "audit": {
+        "legal": {
+          "application": "2026-12-10",
+          "intervention": "first"
+        },
+        "facts": [
+          "fer_current"
+        ],
+        "renewables": {
+          "method": "report",
+          "confirmed": true,
+          "joule": false,
+          "reference": "Fiktive Bilanz B. Warmwasser knapp unter 45 %. / Bilancio fittizio B. ACS di poco inferiore al 45 %.",
+          "declared": {
+            "heating": {
+              "nonrenewable": 2900,
+              "renewable": 1900
+            },
+            "cooling": {
+              "nonrenewable": 400,
+              "renewable": 1600
+            },
+            "water": {
+              "nonrenewable": 1100.02,
+              "renewable": 899.98
+            }
+          },
+          "renovation": {
+            "envelope_m2": 450,
+            "treated_m2": 232,
+            "generation": true,
+            "distribution": true,
+            "emission": false,
+            "separate": false,
+            "whole": true
+          }
+        }
+      }
+    }
+  }
+}

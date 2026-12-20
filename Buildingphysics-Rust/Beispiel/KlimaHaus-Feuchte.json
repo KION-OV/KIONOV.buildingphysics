@@ -1,0 +1,85 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Fiktive Sanierung. Kerndämmung im Ständerfeld und zusätzliche Prüfung des Dachs. / Risanamento ipotetico con isolamento in intercapedine e controllo aggiuntivo della copertura.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J8": 3
+      },
+      "audit": {
+        "target": "renovation",
+        "moisture": {
+          "interior": "normal",
+          "source": "Prüffall mit Standortwerten aus ProCasaClima, keine Freigabe / Dati locali da ProCasaClima, esempio non approvato",
+          "elements": {
+            "AW01@1": {
+              "system": "etics",
+              "affected": true,
+              "installation": "Prüfbeispiel / Esempio di prova",
+              "calculate": true,
+              "applicable": true
+            },
+            "AW02@1": {
+              "system": "core",
+              "affected": true,
+              "calculate": true,
+              "applicable": false
+            },
+            "AW03@1": {
+              "system": "other",
+              "affected": false
+            },
+            "BP01@1": {
+              "system": "other"
+            },
+            "DA01@1": {
+              "system": "other",
+              "required": true,
+              "applicable": true
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Fiktiver Neubau mit unbelüftetem Holzdach und hoher Belegung. / Nuova costruzione ipotetica con tetto in legno non ventilato e occupazione elevata.",
+      "audit": {
+        "moisture": {
+          "interior": "high",
+          "source": "Prüffall mit Standortwerten aus ProCasaClima, keine Freigabe / Dati locali da ProCasaClima, esempio non approvato",
+          "elements": {
+            "AW01@1": {
+              "system": "etics",
+              "installation": "Prüfbeispiel / Esempio di prova",
+              "calculate": true,
+              "applicable": true
+            },
+            "AW02@1": {
+              "system": "core",
+              "calculate": true,
+              "applicable": false
+            },
+            "AW03@1": {
+              "system": "other"
+            },
+            "BP01@1": {
+              "system": "other"
+            },
+            "AW05@1": {
+              "system": "core",
+              "calculate": true,
+              "applicable": false
+            },
+            "DA02@1": {
+              "system": "timber_roof",
+              "applicable": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

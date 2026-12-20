@@ -1,0 +1,185 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Fiktive Messreihe für die Softwareprüfung. Keine Messung am Gebäude. / Prova software con dati fittizi, senza misure reali.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!I6": 2
+      },
+      "audit": {
+        "target": "nature",
+        "measures": {
+          "apartments": 1
+        },
+        "sound": {
+          "detached": true,
+          "facades": [
+            "AW-1"
+          ],
+          "complete": true,
+          "samples": [
+            {
+              "id": 1,
+              "kind": "facade",
+              "db": 40,
+              "room": "room/1/41-42-44-48/1",
+              "unit": "U1",
+              "source": "AW-1",
+              "night": true,
+              "open": true
+            }
+          ]
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Fiktive Messreihe für die Softwareprüfung. Keine Messung am Gebäude. / Prova software con dati fittizi, senza misure reali.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!I6": 3
+      },
+      "audit": {
+        "target": "nature",
+        "measures": {
+          "apartments": 2
+        },
+        "sound": {
+          "facades": [
+            "AW-1",
+            "AW-2"
+          ],
+          "sources": [
+            {
+              "name": "Lift 1",
+              "kind": "periodic"
+            }
+          ],
+          "complete": true,
+          "report": "TEST-B",
+          "samples": [
+            {
+              "id": 1,
+              "kind": "facade",
+              "db": 40,
+              "room": "room/1/41-42-44-48/1",
+              "unit": "U2",
+              "source": "AW-1",
+              "night": true,
+              "open": true
+            },
+            {
+              "id": 2,
+              "kind": "facade",
+              "db": 41,
+              "room": "room/0/5-8-11-12/1",
+              "unit": "U1",
+              "source": "AW-2",
+              "night": true,
+              "open": true
+            },
+            {
+              "id": 3,
+              "kind": "periodic",
+              "db": 36,
+              "room": "room/1/41-42-44-48/1",
+              "unit": "U2",
+              "source": "Lift 1",
+              "night": true,
+              "common": true
+            },
+            {
+              "id": 4,
+              "kind": "vertical",
+              "db": 50.1,
+              "room": "room/0/5-8-11-12/1",
+              "unit": "U1",
+              "source": "U2",
+              "night": true,
+              "separate": true,
+              "exposed": true
+            },
+            {
+              "id": 5,
+              "kind": "horizontal",
+              "db": 51,
+              "room": "room/0/5-8-11-12/1",
+              "unit": "U1",
+              "source": "U2",
+              "night": true,
+              "separate": true,
+              "exposed": true
+            },
+            {
+              "id": 6,
+              "kind": "impact",
+              "db": 58,
+              "room": "room/0/5-8-11-12/1",
+              "unit": "U1",
+              "source": "U2",
+              "night": true,
+              "separate": true,
+              "exposed": true
+            },
+            {
+              "id": 7,
+              "kind": "continuous",
+              "db": 31,
+              "room": "room/0/5-8-11-12/1",
+              "unit": "U1",
+              "source": "U2",
+              "night": true,
+              "separate": true,
+              "exposed": true
+            },
+            {
+              "id": 8,
+              "kind": "vertical",
+              "db": 50.1,
+              "room": "room/1/41-42-44-48/1",
+              "unit": "U2",
+              "source": "U1",
+              "night": true,
+              "separate": true,
+              "exposed": false
+            },
+            {
+              "id": 9,
+              "kind": "horizontal",
+              "db": 51,
+              "room": "room/1/41-42-44-48/1",
+              "unit": "U2",
+              "source": "U1",
+              "night": true,
+              "separate": true,
+              "exposed": true
+            },
+            {
+              "id": 10,
+              "kind": "impact",
+              "db": 58,
+              "room": "room/1/41-42-44-48/1",
+              "unit": "U2",
+              "source": "U1",
+              "night": true,
+              "separate": true,
+              "exposed": true
+            },
+            {
+              "id": 11,
+              "kind": "continuous",
+              "db": 31,
+              "room": "room/1/41-42-44-48/1",
+              "unit": "U2",
+              "source": "U1",
+              "night": true,
+              "separate": true,
+              "exposed": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}

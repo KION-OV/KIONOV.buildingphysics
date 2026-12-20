@@ -1,0 +1,120 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Fiktive Sanierung mit zwei Wohneinheiten. Kein realer Messbericht. / Risanamento fittizio di due unità, senza prove reali.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!I6": 3,
+        "Objektdaten - dati dell'oggetto!J8": 3
+      },
+      "audit": {
+        "target": "renovation",
+        "measures": {
+          "apartments": 2
+        },
+        "facts": [
+          "new_unit"
+        ],
+        "pressure": {
+          "attic": true,
+          "apply": true,
+          "course": "agency",
+          "calibrated": true,
+          "tests": [
+            {
+              "id": 1,
+              "unit": "Wohnung EG · Piano terra",
+              "zones": [
+                "room/0/1-6-7-9/1",
+                "room/0/1-2-7-9-10/1",
+                "room/0/3-4-5-6-7-8-10-12/1",
+                "room/0/5-6-8-11/1",
+                "room/0/5-8-11-12/1"
+              ],
+              "method": "occupied",
+              "internal_m3": 200,
+              "flow_m3h": 560,
+              "over": 2.5,
+              "annex": true,
+              "exterior_photo": true,
+              "fan_photo": true,
+              "leakage": true,
+              "reference": "TEST-EG",
+              "signed": true
+            },
+            {
+              "id": 2,
+              "unit": "Wohnung DG · Sottotetto",
+              "zones": [
+                "room/1/37-42-43-45/1",
+                "room/1/37-38-43-45-46/1",
+                "room/1/39-40-41-42-43-44-46-48/1",
+                "room/1/41-42-44-48/1"
+              ],
+              "method": "envelope",
+              "internal_m3": 100,
+              "flow_m3h": 160,
+              "over": 1.35,
+              "annex": true,
+              "exterior_photo": true,
+              "fan_photo": true,
+              "leakage": true,
+              "reference": "TEST-DG",
+              "signed": true,
+              "added": true,
+              "attic": true,
+              "first": 1.75,
+              "under": 1.6
+            }
+          ]
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Unzulässiges Sonderverfahren im Test. / Metodo non ammesso, solo per test.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!I6": 2
+      },
+      "audit": {
+        "measures": {
+          "apartments": 1
+        },
+        "pressure": {
+          "attic": false,
+          "tests": [
+            {
+              "id": 1,
+              "unit": "Haus · Casa",
+              "zones": [
+                "room/0/1-6-7-9/1",
+                "room/0/1-2-7-9-10/1",
+                "room/0/3-4-5-6-7-8-10-12/1",
+                "room/0/5-6-8-11/1",
+                "room/0/5-8-11-12/1",
+                "room/1/37-42-43-45/1",
+                "room/1/37-38-43-45-46/1",
+                "room/1/39-40-41-42-43-44-46-48/1",
+                "room/1/41-42-44-48/1"
+              ],
+              "method": "special",
+              "internal_m3": 200,
+              "flow_m3h": 102,
+              "over": 0.42,
+              "annex": true,
+              "exterior_photo": true,
+              "fan_photo": true,
+              "leakage": true,
+              "reference": "TEST-X",
+              "signed": true,
+              "under": 0.51,
+              "attic": false
+            }
+          ]
+        }
+      }
+    }
+  }
+}

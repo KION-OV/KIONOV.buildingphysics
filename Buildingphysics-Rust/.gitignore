@@ -1,0 +1,7 @@
+/target/
+/Rechenblatt/target/
+/Linux/target/
+/Lokal/
+/Testlaeufe/
+*.tmp
+debug.log

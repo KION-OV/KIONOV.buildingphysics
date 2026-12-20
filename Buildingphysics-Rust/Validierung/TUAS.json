@@ -1,0 +1,53 @@
+[
+  {
+    "filename": "TUAS2023FloorConstructionDrawings.pdf",
+    "id": "e344ac1e-d3b4-45de-b8d9-d96c9c943315",
+    "content_details": {
+      "id": "fd2b08e7-9ce1-41ee-a4e3-e701a7aecb0c",
+      "sha256_hash": "d9f81094a629ebcc974470fdd449b498458ced27d237047b1ae6f48b7cd11bf5",
+      "content_type": "application/pdf",
+      "size": 20397049,
+      "created_date": "2023-03-23T17:16:21.652Z",
+      "download_url": "https://data.mendeley.com/public-files/datasets/y83p8mpryd/files/e344ac1e-d3b4-45de-b8d9-d96c9c943315/file_downloaded",
+      "view_url": "https://data.mendeley.com/public-files/datasets/y83p8mpryd/files/e344ac1e-d3b4-45de-b8d9-d96c9c943315/file_viewed",
+      "download_expiry_time": "2126-12-13T12:04:53.302449031Z"
+    },
+    "size": 20397049,
+    "last_modified_date": "2023-03-23T17:16:21.652Z",
+    "status": "COMPLETED"
+  },
+  {
+    "filename": "TUAS2023FloorProductSpecs.zip",
+    "id": "ed121946-497a-441a-8fe3-c80fc416e6b5",
+    "content_details": {
+      "id": "0367d5e6-333d-437b-800a-8fbcf0c20f65",
+      "sha256_hash": "db312a3bde45aba305a2759b9cf4c7c7a2d5c540490ec746cf9dc7412927ecbf",
+      "content_type": "application/x-zip-compressed",
+      "size": 6125131,
+      "created_date": "2023-03-23T17:16:00.796Z",
+      "download_url": "https://data.mendeley.com/public-files/datasets/y83p8mpryd/files/ed121946-497a-441a-8fe3-c80fc416e6b5/file_downloaded",
+      "view_url": "https://data.mendeley.com/public-files/datasets/y83p8mpryd/files/ed121946-497a-441a-8fe3-c80fc416e6b5/file_viewed",
+      "download_expiry_time": "2126-12-13T12:04:53.302453771Z"
+    },
+    "size": 6125131,
+    "last_modified_date": "2023-03-23T17:16:00.796Z",
+    "status": "COMPLETED"
+  },
+  {
+    "filename": "TUAS2023FloorSoundInsulationData.xlsx",
+    "id": "4e802aa2-ede2-4b64-a04c-fd274acc5b6b",
+    "content_details": {
+      "id": "6c64aecd-5b4c-44dc-a0b0-2ca4ac1734c0",
+      "sha256_hash": "259f8fd4762c3804fd93e94f8352480af7200fc4b1f0cfa6853b8e4c04ba197b",
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "size": 150685,
+      "created_date": "2023-03-23T17:12:58.672Z",
+      "download_url": "https://data.mendeley.com/public-files/datasets/y83p8mpryd/files/4e802aa2-ede2-4b64-a04c-fd274acc5b6b/file_downloaded",
+      "view_url": "https://data.mendeley.com/public-files/datasets/y83p8mpryd/files/4e802aa2-ede2-4b64-a04c-fd274acc5b6b/file_viewed",
+      "download_expiry_time": "2126-12-13T12:04:53.302456691Z"
+    },
+    "size": 150685,
+    "last_modified_date": "2023-03-23T17:12:58.672Z",
+    "status": "COMPLETED"
+  }
+]

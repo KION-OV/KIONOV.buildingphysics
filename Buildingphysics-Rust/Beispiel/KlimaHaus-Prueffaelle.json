@@ -1,0 +1,610 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J8": 3,
+        "Objektdaten - dati dell'oggetto!F28": 2.2,
+        "Solaranlage - Impianti solari!J40": 88,
+        "Solaranlage - Impianti solari!G40": 30,
+        "Solaranlage - Impianti solari!G42": 6,
+        "Daten-Dati!D12": 0.27,
+        "Daten-Dati!D15": 0.075,
+        "Daten-Dati!D17": 250,
+        "Daten-Dati!E17": 10,
+        "Daten-Dati!D20": 25,
+        "Daten-Dati!D21": 0.022,
+        "Daten-Dati!D22": 0.042,
+        "Investition-Investimento!E9": "Fassade / Facciata",
+        "Investition-Investimento!F9": 73,
+        "Investition-Investimento!G9": 175,
+        "Investition-Investimento!I9": 40,
+        "Investition-Investimento!E13": "Fenster / Finestre",
+        "Investition-Investimento!F13": 460,
+        "Investition-Investimento!G13": 43.7675,
+        "Investition-Investimento!I13": 30,
+        "Betrieb-Esercizio!E13": "Wartung / Manutenzione",
+        "Betrieb-Esercizio!F13": 43,
+        "Betrieb-Esercizio!G13": 100,
+        "Betrieb-Esercizio!H13": 27,
+        "Betrieb-Esercizio!K13": 3,
+        "Betrieb-Esercizio!L13": 42
+      },
+      "notes": "Fiktive Prüfwerte für Softwaretests. Keine Produkt- oder Messnachweise. / Dati di prova sintetici, privi di attestati.",
+      "audit": {
+        "target": "renovation",
+        "measures": {
+          "n50": 2.2,
+          "apartments": 1,
+          "bdt_count": 1,
+          "t_si": 18.1,
+          "hvac_kw": 6.2,
+          "before_heat": 110,
+          "before_system": 58,
+          "after_system": 80,
+          "return_temperature": 35,
+          "pump_eei": 0.18,
+          "fer_dhw": 43,
+          "fer_total": 46,
+          "home_share": 100,
+          "permitted_volume": 585,
+          "bonus_volume": 180,
+          "original_volume": 510,
+          "eligible_volume": 510,
+          "demolished": 12
+        },
+        "facts": [
+          "electric_hp",
+          "pump",
+          "shading",
+          "fer_current"
+        ],
+        "legal": {
+          "application": "2026-12-12",
+          "intervention": "first",
+          "bonus": "existing",
+          "existing": "before2005"
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "fields": {
+        "Objektdaten - dati dell'oggetto!J8": 6,
+        "Objektdaten - dati dell'oggetto!F28": 1.11,
+        "Solaranlage - Impianti solari!J40": 88,
+        "Solaranlage - Impianti solari!G40": 30,
+        "Solaranlage - Impianti solari!G42": 6,
+        "Daten-Dati!D12": 0.27,
+        "Daten-Dati!D15": 0.075,
+        "Daten-Dati!D17": 250,
+        "Daten-Dati!E17": 10,
+        "Daten-Dati!D20": 25,
+        "Daten-Dati!D21": 0.022,
+        "Daten-Dati!D22": 0.042,
+        "Investition-Investimento!E9": "Fassade / Facciata",
+        "Investition-Investimento!F9": 99,
+        "Investition-Investimento!G9": 175,
+        "Investition-Investimento!I9": 40,
+        "Investition-Investimento!E13": "Fenster / Finestre",
+        "Investition-Investimento!F13": 525,
+        "Investition-Investimento!G13": 43.7675,
+        "Investition-Investimento!I13": 30,
+        "Betrieb-Esercizio!E13": "Wartung / Manutenzione",
+        "Betrieb-Esercizio!F13": 43,
+        "Betrieb-Esercizio!G13": 100,
+        "Betrieb-Esercizio!H13": 27,
+        "Betrieb-Esercizio!K13": 3,
+        "Betrieb-Esercizio!L13": 42,
+        "Wkw-idrico!G39": "residenziale",
+        "Wkw-idrico!I41": 365,
+        "Wkw-idrico!I42": 1,
+        "Wkw-idrico!I45": 783,
+        "Wkw-idrico!I46": 5,
+        "Wkw-idrico!I47": 0,
+        "Wkw-idrico!I14": 190,
+        "Wkw-idrico!I15": 30,
+        "Wkw-idrico!B16": "Tetto classico (tegole o lamiera)",
+        "Wkw-idrico!G16": "serbatoio irrigazione",
+        "Wkw-idrico!I16": 88,
+        "Wkw-idrico!B17": "Pavimentazione, lastre, cubetti",
+        "Wkw-idrico!G17": "pozzi disperdenti sotterranei",
+        "Wkw-idrico!I17": 32,
+        "Wkw-idrico!B52": "Bidet",
+        "Wkw-idrico!C52": 2,
+        "Wkw-idrico!D52": "Basso consumo",
+        "Wkw-idrico!E52": "NO",
+        "Wkw-idrico!F52": "NO",
+        "Wkw-idrico!B53": "Doccia",
+        "Wkw-idrico!C53": 2,
+        "Wkw-idrico!D53": "Bassissimo consumo",
+        "Wkw-idrico!E53": "NO",
+        "Wkw-idrico!F53": "NO",
+        "Wkw-idrico!B54": "Lavandino bagno",
+        "Wkw-idrico!C54": 2,
+        "Wkw-idrico!D54": "Basso consumo",
+        "Wkw-idrico!E54": "NO",
+        "Wkw-idrico!F54": "NO",
+        "Wkw-idrico!B55": "Lavandino cucina",
+        "Wkw-idrico!C55": 1,
+        "Wkw-idrico!D55": "Basso consumo",
+        "Wkw-idrico!E55": "NO",
+        "Wkw-idrico!F55": "NO",
+        "Wkw-idrico!B56": "WC",
+        "Wkw-idrico!C56": 2,
+        "Wkw-idrico!D56": "Basso consumo",
+        "Wkw-idrico!E56": "NO",
+        "Wkw-idrico!F56": "NO"
+      },
+      "notes": "Fiktive Prüfwerte für Softwaretests. Keine Produkt- oder Messnachweise. / Dati di prova sintetici, privi di attestati.",
+      "audit": {
+        "target": "nature",
+        "radon": {
+          "municipality": 8,
+          "contact": true,
+          "basic": true,
+          "slab": true
+        },
+        "indoor": {
+          "units": [
+            {
+              "id": 1,
+              "name": "Haus am Hof · Casa al maso",
+              "route": "mechanical",
+              "zones": [
+                "room/0/1-6-7-9/1",
+                "room/0/1-2-7-9-10/1",
+                "room/0/3-4-5-6-7-8-10-12/1",
+                "room/0/5-6-8-11/1",
+                "room/0/5-8-11-12/1",
+                "room/1/37-42-43-45/1",
+                "room/1/37-38-43-45-46/1",
+                "room/1/39-40-41-42-43-44-46-48/1",
+                "room/1/41-42-44-48/1"
+              ],
+              "supply": {
+                "1": 140
+              }
+            }
+          ]
+        },
+        "light_rooms": {
+          "room/0/3-4-5-6-7-8-10-12/1": {
+            "usage": "living",
+            "simulate": true
+          }
+        },
+        "measures": {
+          "n50": 1.11,
+          "apartments": 1,
+          "bdt_count": 1,
+          "t_si": 18.1,
+          "hvac_kw": 6.2,
+          "facade_db": 44,
+          "partition_db": 54,
+          "impact_db": 57,
+          "noise_cont": 24,
+          "noise_periodic": 30,
+          "vent_ref": 185,
+          "vent_max": 320,
+          "fer_dhw": 62,
+          "fer_total": 57,
+          "home_share": 100,
+          "permitted_volume": 585,
+          "bonus_volume": 48
+        },
+        "facts": [
+          "electric_hp",
+          "eco_verified",
+          "water_verified",
+          "fer_current"
+        ],
+        "legal": {
+          "application": "2026-12-12",
+          "intervention": "new",
+          "bonus": "nature",
+          "existing": "unspecified"
+        }
+      },
+      "environment": {
+        "BP01@1/material/E": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/S": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/L": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/B": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/D": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "BP01@1/material/X": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/P": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/V": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/M": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/O": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/H": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/D": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "DA02@1/material/T": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/P": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/M": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/V": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/O": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/H": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/K": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW05@1/material/T": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW01@1/material/I": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW01@1/material/Z": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW01@1/material/M": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW01@1/material/A": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW03@1/material/K": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW03@1/material/B": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW03@1/material/X": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW03@1/material/A": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/P": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/T": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/V": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/M": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/O": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/H": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "AW02@1/material/K": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 0.29,
+          "gwp_process": 0.26,
+          "ap": 0.0013,
+          "penrt": 6.6,
+          "moisture": 0.07
+        },
+        "FE02@1/glass": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 35,
+          "gwp": 58,
+          "gwp_process": 51,
+          "ap": 0.24,
+          "penrt": 1000
+        },
+        "FE01@1/frame": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 89,
+          "gwp_process": 82,
+          "ap": 0.35,
+          "penrt": 1400
+        },
+        "FE03@1/frame": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 89,
+          "gwp_process": 82,
+          "ap": 0.35,
+          "penrt": 1400
+        },
+        "FE02@1/frame": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 40,
+          "gwp": 89,
+          "gwp_process": 82,
+          "ap": 0.35,
+          "penrt": 1400
+        },
+        "FE01@1/spacer": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 30,
+          "gwp": 0.76,
+          "gwp_process": 0.61,
+          "ap": 0.006,
+          "penrt": 17
+        },
+        "FE03@1/spacer": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 30,
+          "gwp": 0.76,
+          "gwp_process": 0.61,
+          "ap": 0.006,
+          "penrt": 17
+        },
+        "FE02@1/spacer": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 30,
+          "gwp": 0.76,
+          "gwp_process": 0.61,
+          "ap": 0.006,
+          "penrt": 17
+        },
+        "FE01@1/glass": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 35,
+          "gwp": 58,
+          "gwp_process": 51,
+          "ap": 0.24,
+          "penrt": 1000
+        },
+        "FE03@1/glass": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 35,
+          "gwp": 58,
+          "gwp_process": 51,
+          "ap": 0.24,
+          "penrt": 1000
+        },
+        "TE01@1/door": {
+          "source": "Synthetischer Rechentest / Prova sintetica",
+          "years": 45,
+          "gwp": 50,
+          "gwp_process": 45,
+          "ap": 0.21,
+          "penrt": 750
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Stichtag 29.05.2026, Neubau mit zwei Wohnungen, ohne Reaktion auf externe Signale. Fiktiver Test. / Esempio del 29.05.2026, nuova costruzione bifamiliare senza risposta a segnali esterni.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!I6": 3,
+        "Wasseranlagen-ACS!F7": 2,
+        "BACS!V8": 1
+      },
+      "audit": {
+        "legal": {
+          "application": "2026-05-29"
+        },
+        "measures": {
+          "apartments": 2
+        },
+        "automation": {
+          "room_control": true,
+          "monitoring": true,
+          "optimization": true,
+          "demand_response": false
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Fiktive Büronutzung, größere Sanierung und absichtlich überhöhte Nennleistung als Grenztest. Keine Auslegung. / Uso ufficio ipotetico, ristrutturazione importante e potenza maggiorata per provare la soglia.",
+      "fields": {
+        "Objektdaten - dati dell'oggetto!I6": 1,
+        "Objektdaten - dati dell'oggetto!J8": 3,
+        "Wasseranlagen-ACS!L15": 3,
+        "Wasseranlagen-ACS!F16": 250,
+        "Wasseranlagen-ACS!F17": 8,
+        "Wasseranlagen-ACS!F18": 55,
+        "Wasseranlagen-ACS!F19": 24,
+        "BACS!V8": 2,
+        "BACS!V18": 3,
+        "BACS!V20": 2,
+        "BACS!V21": 3,
+        "BACS!V22": 2,
+        "BACS!V25": 2,
+        "BACS!V28": 2,
+        "BACS!V29": 3,
+        "BACS!V30": 3,
+        "BACS!V31": 2,
+        "BACS!V32": 3,
+        "BACS!V35": 3,
+        "BACS!V41": 2,
+        "BACS!V44": true,
+        "BACS!V45": 2,
+        "BACS!V46": 2,
+        "BACS!V51": 2,
+        "BACS!V54": 2,
+        "BACS!V55": 2
+      },
+      "audit": {
+        "legal": {
+          "application": "2026-05-30"
+        },
+        "measures": {
+          "hvac_kw": 290.01
+        },
+        "supply": {
+          "replacement": true
+        },
+        "automation": {
+          "as_of": "2027-12-31",
+          "envelope_percent": 27,
+          "room_control": true,
+          "cooler_replaced": false,
+          "bacs": true,
+          "lighting": true,
+          "accounting": true,
+          "benchmark": true,
+          "interoperability": false,
+          "climate": true,
+          "air_quality": false
+        }
+      }
+    }
+  }
+}

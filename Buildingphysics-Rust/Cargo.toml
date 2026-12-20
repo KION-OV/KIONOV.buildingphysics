@@ -1,0 +1,55 @@
+[workspace]
+resolver = "2"
+members = [".","Rechenblatt"]
+default-members = ["."]
+
+[package]
+name = "kionov-buildingphysics"
+version = "0.6.0-alpha.12"
+edition = "2024"
+publish = false
+license = "AGPL-3.0-only"
+repository = "https://github.com/KION-OV/KIONOV.buildingphysics"
+default-run = "kionov-buildingphysics"
+
+[features]
+default = ["native"]
+native = ["dep:eframe", "dep:egui-winit", "dep:winit", "windows-sys/Win32_Graphics_Gdi"]
+
+[dependencies]
+kionov-rechenblatt = {path = "Rechenblatt"}
+anyhow = "1"
+serde = {version = "1", features = ["derive"]}
+serde_json = {version = "1", features = ["float_roundtrip"]}
+sha2 = "0.10"
+rusqlite = { version = "=0.37.0", features = ["bundled"] }
+chrono = {version = "0.4", features = ["serde"]}
+csv = "1"
+egui = {version = "=0.31.1", default-features = false, features = ["default_fonts"]}
+eframe = {version = "=0.31.1", default-features = false, features = ["glow","default_fonts"], optional = true}
+png = "0.18"
+image = { version = "=0.25.10", default-features = false, features = ["jpeg"] }
+ab_glyph = "=0.2.33"
+ab_glyph_rasterizer = "=0.1.10"
+glam = {version = "=0.30.10", features = ["serde"]}
+i_overlay = "=9.3.0"
+flate2 = "1"
+ttf-parser = "0.25"
+lopdf = {version = "=0.48.0", default-features = false}
+roxmltree = "=0.21.3"
+zip = {version = "=4.6.1", default-features = false, features = ["deflate-flate2"]}
+
+# Linux/Cargo.toml enables Wayland and X11 for the same library separately.
+
+[target.'cfg(target_os = "windows")'.dependencies]
+rfd = {version = "0.15", default-features = false}
+egui-winit = {version = "=0.31.1", default-features = false, optional = true}
+winit = {version = "=0.30.13", default-features = false, features = ["rwh_06"], optional = true}
+windows-sys = {version = "=0.59.0", features = ["Win32_Foundation","Win32_Storage_FileSystem"]}
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+opt-level = 2
+strip = true

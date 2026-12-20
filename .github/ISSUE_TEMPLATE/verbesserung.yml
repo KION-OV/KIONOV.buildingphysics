@@ -1,0 +1,22 @@
+name: Verbesserung vorschlagen
+description: Beschreibe eine Aufgabe, die in der App einfacher werden soll.
+title: "[Vorschlag] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Puoi scrivere anche in italiano. Bitte verwende nur fiktive Daten.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Welche Aufgabe möchtest du erledigen?
+      description: Beschreibe kurz deinen heutigen Arbeitsablauf.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Woran erkennst du, dass die Änderung funktioniert?
+      description: Ein Beispiel mit Eingabe und gewünschtem Ergebnis hilft beim Testen.
+    validations:
+      required: true

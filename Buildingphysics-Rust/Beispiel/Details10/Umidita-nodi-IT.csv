@@ -1,0 +1,31 @@
+﻿Nodo;Piano;Elementi;m;Azimut °;Stato;Nota;Min cella °C;Max cella UR %;Picco h;Δ g/m;Pioggia g/m;Calcolo;SHA-256
+Angolo esterno;0;W-1 / W-2;3,000;180,00 / 90,00;Calcolato;Parete standard;15,5907;67,9924;3;1,4150;328,6586;20261214T063607.797656Z-7820-0;db5b2e64d40c5883094ffb452ff98406c3a36c9b92aec5aef51ff38fe6d3e781
+Angolo esterno;0;W-1 / W-4;3,000;180,00 / 270,00;Calcolato;Parete standard;15,4550;67,9922;3;2444,3980;3557,3338;20261214T063608.823789Z-7820-5;b443bbba423b0153f573066bd6ea2f5863a8672f98eb9dff581851ea3e099d40
+Angolo esterno;0;W-2 / W-3;3,000;90,00 / 0,00;Calcolato;Parete standard;15,5007;67,9921;3;1225,8619;1940,9729;20261214T063609.697265Z-7820-10;62d126ce0b71dbd82bd1996dc08226319619764af14ccc8d4e6403ca671c4205
+Angolo esterno;0;W-3 / W-4;3,000;0,00 / 270,00;Calcolato;Parete standard;15,4325;67,9922;3;3691,9461;5169,6481;20261214T063610.583655Z-7820-15;152bc74df7be160c65ca95263e6f318e1100a6694ddf5a88e07649ffa2a5efc0
+Angolo esterno;1;W-5 / W-6;3,000;180,00 / 90,00;Calcolato;Parete standard;15,5907;67,9924;3;1,4150;328,6586;20261214T063607.797656Z-7820-0;db5b2e64d40c5883094ffb452ff98406c3a36c9b92aec5aef51ff38fe6d3e781
+Angolo esterno;1;W-5 / W-8;3,000;180,00 / 270,00;Calcolato;Parete standard;15,4550;67,9922;3;2444,3980;3557,3338;20261214T063608.823789Z-7820-5;b443bbba423b0153f573066bd6ea2f5863a8672f98eb9dff581851ea3e099d40
+Angolo esterno;1;W-6 / W-7;3,000;90,00 / 0,00;Calcolato;Parete standard;15,5007;67,9921;3;1225,8619;1940,9729;20261214T063609.697265Z-7820-10;62d126ce0b71dbd82bd1996dc08226319619764af14ccc8d4e6403ca671c4205
+Angolo esterno;1;W-7 / W-8;3,000;0,00 / 270,00;Calcolato;Parete standard;15,4325;67,9922;3;3691,9461;5169,6481;20261214T063610.583655Z-7820-15;152bc74df7be160c65ca95263e6f318e1100a6694ddf5a88e07649ffa2a5efc0
+Bordo solaio;0;W-1 / D-8:zone/0/0zone/1/0 / W-5;1,000;180,00;Calcolato;Parete standard;16,3130;67,9991;3;9,5604;492,0160;20261214T063611.679871Z-7820-20;e5d3148ae87c1828087d3e3acc287368b85168a7664409b3fa78ebf99a9fb5a9
+Bordo solaio;0;W-1 / D-8:zone/0/0zone/1/0 / W-5;1,000;180,00;Calcolato;Parete standard;16,3130;67,9991;3;9,5604;492,0160;20261214T063611.679871Z-7820-20;e5d3148ae87c1828087d3e3acc287368b85168a7664409b3fa78ebf99a9fb5a9
+Bordo solaio;0;W-2 / D-8:zone/0/0zone/1/0 / W-6;4,000;90,00;Calcolato;Parete standard;16,3575;67,9988;3;-57,6901;39,6376;20261214T063612.880664Z-7820-25;7c1d1c1c0f3c7f05e605583de4105c36d76eb3c0c542fcf0f84280ff480518a1
+Bordo solaio;0;W-3 / D-8:zone/0/0zone/1/0 / W-7;5,000;0,00;Calcolato;Parete standard;16,2123;67,9988;3;1944,5366;3100,1716;20261214T063614.153218Z-7820-30;281d3e393e702b7f4302cb38c9ce2a04cb23a889f1dcf613b1aa6e8cd2747d23
+Bordo solaio;0;W-4 / D-8:zone/0/0zone/1/0 / W-8;4,000;270,00;Calcolato;Parete standard;16,1768;67,9989;3;3832,0300;5262,4945;20261214T063615.460911Z-7820-35;c933d74b87ae6556ecb233e1642d1d4b17bd67574f8f098c633168031cc728d9
+Bordo tetto;1;W-5 / R-zone/1/0;5,000;;Aperto;Aufbau fehlt / Stratigrafia mancante · R-zone/1/0;;;;;;;
+Bordo tetto;1;W-6 / R-zone/1/0;4,000;;Aperto;Aufbau fehlt / Stratigrafia mancante · R-zone/1/0;;;;;;;
+Bordo tetto;1;W-7 / R-zone/1/0;5,000;;Aperto;Aufbau fehlt / Stratigrafia mancante · R-zone/1/0;;;;;;;
+Bordo tetto;1;W-8 / R-zone/1/0;4,000;;Aperto;Aufbau fehlt / Stratigrafia mancante · R-zone/1/0;;;;;;;
+Basamento;0;W-1 / B-zone/0/0;5,000;;Aperto;Bodenrand festlegen / Definire il contatto col terreno;;;;;;;
+Basamento;0;W-2 / B-zone/0/0;4,000;;Aperto;Bodenrand festlegen / Definire il contatto col terreno;;;;;;;
+Basamento;0;W-3 / B-zone/0/0;5,000;;Aperto;Bodenrand festlegen / Definire il contatto col terreno;;;;;;;
+Basamento;0;W-4 / B-zone/0/0;4,000;;Aperto;Bodenrand festlegen / Definire il contatto col terreno;;;;;;;
+Architrave;0;W-3 / F-1;2,000;;Aperto;Rahmen festlegen / Definire telaio;;;;;;;
+Architrave;1;W-7 / F-2;2,000;;Aperto;Rahmen festlegen / Definire telaio;;;;;;;
+Spalletta;0;W-3 / F-1;1,500;;Aperto;Rahmen festlegen / Definire telaio;;;;;;;
+Spalletta;0;W-3 / F-1;1,500;;Aperto;Rahmen festlegen / Definire telaio;;;;;;;
+Spalletta;1;W-7 / F-2;1,500;;Aperto;Rahmen festlegen / Definire telaio;;;;;;;
+Spalletta;1;W-7 / F-2;1,500;;Aperto;Rahmen festlegen / Definire telaio;;;;;;;
+Davanzale;0;W-3 / F-1;2,000;;Aperto;Rahmen festlegen / Definire telaio;;;;;;;
+Davanzale;1;W-7 / F-2;2,000;;Aperto;Rahmen festlegen / Definire telaio;;;;;;;
+Sbalzo soletta;0;W-1 / D-8:zone/0/0zone/1/0 / W-5 / P-B1;3,000;180,00;Calcolato;Soletta continua;16,3288;67,9334;3;44548,9805;45829,1024;20261214T063616.566398Z-7820-40;ccd34d92f8e6805b84ba54ffa346c55f952b5f7df8f162fdb6dd93a84533cf0c

@@ -1,0 +1,50 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "fields": {
+        "Objektdaten - dati dell'oggetto!G18": 0,
+        "Objektdaten - dati dell'oggetto!I6": 2,
+        "Objektdaten - dati dell'oggetto!J6": false,
+        "Objektdaten - dati dell'oggetto!J8": 5,
+        "Allg. Daten - dati generali!E13": "KIONOV Hof Umbau A"
+      },
+      "notes": "Fiktiver Bestand in Bozen auf 262 m, Baujahr 2003. Eine Wohnung mit vier Personen. Wärmepumpe, mechanische Lüftung und 4 kWp PV sind Annahmen. / Stato di fatto ipotetico a Bolzano a 262 m, anno 2003. Un alloggio per quattro persone. Pompa di calore, VMC e FV da 4 kWp ipotetici."
+    },
+    "B": {
+      "example": true,
+      "fields": {
+        "Objektdaten - dati dell'oggetto!G18": 0,
+        "Objektdaten - dati dell'oggetto!I6": 2,
+        "Objektdaten - dati dell'oggetto!J6": false,
+        "Objektdaten - dati dell'oggetto!J8": 4,
+        "Allg. Daten - dati generali!E13": "KIONOV Hof Umbau B"
+      },
+      "phase": {
+        "variant": "A",
+        "replace": [
+          "F-21"
+        ],
+        "retain": [
+          "W-1"
+        ]
+      },
+      "audit": {
+        "target": "renovation",
+        "legal": {
+          "application": "2026-12-10",
+          "existing": "before2005"
+        }
+      },
+      "application": {
+        "code": "S2R",
+        "built": 2003,
+        "extended": false,
+        "public_building": false
+      },
+      "notes": "Umbau als Beispiel für KlimaHaus R. Bestand A, W-1 bleibt erhalten, F-21 wird ersetzt. Keine Erweiterung. Unter 25 % als Annahme für J8. Einstufung und Nachweise offen. Vier Personen. Außenjalousien. Nachtlüftung nur im Stundenmodell. / Esempio CasaClima R. Stato di fatto A, W-1 mantenuta, F-21 sostituita. Nessun ampliamento. Per J8 si ipotizza meno del 25 %. Classificazione e prove da verificare. Quattro persone. Frangisole esterni. Ventilazione notturna solo nel modello orario."
+    }
+  }
+}

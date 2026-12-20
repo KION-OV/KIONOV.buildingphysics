@@ -1,0 +1,214 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Beispiel mit geneigtem Dach, aktivem Solarkreis und PV. Fußbodenheizung und Ausrichtung sind Annahmen. / Prova su tetto a falde con solare termico e FV. Impianto a pavimento e orientamento ipotizzati.",
+      "fields": {
+        "Heizanlagen - Riscaldamento!L7": 7,
+        "Objektdaten - dati dell'oggetto!J6": true,
+        "Objektdaten - dati dell'oggetto!J8": 1,
+        "Solaranlage - Impianti solari!L8": 1,
+        "Solaranlage - Impianti solari!L12": 1
+      },
+      "audit": {
+        "legal": {
+          "application": "2026-12-10",
+          "intervention": "new"
+        },
+        "facts": [
+          "fer_current"
+        ],
+        "renewables": {
+          "method": "model",
+          "confirmed": true,
+          "joule": false,
+          "reference": "Rechenbeispiel A. Lüftung und Solarhilfen unverteilt, Netzstromanteil und passive Rückgewinnung abgezogen. / Esempio A. Ventilazione e ausiliari solari separati, esclusi il contributo di rete e il recupero passivo.",
+          "grid": false,
+          "passive": false,
+          "allocation": {
+            "ventilation": {
+              "heating": 0,
+              "cooling": 0,
+              "water": 0
+            },
+            "solar": {
+              "heating": 0,
+              "cooling": 0,
+              "water": 0
+            }
+          },
+          "electrical": {
+            "location": "building",
+            "standards": true,
+            "source": "Prüfbeispiel, keine Produktbescheinigung / Caso di prova senza certificazione",
+            "reason": "technical",
+            "options": true,
+            "report_required": true,
+            "reference": {
+              "heating": {
+                "present": true,
+                "generator_output": 12320,
+                "aux_nren": 500
+              },
+              "cooling": {
+                "present": true,
+                "generator_output": 2560,
+                "aux_nren": 40
+              },
+              "water": {
+                "present": true,
+                "generator_output": 1920,
+                "aux_nren": 60
+              }
+            },
+            "reference_source": "Fiktive Referenzenergie für die Rechenprüfung / Riferimento energetico fittizio di prova"
+          }
+        }
+      },
+      "gauge": {
+        "foundation": "raft",
+        "roof_depth_mm": 360
+      },
+      "north_confirmed": true,
+      "surfaces_confirmed": true,
+      "solar": {
+        "projected": true,
+        "confirmed": true,
+        "setback": 0.02,
+        "reference": "Haus am Hof · Rechenbeispiel, Abstände und Produkte frei angenommen / Esempio con distanze e prodotti ipotizzati",
+        "arrays": [
+          {
+            "kind": "pv",
+            "columns": 5,
+            "rows": 4,
+            "width": 1,
+            "length": 1.25,
+            "gap_x": 0.015,
+            "gap_y": 0.01,
+            "net_m2": 1.25,
+            "peak_w": 250,
+            "azimuth": 0,
+            "tilt": 35,
+            "flush": true
+          },
+          {
+            "kind": "thermal",
+            "columns": 2,
+            "rows": 1,
+            "width": 1.02,
+            "length": 2.25,
+            "gap_x": 0.02,
+            "gap_y": 0,
+            "net_m2": 2.2,
+            "peak_w": null,
+            "azimuth": 0,
+            "tilt": 35,
+            "flush": true
+          }
+        ]
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Beispiel mit geneigtem Dach, aktivem Solarkreis und PV. Fußbodenheizung und Ausrichtung sind Annahmen. / Prova su tetto a falde con solare termico e FV. Impianto a pavimento e orientamento ipotizzati.",
+      "fields": {
+        "Heizanlagen - Riscaldamento!L7": 7,
+        "Objektdaten - dati dell'oggetto!J6": false,
+        "Objektdaten - dati dell'oggetto!J8": 6,
+        "Solaranlage - Impianti solari!L8": 2,
+        "Solaranlage - Impianti solari!L12": 2,
+        "Solaranlage - Impianti solari!L35": true,
+        "Solaranlage - Impianti solari!G40": 27.5,
+        "Solaranlage - Impianti solari!G41": 20,
+        "Solaranlage - Impianti solari!G42": 5.5,
+        "Solaranlage - Impianti solari!G43": 90,
+        "Solaranlage - Impianti solari!G44": 35
+      },
+      "audit": {
+        "legal": {
+          "application": "2026-12-10",
+          "intervention": "new"
+        },
+        "facts": [
+          "fer_current"
+        ],
+        "renewables": {
+          "method": "report",
+          "confirmed": true,
+          "joule": false,
+          "reference": "Fiktive Dienstebilanz B · Prüffall für D.3 / Esempio B · prova D.3",
+          "declared": {
+            "heating": {
+              "nonrenewable": 2900,
+              "renewable": 1900
+            },
+            "cooling": {
+              "nonrenewable": 400,
+              "renewable": 1600
+            },
+            "water": {
+              "nonrenewable": 1100.02,
+              "renewable": 899.98
+            }
+          },
+          "electrical": {
+            "location": "ground",
+            "standards": true,
+            "source": "Prüfbeispiel, keine Produktbescheinigung / Caso di prova senza certificazione",
+            "reason": "economic",
+            "options": false,
+            "report_required": false,
+            "reference": {
+              "heating": {
+                "present": true,
+                "generator_output": 4466,
+                "aux_nren": 0
+              },
+              "cooling": {
+                "present": true,
+                "generator_output": 512,
+                "aux_nren": 0
+              },
+              "water": {
+                "present": true,
+                "generator_output": 1408,
+                "aux_nren": 0
+              }
+            },
+            "reference_source": "Fiktive Referenzenergie für die Rechenprüfung / Riferimento energetico fittizio di prova"
+          }
+        }
+      },
+      "gauge": {
+        "foundation": "raft",
+        "roof_depth_mm": 360
+      },
+      "north_confirmed": true,
+      "surfaces_confirmed": true,
+      "solar": {
+        "projected": true,
+        "confirmed": true,
+        "setback": 0.02,
+        "reference": "Haus am Hof · Rechenbeispiel, Abstände und Produkte frei angenommen / Esempio con distanze e prodotti ipotizzati",
+        "arrays": [
+          {
+            "kind": "thermal",
+            "columns": 2,
+            "rows": 1,
+            "width": 1.02,
+            "length": 2.25,
+            "gap_x": 0.02,
+            "gap_y": 0,
+            "net_m2": 2.2,
+            "peak_w": null,
+            "azimuth": 90,
+            "tilt": 35,
+            "flush": true
+          }
+        ]
+      }
+    }
+  }
+}

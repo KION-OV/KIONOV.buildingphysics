@@ -1,0 +1,170 @@
+{
+  "schema": "KIONOV.library/1",
+  "hz": [
+    63,
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "materials": {
+    "A": {
+      "name": "Außenputz / Intonaco esterno",
+      "role": "EXTERIOR_RENDER",
+      "lambda": 0.8,
+      "rho": 1700,
+      "cp": 850,
+      "mu": 18,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": null
+    },
+    "M": {
+      "name": "Mineralwolle / Lana minerale",
+      "role": "MINERAL_WOOL",
+      "lambda": 0.036,
+      "rho": 65,
+      "cp": 840,
+      "mu": 1,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": null
+    },
+    "H": {
+      "name": "Holzfaser / Fibra di legno",
+      "role": "WOOD_FIBRE",
+      "lambda": 0.042,
+      "rho": 150,
+      "cp": 2100,
+      "mu": 3,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": null
+    },
+    "Z": {
+      "name": "Ziegel / Laterizio",
+      "role": "MASONRY",
+      "lambda": 0.42,
+      "rho": 1100,
+      "cp": 900,
+      "mu": 10,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": null
+    },
+    "B": {
+      "name": "Stahlbeton / Calcestruzzo armato",
+      "role": "REINFORCED_CONCRETE",
+      "lambda": 2.2,
+      "rho": 2400,
+      "cp": 1000,
+      "mu": 90,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": null
+    },
+    "C": {
+      "name": "Brettsperrholz / X-Lam",
+      "role": "CLT",
+      "lambda": 0.13,
+      "rho": 480,
+      "cp": 1600,
+      "mu": 45,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": null
+    },
+    "I": {
+      "name": "Innenputz / Intonaco interno",
+      "role": "INTERIOR_PLASTER",
+      "lambda": 0.7,
+      "rho": 1400,
+      "cp": 950,
+      "mu": 10,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": [
+        0.03,
+        0.04,
+        0.05,
+        0.06,
+        0.07,
+        0.07,
+        0.09
+      ]
+    }
+  },
+  "walls": [
+    {
+      "id": "DEMO-01",
+      "name": "Ziegel / Laterizio",
+      "revision": 1,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "layers": [
+        "A",
+        "M",
+        "Z",
+        "I"
+      ],
+      "mm": [
+        10,
+        160,
+        175,
+        15
+      ],
+      "r_db": [
+        28,
+        34,
+        40,
+        47,
+        51,
+        55,
+        59
+      ],
+      "r_source": "Beispiel · synthetisch / Esempio sintetico"
+    },
+    {
+      "id": "DEMO-02",
+      "name": "Stahlbeton / Calcestruzzo armato",
+      "revision": 1,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "layers": [
+        "A",
+        "M",
+        "B",
+        "I"
+      ],
+      "mm": [
+        10,
+        160,
+        200,
+        15
+      ],
+      "r_db": [
+        31,
+        37,
+        43,
+        50,
+        54,
+        58,
+        62
+      ],
+      "r_source": "Beispiel · synthetisch / Esempio sintetico"
+    },
+    {
+      "id": "DEMO-03",
+      "name": "Brettsperrholz / X-Lam",
+      "revision": 1,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "layers": [
+        "A",
+        "H",
+        "C",
+        "I"
+      ],
+      "mm": [
+        10,
+        180,
+        140,
+        15
+      ],
+      "r_db": null,
+      "r_source": null
+    }
+  ]
+}

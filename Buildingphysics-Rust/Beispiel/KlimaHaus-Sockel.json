@@ -1,0 +1,237 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "notes": "Fiktive Gründungsplatte F2 mit Gelände 150 mm unter dem Fertigfußboden. Grundwasser ohne Strömung. Die Montageangaben sind Annahmen. / Platea F2 ipotetica con terreno 150 mm sotto il pavimento finito. Falda senza moto. Dati di posa di esempio.",
+      "types": {
+        "BP01@1": 11
+      },
+      "gauge": {
+        "foundation": "raft"
+      },
+      "north_confirmed": true,
+      "fields": {
+        "calc boden-terr(det)!G6": 2,
+        "calc boden-terr(det)!G7": 2,
+        "calc boden-terr(det)!G9": 40,
+        "calc boden-terr(det)!G10": 0
+      },
+      "audit": {
+        "joints": {
+          "conservative": false,
+          "installation": {
+            "head": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 121,
+              "gap_mm": 12,
+              "cover_mm": 14,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042
+            },
+            "jamb": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 121,
+              "gap_mm": 12,
+              "cover_mm": 14,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042
+            },
+            "sill": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 121,
+              "gap_mm": 12,
+              "cover_mm": 0,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042
+            },
+            "door_head": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 84,
+              "recess_mm": 121,
+              "gap_mm": 15,
+              "cover_mm": 14,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042,
+              "door_frame": {
+                "visible_mm": 85,
+                "uf": 1.41
+              }
+            },
+            "door_jamb": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 84,
+              "recess_mm": 121,
+              "gap_mm": 15,
+              "cover_mm": 14,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042,
+              "door_frame": {
+                "visible_mm": 85,
+                "uf": 1.41
+              }
+            },
+            "threshold": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 84,
+              "recess_mm": 121,
+              "gap_mm": 15,
+              "cover_mm": 0,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042,
+              "door_frame": {
+                "visible_mm": 85,
+                "uf": 1.41
+              }
+            },
+            "jamb/F-20": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 134,
+              "gap_mm": 12,
+              "cover_mm": 14,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.042
+            }
+          },
+          "rafts": {
+            "BP01@1": {
+              "row": 14,
+              "drop_mm": 150,
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true
+            }
+          }
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "notes": "Fiktive Gründungsplatte F2 mit Gelände 150 mm unter dem Fertigfußboden. Grundwasser ohne Strömung. Die Montageangaben sind Annahmen. / Platea F2 ipotetica con terreno 150 mm sotto il pavimento finito. Falda senza moto. Dati di posa di esempio.",
+      "types": {
+        "BP01@1": 11
+      },
+      "gauge": {
+        "foundation": "raft"
+      },
+      "north_confirmed": true,
+      "fields": {
+        "calc boden-terr(det)!G6": 2,
+        "calc boden-terr(det)!G7": 2,
+        "calc boden-terr(det)!E14": 2,
+        "calc boden-terr(det)!F14": 0.08,
+        "calc boden-terr(det)!G14": 0.8,
+        "calc boden-terr(det)!G9": 40,
+        "calc boden-terr(det)!G10": 0
+      },
+      "audit": {
+        "joints": {
+          "conservative": false,
+          "installation": {
+            "head": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 94,
+              "gap_mm": 12,
+              "cover_mm": 32,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033
+            },
+            "jamb": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 94,
+              "gap_mm": 12,
+              "cover_mm": 32,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033
+            },
+            "sill": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 94,
+              "gap_mm": 12,
+              "cover_mm": 0,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033
+            },
+            "door_head": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 84,
+              "recess_mm": 94,
+              "gap_mm": 15,
+              "cover_mm": 32,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033,
+              "door_frame": {
+                "visible_mm": 85,
+                "uf": 1.41
+              }
+            },
+            "door_jamb": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 84,
+              "recess_mm": 94,
+              "gap_mm": 15,
+              "cover_mm": 32,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033,
+              "door_frame": {
+                "visible_mm": 85,
+                "uf": 1.41
+              }
+            },
+            "threshold": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 84,
+              "recess_mm": 94,
+              "gap_mm": 15,
+              "cover_mm": 0,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033,
+              "door_frame": {
+                "visible_mm": 85,
+                "uf": 1.41
+              }
+            },
+            "jamb/F-20": {
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true,
+              "depth_mm": 80,
+              "recess_mm": 134,
+              "gap_mm": 12,
+              "cover_mm": 32,
+              "gap_lambda": 0.04,
+              "lining_lambda": 0.033
+            }
+          },
+          "rafts": {
+            "BP01@1": {
+              "row": 14,
+              "drop_mm": 150,
+              "source": "Beispiel Haus am Hof / Esempio Casa al maso",
+              "assumed": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

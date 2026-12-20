@@ -1,0 +1,24 @@
+{
+  "format": "KIONOV.buildingphysics/BZ-Pilot/1",
+  "context": {
+    "caseId": "BZ-HOF-B",
+    "country": "IT",
+    "region": "Südtirol / Alto Adige",
+    "town": "Bozen / Bolzano",
+    "use": "residential",
+    "work": "new",
+    "asOf": "2026-12-12",
+    "plan": "KIONOV-MUSTER-HOF",
+    "sheet": "A-101",
+    "revision": "A",
+    "sha256": "e34d85fdcdd1c3ce9a7c086ebc6d554961328655364afda8fe64f95069edfc9b",
+    "opening": "item/21",
+    "host": "item/5",
+    "room": "room/0/5-6-8-11/1"
+  },
+  "widthMm": 2200,
+  "sillMm": 850,
+  "targetMs": 650,
+  "sampleMs": null,
+  "notes": {}
+}

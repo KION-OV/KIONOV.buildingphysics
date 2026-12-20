@@ -1,0 +1,11 @@
+material_group;area_m2;values;alpha_63Hz;alpha_125Hz;alpha_250Hz;alpha_500Hz;alpha_1000Hz;alpha_2000Hz;alpha_4000Hz;alpha_8000Hz;scattering
+stone (walls, piers, vaults, floor);1598,4;calibrated;0,078;0,047;0,053;0,052;0,049;0,059;0,076;0,109;0,3
+stone (walls, piers, vaults, floor);1598,4;initial (historical lime plaster);;0,1;0,17;0,23;0,29;0,32;0,32;;
+glass / windows;221,8;calibrated;0,16;0,123;0,064;0,051;0,093;0,015;0,03;0,038;0,1
+glass / windows;221,8;initial;;0,13;0,12;0,08;0,07;0,06;0,04;;
+pews, wood, unupholstered;46,9;calibrated;0,065;0,039;0,052;0,092;0,113;0,305;0,318;0,049;0,1
+pews, wood, unupholstered;46,9;initial;;0,1;0,15;0,18;0,2;0,2;0,2;;
+wooden doors;39,3;calibrated;0,135;0,191;0,099;0,061;0,05;0,134;0,102;0,235;0,2
+metal doors;16,2;calibrated;0,009;0,088;0,301;0,711;0,103;0,011;0,034;0,007;0,01
+paintings;10,8;calibrated;0,036;0,014;0,007;0,032;0,143;0,384;0,74;0,125;0,1
+audience on the pews, seated, 1.5 persons/m2 (occupied runs only);46,9;occupied state;0,1;0,14;0,23;0,46;0,67;0,76;0,8;0,8;0,6

@@ -1,0 +1,50 @@
+{
+  "code": "AT",
+  "edition": "AT-0.1.0",
+  "title": [
+    "Österreich",
+    "Austria"
+  ],
+  "levels": [
+    [
+      "Nationale Grundlagen",
+      "Riferimenti nazionali"
+    ],
+    [
+      "Bundesland",
+      "Land"
+    ],
+    [
+      "Technische Regeln",
+      "Regole tecniche"
+    ]
+  ],
+  "areas": [
+    "Burgenland",
+    "Kärnten",
+    "Niederösterreich",
+    "Oberösterreich",
+    "Salzburg",
+    "Steiermark",
+    "Tirol",
+    "Vorarlberg",
+    "Wien"
+  ],
+  "subjects": [
+    "THERMAL",
+    "BRIDGE",
+    "MOISTURE",
+    "ENERGY",
+    "SUMMER",
+    "VENT",
+    "LIGHT",
+    "RT",
+    "AIR",
+    "IMPACT",
+    "HVAC",
+    "NOISE",
+    "GLAZING"
+  ],
+  "status": "unreviewed",
+  "approved": []
+}

@@ -1,0 +1,1027 @@
+{
+  "schema": "KIONOV.library/2",
+  "hz": [
+    63,
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "materials": {
+    "HAM0": {
+      "name": "Keramischer Ziegel Belgien",
+      "role": "OpenHAM",
+      "source": "https://github.com/ghorwin/OpenHAM/tree/fd0c49cd5512c82b906ee93c4faa44025e7858c7/data/examples/steady_state/materials/CeramicBrick_513.m6",
+      "rho": 1952.21,
+      "cp": 862.624,
+      "mu": 19.368,
+      "lambda": 0.960833
+    },
+    "HAM1": {
+      "name": "Klimaplatte (bis 2001)",
+      "role": "OpenHAM",
+      "source": "https://github.com/ghorwin/OpenHAM/tree/fd0c49cd5512c82b906ee93c4faa44025e7858c7/data/examples/steady_state/materials/CalsithermCalciumsilikatHamstad_571.m6",
+      "rho": 270.137,
+      "cp": 1157.88,
+      "mu": 3.84795,
+      "lambda": 0.06895
+    },
+    "HAM2": {
+      "name": "Wärmedämmunterputz",
+      "role": "OpenHAM",
+      "source": "https://github.com/ghorwin/OpenHAM/tree/fd0c49cd5512c82b906ee93c4faa44025e7858c7/data/examples/steady_state/materials/TrassMineralInsulationPlaster_251.m6",
+      "rho": 610,
+      "cp": 1000,
+      "mu": 6.9,
+      "lambda": 0.1
+    },
+    "FI-A2": {
+      "name": "FI A2 · Runkoleijona 25 mm · Mittel · Labor",
+      "role": "Wood_fibreboard_25mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A2 · Mittel · aadbdb5c59bd514b",
+      "rho": 280,
+      "cp": 1500,
+      "mu": 4.6,
+      "lambda": 0.0499
+    },
+    "FI-A3": {
+      "name": "FI A3 · Isover RKL, 30 mm · Mittel · Labor",
+      "role": "Glass_wool_board_30mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A3 · Mittel · 3cdc0161d8e72a61",
+      "rho": 73,
+      "cp": 850,
+      "mu": 1.4,
+      "lambda": 0.0305
+    },
+    "FI-A4": {
+      "name": "FI A4 · Isover RKL-EJ, 25 mm · Mittel · Labor",
+      "role": "Glass_wool_board_25mm_+_weather._memb.",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A4 · Mittel · 09ee319d7a63ca66",
+      "rho": 104,
+      "cp": 850,
+      "mu": 1.8,
+      "lambda": 0.0311
+    },
+    "FI-A5": {
+      "name": "FI A5 · Runkolevy TSL, 30 mm · Mittel · Labor",
+      "role": "Rock_wool_board_30mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A5 · Mittel · 243d28dfe2ac00f5",
+      "rho": 92,
+      "cp": 850,
+      "mu": 1.5,
+      "lambda": 0.0318
+    },
+    "FI-A6": {
+      "name": "FI A6 · Isorunkolevy IRL, 30 mm · Mittel · Labor",
+      "role": "Rock_wool_board_30mm_+_weather._memb.",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A6 · Mittel · dc81ea2cd8020b9c",
+      "rho": 120,
+      "cp": 850,
+      "mu": 1.7,
+      "lambda": 0.0326
+    },
+    "FI-D2": {
+      "name": "FI D2 · Isolevy IL, 50 mm · Mittel · Labor",
+      "role": "Rock_wool_50mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D2 · Mittel · eb1ba50453fd34c2",
+      "rho": 37,
+      "cp": 850,
+      "mu": 1.2,
+      "lambda": 0.0336
+    },
+    "FI-D3": {
+      "name": "FI D3 · Vital, 50 mm · Mittel · Labor",
+      "role": "Cellulose_batt_insulation_50mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D3 · Mittel · 1d0c855687e42f66",
+      "rho": 51,
+      "cp": 2000,
+      "mu": 1.3,
+      "lambda": 0.03655
+    },
+    "FI-D5": {
+      "name": "FI D5 · Flaxlin T3 , 50 mm · Mittel · Labor",
+      "role": "Flax_insulation_50mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D5 · Mittel · 335a667e4d946467",
+      "rho": 39,
+      "cp": 2000,
+      "mu": 1.4,
+      "lambda": 0.0352
+    },
+    "FI-D6": {
+      "name": "FI D6 · Sawdust, 50 mm (180 kg/m3) · Mittel · Labor",
+      "role": "Sawdust_50mm_(loose)",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D6 · Mittel · 0ee50cf93687e536",
+      "rho": 168,
+      "cp": 2500,
+      "mu": 2.1,
+      "lambda": 0.054682
+    },
+    "FI-D7": {
+      "name": "FI D7 · Wood shavings, 50 mm (140 kg/m3) · Mittel · Labor",
+      "role": "Chipping_50mm_(loose)",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D7 · Mittel · f48339f114446c38",
+      "rho": 130,
+      "cp": 2500,
+      "mu": 2.5,
+      "lambda": 0.0525
+    },
+    "FI-A2-ADS": {
+      "name": "FI A2 · Runkoleijona 25 mm · Aufnahme · Labor",
+      "role": "Wood_fibreboard_25mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A2 · Aufnahme · af9b046bf011ed3b",
+      "rho": 280,
+      "cp": 1500,
+      "mu": 4.6,
+      "lambda": 0.0499
+    },
+    "FI-A2-DES": {
+      "name": "FI A2 · Runkoleijona 25 mm · Abgabe · Labor",
+      "role": "Wood_fibreboard_25mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A2 · Abgabe · f59a828a4a8a1d00",
+      "rho": 280,
+      "cp": 1500,
+      "mu": 4.6,
+      "lambda": 0.0499
+    },
+    "FI-A3-ADS": {
+      "name": "FI A3 · Isover RKL, 30 mm · Aufnahme · Labor",
+      "role": "Glass_wool_board_30mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A3 · Aufnahme · 5f59121bc7e00e6a",
+      "rho": 73,
+      "cp": 850,
+      "mu": 1.4,
+      "lambda": 0.0305
+    },
+    "FI-A3-DES": {
+      "name": "FI A3 · Isover RKL, 30 mm · Abgabe · Labor",
+      "role": "Glass_wool_board_30mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A3 · Abgabe · 5a1496a99de135db",
+      "rho": 73,
+      "cp": 850,
+      "mu": 1.4,
+      "lambda": 0.0305
+    },
+    "FI-A4-ADS": {
+      "name": "FI A4 · Isover RKL-EJ, 25 mm · Aufnahme · Labor",
+      "role": "Glass_wool_board_25mm_+_weather._memb.",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A4 · Aufnahme · a600f430a6485b65",
+      "rho": 104,
+      "cp": 850,
+      "mu": 1.8,
+      "lambda": 0.0311
+    },
+    "FI-A4-DES": {
+      "name": "FI A4 · Isover RKL-EJ, 25 mm · Abgabe · Labor",
+      "role": "Glass_wool_board_25mm_+_weather._memb.",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A4 · Abgabe · 140f6db01b8038f5",
+      "rho": 104,
+      "cp": 850,
+      "mu": 1.8,
+      "lambda": 0.0311
+    },
+    "FI-A5-ADS": {
+      "name": "FI A5 · Runkolevy TSL, 30 mm · Aufnahme · Labor",
+      "role": "Rock_wool_board_30mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A5 · Aufnahme · 16b2d61358fb5621",
+      "rho": 92,
+      "cp": 850,
+      "mu": 1.5,
+      "lambda": 0.0318
+    },
+    "FI-A5-DES": {
+      "name": "FI A5 · Runkolevy TSL, 30 mm · Abgabe · Labor",
+      "role": "Rock_wool_board_30mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A5 · Abgabe · e7f3403537d7bac9",
+      "rho": 92,
+      "cp": 850,
+      "mu": 1.5,
+      "lambda": 0.0318
+    },
+    "FI-A6-ADS": {
+      "name": "FI A6 · Isorunkolevy IRL, 30 mm · Aufnahme · Labor",
+      "role": "Rock_wool_board_30mm_+_weather._memb.",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A6 · Aufnahme · 5dc9445b367e01ae",
+      "rho": 120,
+      "cp": 850,
+      "mu": 1.7,
+      "lambda": 0.0326
+    },
+    "FI-A6-DES": {
+      "name": "FI A6 · Isorunkolevy IRL, 30 mm · Abgabe · Labor",
+      "role": "Rock_wool_board_30mm_+_weather._memb.",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI A6 · Abgabe · cef688bc2ba4534b",
+      "rho": 120,
+      "cp": 850,
+      "mu": 1.7,
+      "lambda": 0.0326
+    },
+    "FI-D2-ADS": {
+      "name": "FI D2 · Isolevy IL, 50 mm · Aufnahme · Labor",
+      "role": "Rock_wool_50mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D2 · Aufnahme · e1101dfb46ec71e8",
+      "rho": 37,
+      "cp": 850,
+      "mu": 1.2,
+      "lambda": 0.0336
+    },
+    "FI-D2-DES": {
+      "name": "FI D2 · Isolevy IL, 50 mm · Abgabe · Labor",
+      "role": "Rock_wool_50mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D2 · Abgabe · 98707c8245cf4b4b",
+      "rho": 37,
+      "cp": 850,
+      "mu": 1.2,
+      "lambda": 0.0336
+    },
+    "FI-D3-ADS": {
+      "name": "FI D3 · Vital, 50 mm · Aufnahme · Labor",
+      "role": "Cellulose_batt_insulation_50mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D3 · Aufnahme · 3d468a7d3a8aa59d",
+      "rho": 51,
+      "cp": 2000,
+      "mu": 1.3,
+      "lambda": 0.03655
+    },
+    "FI-D3-DES": {
+      "name": "FI D3 · Vital, 50 mm · Abgabe · Labor",
+      "role": "Cellulose_batt_insulation_50mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D3 · Abgabe · a7e342127d26166d",
+      "rho": 51,
+      "cp": 2000,
+      "mu": 1.3,
+      "lambda": 0.03655
+    },
+    "FI-D5-ADS": {
+      "name": "FI D5 · Flaxlin T3 , 50 mm · Aufnahme · Labor",
+      "role": "Flax_insulation_50mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D5 · Aufnahme · 404b3e104a66cebf",
+      "rho": 39,
+      "cp": 2000,
+      "mu": 1.4,
+      "lambda": 0.0352
+    },
+    "FI-D5-DES": {
+      "name": "FI D5 · Flaxlin T3 , 50 mm · Abgabe · Labor",
+      "role": "Flax_insulation_50mm",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D5 · Abgabe · 86435b3906b1b764",
+      "rho": 39,
+      "cp": 2000,
+      "mu": 1.4,
+      "lambda": 0.0352
+    },
+    "FI-D6-ADS": {
+      "name": "FI D6 · Sawdust, 50 mm (180 kg/m3) · Aufnahme · Labor",
+      "role": "Sawdust_50mm_(loose)",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D6 · Aufnahme · 70203b2a6d1feb68",
+      "rho": 168,
+      "cp": 2500,
+      "mu": 2.1,
+      "lambda": 0.054682
+    },
+    "FI-D6-DES": {
+      "name": "FI D6 · Sawdust, 50 mm (180 kg/m3) · Abgabe · Labor",
+      "role": "Sawdust_50mm_(loose)",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D6 · Abgabe · 2c28d272d350b188",
+      "rho": 168,
+      "cp": 2500,
+      "mu": 2.1,
+      "lambda": 0.054682
+    },
+    "FI-D7-ADS": {
+      "name": "FI D7 · Wood shavings, 50 mm (140 kg/m3) · Aufnahme · Labor",
+      "role": "Chipping_50mm_(loose)",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D7 · Aufnahme · f480af8fce3bdfa8",
+      "rho": 130,
+      "cp": 2500,
+      "mu": 2.5,
+      "lambda": 0.0525
+    },
+    "FI-D7-DES": {
+      "name": "FI D7 · Wood shavings, 50 mm (140 kg/m3) · Abgabe · Labor",
+      "role": "Chipping_50mm_(loose)",
+      "source": "A. Mikkonen und J. Vinha, Tampere University (2025), 10.5281/zenodo.17778563, CC BY 4.0. Umgerechnet für Hygro3D. FI D7 · Abgabe · f993dd6cb3a304b4",
+      "rho": 130,
+      "cp": 2500,
+      "mu": 2.5,
+      "lambda": 0.0525
+    }
+  },
+  "components": [
+    {
+      "kind": "wall",
+      "id": "H-W1",
+      "name": "Ziegel innen gedämmt / Laterizio isolato internamente",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 300
+        },
+        {
+          "material": "HAM1",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "H-W2",
+      "name": "Ziegel und Putz / Laterizio e intonaco",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM2",
+          "mm": 20
+        },
+        {
+          "material": "HAM0",
+          "mm": 340
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "partition",
+      "id": "H-I",
+      "name": "Innenwand / Tramezzo",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 180
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "partition",
+      "id": "H-I120",
+      "name": "Innenwand / Tramezzo 120 mm",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 120
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "slab",
+      "id": "H-D",
+      "name": "Decke / Solaio",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 200
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "roof",
+      "id": "H-R",
+      "name": "Dach / Tetto",
+      "source": "Synthetischer Rechentest / Esempio sintetico · OpenHAM",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 200
+        },
+        {
+          "material": "HAM1",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "HAM-A2",
+      "name": "Labor A2 · Runkoleijona 25 mm",
+      "source": "Synthetischer Rechentest / Esempio sintetico · Tampere",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 300
+        },
+        {
+          "material": "FI-A2",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "HAM-A3",
+      "name": "Labor A3 · Isover RKL, 30 mm",
+      "source": "Synthetischer Rechentest / Esempio sintetico · Tampere",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 300
+        },
+        {
+          "material": "FI-A3",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "HAM-A4",
+      "name": "Labor A4 · Isover RKL-EJ, 25 mm",
+      "source": "Synthetischer Rechentest / Esempio sintetico · Tampere",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 300
+        },
+        {
+          "material": "FI-A4",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "HAM-A5",
+      "name": "Labor A5 · Runkolevy TSL, 30 mm",
+      "source": "Synthetischer Rechentest / Esempio sintetico · Tampere",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 300
+        },
+        {
+          "material": "FI-A5",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "HAM-A6",
+      "name": "Labor A6 · Isorunkolevy IRL, 30 mm",
+      "source": "Synthetischer Rechentest / Esempio sintetico · Tampere",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 300
+        },
+        {
+          "material": "FI-A6",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "HAM-D2",
+      "name": "Labor D2 · Isolevy IL, 50 mm",
+      "source": "Synthetischer Rechentest / Esempio sintetico · Tampere",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 300
+        },
+        {
+          "material": "FI-D2",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "HAM-D3",
+      "name": "Labor D3 · Vital, 50 mm",
+      "source": "Synthetischer Rechentest / Esempio sintetico · Tampere",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 300
+        },
+        {
+          "material": "FI-D3",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "HAM-D5",
+      "name": "Labor D5 · Flaxlin T3 , 50 mm",
+      "source": "Synthetischer Rechentest / Esempio sintetico · Tampere",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 300
+        },
+        {
+          "material": "FI-D5",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "HAM-D6",
+      "name": "Labor D6 · Sawdust, 50 mm (180 kg/m3)",
+      "source": "Synthetischer Rechentest / Esempio sintetico · Tampere",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 300
+        },
+        {
+          "material": "FI-D6",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "HAM-D7",
+      "name": "Labor D7 · Wood shavings, 50 mm (140 kg/m3)",
+      "source": "Synthetischer Rechentest / Esempio sintetico · Tampere",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 300
+        },
+        {
+          "material": "FI-D7",
+          "mm": 60
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "floor",
+      "id": "HAM-B",
+      "name": "Bodenplatte Labor / Pavimento di prova",
+      "source": "Synthetischer Rechentest / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM0",
+          "mm": 200
+        }
+      ],
+      "rsi": 0.17,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-A2-ADS",
+      "name": "Runkoleijona 25 mm · ADS",
+      "source": "Labor / Prova · Suomen Kuitulevy Oy · Profil ADS · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-A2-ADS",
+          "mm": 25
+        },
+        {
+          "material": "HAM0",
+          "mm": 335
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-A2-DES",
+      "name": "Runkoleijona 25 mm · DES",
+      "source": "Labor / Prova · Suomen Kuitulevy Oy · Profil DES · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-A2-DES",
+          "mm": 25
+        },
+        {
+          "material": "HAM0",
+          "mm": 335
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-A3-ADS",
+      "name": "Isover RKL, 30 mm · ADS",
+      "source": "Labor / Prova · Saint-Gobain Isover Oy · Profil ADS · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-A3-ADS",
+          "mm": 30
+        },
+        {
+          "material": "HAM0",
+          "mm": 330
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-A3-DES",
+      "name": "Isover RKL, 30 mm · DES",
+      "source": "Labor / Prova · Saint-Gobain Isover Oy · Profil DES · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-A3-DES",
+          "mm": 30
+        },
+        {
+          "material": "HAM0",
+          "mm": 330
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-A4-ADS",
+      "name": "Isover RKL-EJ, 25 mm · ADS",
+      "source": "Labor / Prova · Saint-Gobain Isover Oy · Profil ADS · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-A4-ADS",
+          "mm": 25
+        },
+        {
+          "material": "HAM0",
+          "mm": 335
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-A4-DES",
+      "name": "Isover RKL-EJ, 25 mm · DES",
+      "source": "Labor / Prova · Saint-Gobain Isover Oy · Profil DES · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-A4-DES",
+          "mm": 25
+        },
+        {
+          "material": "HAM0",
+          "mm": 335
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-A5-ADS",
+      "name": "Runkolevy TSL, 30 mm · ADS",
+      "source": "Labor / Prova · Paroc Oy · Profil ADS · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-A5-ADS",
+          "mm": 30
+        },
+        {
+          "material": "HAM0",
+          "mm": 330
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-A5-DES",
+      "name": "Runkolevy TSL, 30 mm · DES",
+      "source": "Labor / Prova · Paroc Oy · Profil DES · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-A5-DES",
+          "mm": 30
+        },
+        {
+          "material": "HAM0",
+          "mm": 330
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-A6-ADS",
+      "name": "Isorunkolevy IRL, 30 mm · ADS",
+      "source": "Labor / Prova · Paroc Oy · Profil ADS · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-A6-ADS",
+          "mm": 30
+        },
+        {
+          "material": "HAM0",
+          "mm": 330
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-A6-DES",
+      "name": "Isorunkolevy IRL, 30 mm · DES",
+      "source": "Labor / Prova · Paroc Oy · Profil DES · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-A6-DES",
+          "mm": 30
+        },
+        {
+          "material": "HAM0",
+          "mm": 330
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-D2-ADS",
+      "name": "Isolevy IL, 50 mm · ADS",
+      "source": "Labor / Prova · Paroc Oy · Profil ADS · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-D2-ADS",
+          "mm": 50
+        },
+        {
+          "material": "HAM0",
+          "mm": 310
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-D2-DES",
+      "name": "Isolevy IL, 50 mm · DES",
+      "source": "Labor / Prova · Paroc Oy · Profil DES · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-D2-DES",
+          "mm": 50
+        },
+        {
+          "material": "HAM0",
+          "mm": 310
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-D3-ADS",
+      "name": "Vital, 50 mm · ADS",
+      "source": "Labor / Prova · Aislo Oy · Profil ADS · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-D3-ADS",
+          "mm": 50
+        },
+        {
+          "material": "HAM0",
+          "mm": 310
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-D3-DES",
+      "name": "Vital, 50 mm · DES",
+      "source": "Labor / Prova · Aislo Oy · Profil DES · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-D3-DES",
+          "mm": 50
+        },
+        {
+          "material": "HAM0",
+          "mm": 310
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-D5-ADS",
+      "name": "Flaxlin T3 , 50 mm · ADS",
+      "source": "Labor / Prova · Flaxlin Oy · Profil ADS · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-D5-ADS",
+          "mm": 50
+        },
+        {
+          "material": "HAM0",
+          "mm": 310
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-D5-DES",
+      "name": "Flaxlin T3 , 50 mm · DES",
+      "source": "Labor / Prova · Flaxlin Oy · Profil DES · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-D5-DES",
+          "mm": 50
+        },
+        {
+          "material": "HAM0",
+          "mm": 310
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-D6-ADS",
+      "name": "Sawdust, 50 mm (180 kg/m3) · ADS",
+      "source": "Labor / Prova · Koskisen Oy · Profil ADS · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-D6-ADS",
+          "mm": 50
+        },
+        {
+          "material": "HAM0",
+          "mm": 310
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-D6-DES",
+      "name": "Sawdust, 50 mm (180 kg/m3) · DES",
+      "source": "Labor / Prova · Koskisen Oy · Profil DES · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-D6-DES",
+          "mm": 50
+        },
+        {
+          "material": "HAM0",
+          "mm": 310
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-D7-ADS",
+      "name": "Wood shavings, 50 mm (140 kg/m3) · ADS",
+      "source": "Labor / Prova · Koskisen Oy · Profil ADS · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-D7-ADS",
+          "mm": 50
+        },
+        {
+          "material": "HAM0",
+          "mm": 310
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "FI-D7-DES",
+      "name": "Wood shavings, 50 mm (140 kg/m3) · DES",
+      "source": "Labor / Prova · Koskisen Oy · Profil DES · 10.5281/zenodo.17778563",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "FI-D7-DES",
+          "mm": 50
+        },
+        {
+          "material": "HAM0",
+          "mm": 310
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "wall",
+      "id": "BP12-A3",
+      "name": "D02 · Versuch / Prova · 360 mm",
+      "source": "Test / Prova · OpenHAM + Tampere A3",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "HAM2",
+          "mm": 10
+        },
+        {
+          "material": "FI-A3",
+          "mm": 150
+        },
+        {
+          "material": "HAM0",
+          "mm": 185
+        },
+        {
+          "material": "HAM2",
+          "mm": 15
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    }
+  ]
+}

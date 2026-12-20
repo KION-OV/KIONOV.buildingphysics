@@ -1,0 +1,217 @@
+{
+  "version": "1.3.7",
+  "project": "DEMO-HUELLE-6",
+  "variants": {
+    "A": {
+      "example": true,
+      "north_confirmed": true,
+      "surfaces_confirmed": true,
+      "gauge": {
+        "foundation": "raft",
+        "roof_depth_mm": 360
+      },
+      "fields": {
+        "Heizanlagen - Riscaldamento!L7": 7
+      },
+      "dormers": {
+        "total": 2,
+        "all_confirmed": true,
+        "items": [
+          {
+            "room": "room/1/37-42-43-45/1",
+            "points": [
+              {
+                "x": 1.3,
+                "y": 0.85
+              },
+              {
+                "x": 3.7,
+                "y": 0.85
+              },
+              {
+                "x": 3.7,
+                "y": 2.25
+              },
+              {
+                "x": 1.3,
+                "y": 2.25
+              }
+            ],
+            "sides": [
+              0.152,
+              0.152
+            ],
+            "junction": true,
+            "windows": [
+              {
+                "width": 1.2,
+                "height": 1.05,
+                "protected": true,
+                "declaration": {
+                  "leaves": 2,
+                  "glass_m2": 0.88,
+                  "source": "Beispiel-A-DG-1"
+                }
+              }
+            ],
+            "confirmed": true,
+            "reference": "Beispiel. U der Seiten wie die Dachfläche angenommen. Anschluss und Verschattung noch am Bau zu belegen."
+          },
+          {
+            "room": "room/1/41-42-44-48/1",
+            "points": [
+              {
+                "x": 1.8,
+                "y": 5.1
+              },
+              {
+                "x": 4,
+                "y": 5.1
+              },
+              {
+                "x": 4,
+                "y": 7
+              },
+              {
+                "x": 1.8,
+                "y": 7
+              }
+            ],
+            "sides": [
+              0.152,
+              0.152
+            ],
+            "junction": true,
+            "windows": [
+              {
+                "width": 1.2,
+                "height": 1.05,
+                "protected": false
+              }
+            ],
+            "confirmed": true,
+            "reference": "Beispiel. U der Seiten wie die Dachfläche angenommen. Anschluss und Verschattung noch am Bau zu belegen."
+          }
+        ]
+      },
+      "notes": "Satteldach mit 35 Grad Neigung und zwei angenommenen Dachgauben. A.9 als Prüfbeispiel. Fußbodenheizung wegen der höheren Räume angenommen.",
+      "audit": {
+        "light_rooms": {
+          "room/1/37-42-43-45/1": {
+            "usage": "living"
+          }
+        }
+      }
+    },
+    "B": {
+      "example": true,
+      "north_confirmed": true,
+      "surfaces_confirmed": true,
+      "gauge": {
+        "foundation": "raft",
+        "roof_depth_mm": 360
+      },
+      "fields": {
+        "Heizanlagen - Riscaldamento!L7": 7
+      },
+      "dormers": {
+        "total": 2,
+        "all_confirmed": true,
+        "items": [
+          {
+            "room": "room/1/37-42-43-45/1",
+            "points": [
+              {
+                "x": 1.2,
+                "y": 0.65
+              },
+              {
+                "x": 3,
+                "y": 0.65
+              },
+              {
+                "x": 3,
+                "y": 2.75
+              },
+              {
+                "x": 1.2,
+                "y": 2.75
+              }
+            ],
+            "sides": [
+              0.14
+            ],
+            "junction": true,
+            "windows": [
+              {
+                "width": 1.2,
+                "height": 1.05,
+                "protected": true,
+                "declaration": {
+                  "leaves": 2,
+                  "glass_m2": 0.88,
+                  "source": "Beispiel-B-DG-1"
+                }
+              },
+              {
+                "width": 0.5,
+                "height": 0.8,
+                "plan_deg": 0,
+                "protected": false,
+                "declaration": {
+                  "leaves": 1,
+                  "glass_m2": 0.27,
+                  "source": "Beispiel-B-DG-2"
+                }
+              }
+            ],
+            "confirmed": true,
+            "reference": "Beispiel. U der Seiten wie die Dachfläche angenommen. Anschluss und Verschattung noch am Bau zu belegen."
+          },
+          {
+            "room": "room/1/39-40-41-42-43-44-46-48/1",
+            "points": [
+              {
+                "x": 8.35,
+                "y": 3.8
+              },
+              {
+                "x": 9.95,
+                "y": 3.8
+              },
+              {
+                "x": 9.95,
+                "y": 6.3
+              },
+              {
+                "x": 8.35,
+                "y": 6.3
+              }
+            ],
+            "sides": [
+              0.14
+            ],
+            "junction": true,
+            "windows": [
+              {
+                "width": 1.2,
+                "height": 1.05,
+                "protected": true
+              }
+            ],
+            "confirmed": true,
+            "reference": "Beispiel. U der Seiten wie die Dachfläche angenommen. Anschluss und Verschattung noch am Bau zu belegen."
+          }
+        ]
+      },
+      "notes": "Satteldach mit 35 Grad Neigung und zwei angenommenen Dachgauben. A.9 als Prüfbeispiel. Fußbodenheizung wegen der höheren Räume angenommen.",
+      "audit": {
+        "light_rooms": {
+          "room/1/37-42-43-45/1": {
+            "usage": "living"
+          }
+        }
+      }
+    }
+  }
+}

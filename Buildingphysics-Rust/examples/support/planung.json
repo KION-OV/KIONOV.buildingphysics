@@ -1,0 +1,141 @@
+{
+  "legal": {
+    "application": "2026-12-10",
+    "intervention": "new"
+  },
+  "measures": {
+    "apartments": 1,
+    "parking": 3,
+    "chargers": 1,
+    "vent_max": 300,
+    "vent_ref": 210
+  },
+  "automation": {
+    "room_control": true,
+    "monitoring": true,
+    "optimization": true,
+    "demand_response": false
+  },
+  "mobility": {
+    "location": "inside",
+    "wired": 2,
+    "conduit": 1,
+    "bicycle": 4,
+    "public_body": false
+  },
+  "generators": {
+    "units": {
+      "WP-H": {
+        "stage": "installed",
+        "source": "raw",
+        "title": "Beispiel 8 kW / Esempio 8 kW",
+        "reference": "Annahme ohne Bericht, Ansatz 70 % / Ipotesi senza rapporto, valori al 70 %",
+        "rated": 8,
+        "sink": "water",
+        "fan": true,
+        "variable_compressor": true,
+        "cools": false
+      }
+    }
+  },
+  "supply": {
+    "scope": "building",
+    "central": true,
+    "floors": 2,
+    "meter_count": 1,
+    "load_control": true,
+    "sensor_north": true,
+    "schedule": true,
+    "weekly": true,
+    "local": true,
+    "humidistat": true,
+    "pipes": {
+      "heat": {
+        "stage": "installed",
+        "present": true,
+        "all_pipes": true,
+        "balanced": true
+      },
+      "cool": {
+        "stage": "installed",
+        "present": true,
+        "all_pipes": true,
+        "balanced": true
+      },
+      "water": {
+        "stage": "installed",
+        "present": true,
+        "all_pipes": true,
+        "balanced": true
+      }
+    }
+  },
+  "mechanical": {
+    "equipped": 1,
+    "all_building": true,
+    "devices": {
+      "1": {
+        "kind": "central",
+        "stage": "installed",
+        "source": "default_values",
+        "enthalpy": false,
+        "hours": "normal",
+        "gross_flow": 160,
+        "levels": 3,
+        "panel": true,
+        "automatic": true,
+        "balanced": true,
+        "away": 90
+      }
+    }
+  },
+  "moisture": {
+    "interior": "normal",
+    "source": "Musterannahme mit Standortdaten aus ProCasaClima / Ipotesi con dati locali da ProCasaClima",
+    "elements": {
+      "AW01@1": {
+        "system": "etics",
+        "affected": true,
+        "calculate": true,
+        "applicable": true
+      },
+      "AW02@1": {
+        "system": "core",
+        "affected": true,
+        "calculate": true,
+        "applicable": false
+      },
+      "AW03@1": {
+        "system": "etics",
+        "affected": true,
+        "calculate": true,
+        "applicable": true
+      },
+      "AW05@1": {
+        "system": "core",
+        "affected": true,
+        "calculate": true,
+        "applicable": false
+      }
+    }
+  },
+  "renewables": {
+    "method": "model",
+    "joule": false,
+    "reference": "Entwurf ohne Bilanzfreigabe. Hilfsstrom Lüftung separat. / Progetto non convalidato. Ausiliari VMC separati.",
+    "grid": false,
+    "passive": false,
+    "allocation": {
+      "ventilation": {
+        "heating": 0,
+        "cooling": 0,
+        "water": 0
+      },
+      "solar": {
+        "heating": 0,
+        "cooling": 0,
+        "water": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+[workspace]
+
+[package]
+publish = false
+license = "AGPL-3.0-only"
+repository = "https://github.com/KION-OV/KIONOV.buildingphysics"
+name = "hygro3d"
+version = "0.2.0"
+edition = "2024"
+
+[features]
+default = []
+desktop = []
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+csv = "1"
+chrono = { version = "0.4", features = ["serde"] }
+
+[profile.release]
+opt-level = 2
+strip = true

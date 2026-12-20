@@ -1,0 +1,962 @@
+{
+  "schema": "KIONOV.library/2",
+  "hz": [
+    63,
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000
+  ],
+  "materials": {
+    "A": {
+      "name": "Außenputz / Intonaco esterno",
+      "role": "EXTERIOR_RENDER",
+      "lambda": 0.8,
+      "rho": 1700,
+      "cp": 850,
+      "mu": 18,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": null
+    },
+    "M": {
+      "name": "Mineralwolle / Lana minerale",
+      "role": "MINERAL_WOOL",
+      "lambda": 0.036,
+      "rho": 65,
+      "cp": 840,
+      "mu": 1,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": null
+    },
+    "H": {
+      "name": "Holzfaser / Fibra di legno",
+      "role": "WOOD_FIBRE",
+      "lambda": 0.042,
+      "rho": 150,
+      "cp": 2100,
+      "mu": 3,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": null
+    },
+    "Z": {
+      "name": "Ziegel / Laterizio",
+      "role": "MASONRY",
+      "lambda": 0.42,
+      "rho": 1100,
+      "cp": 900,
+      "mu": 10,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": null
+    },
+    "B": {
+      "name": "Stahlbeton / Calcestruzzo armato",
+      "role": "REINFORCED_CONCRETE",
+      "lambda": 2.2,
+      "rho": 2400,
+      "cp": 1000,
+      "mu": 90,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": null
+    },
+    "C": {
+      "name": "Brettsperrholz / X-Lam",
+      "role": "CLT",
+      "lambda": 0.13,
+      "rho": 480,
+      "cp": 1600,
+      "mu": 45,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": null
+    },
+    "I": {
+      "name": "Innenputz / Intonaco interno",
+      "role": "INTERIOR_PLASTER",
+      "lambda": 0.7,
+      "rho": 1400,
+      "cp": 950,
+      "mu": 10,
+      "source": "Beispiel · synthetisch / Esempio sintetico",
+      "alpha": [
+        0.03,
+        0.04,
+        0.05,
+        0.06,
+        0.07,
+        0.07,
+        0.09
+      ]
+    },
+    "K": {
+      "name": "Kalkputz / Intonaco di calce",
+      "role": "RENDER",
+      "lambda": 0.71,
+      "rho": 1480,
+      "cp": 915,
+      "mu": 9,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": [
+        0.04,
+        0.04,
+        0.05,
+        0.06,
+        0.07,
+        0.07,
+        0.08
+      ]
+    },
+    "P": {
+      "name": "Gipsfaser / Gessofibra",
+      "role": "BOARD",
+      "lambda": 0.31,
+      "rho": 1080,
+      "cp": 1100,
+      "mu": 11,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": [
+        0.09,
+        0.09,
+        0.08,
+        0.07,
+        0.07,
+        0.06,
+        0.06
+      ]
+    },
+    "S": {
+      "name": "Estrich / Massetto",
+      "role": "SCREED",
+      "lambda": 1.4,
+      "rho": 1950,
+      "cp": 900,
+      "mu": 20,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": null
+    },
+    "L": {
+      "name": "Trittschalllage / Materassino acustico",
+      "role": "RESILIENT",
+      "lambda": 0.04,
+      "rho": 120,
+      "cp": 1100,
+      "mu": 2,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": null
+    },
+    "T": {
+      "name": "Konstruktionsholz / Legno strutturale",
+      "role": "WOOD",
+      "lambda": 0.13,
+      "rho": 465,
+      "cp": 1600,
+      "mu": 38,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": [
+        0.12,
+        0.11,
+        0.08,
+        0.08,
+        0.08,
+        0.09,
+        0.1
+      ]
+    },
+    "X": {
+      "name": "Druckfeste Dämmung / Isolante rigido",
+      "role": "INSULATION",
+      "lambda": 0.035,
+      "rho": 42,
+      "cp": 1450,
+      "mu": 90,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": null
+    },
+    "D": {
+      "name": "Abdichtung / Impermeabilizzazione",
+      "role": "MEMBRANE",
+      "lambda": 0.2,
+      "rho": 1100,
+      "cp": 1500,
+      "mu": 30000,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": null
+    },
+    "V": {
+      "name": "Dampfbremse / Freno al vapore",
+      "role": "MEMBRANE",
+      "lambda": 0.25,
+      "rho": 860,
+      "cp": 1300,
+      "mu": 80000,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": null
+    },
+    "O": {
+      "name": "Holzwerkstoff / Pannello di legno",
+      "role": "BOARD",
+      "lambda": 0.135,
+      "rho": 580,
+      "cp": 1700,
+      "mu": 75,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": null
+    },
+    "R": {
+      "name": "Kies / Ghiaia",
+      "role": "COVERING",
+      "lambda": 1.6,
+      "rho": 1800,
+      "cp": 920,
+      "mu": 12,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": null
+    },
+    "F": {
+      "name": "Parkett / Parquet",
+      "role": "FLOORING",
+      "lambda": 0.17,
+      "rho": 680,
+      "cp": 1650,
+      "mu": 41,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": [
+        0.06,
+        0.07,
+        0.08,
+        0.09,
+        0.08,
+        0.08,
+        0.1
+      ]
+    },
+    "E": {
+      "name": "Keramik / Ceramica",
+      "role": "FLOORING",
+      "lambda": 1.1,
+      "rho": 2200,
+      "cp": 875,
+      "mu": 60,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": [
+        0.02,
+        0.02,
+        0.02,
+        0.03,
+        0.03,
+        0.03,
+        0.04
+      ]
+    },
+    "Y": {
+      "name": "Kalksandstein / Silicato di calcio",
+      "role": "MASONRY",
+      "lambda": 0.98,
+      "rho": 1800,
+      "cp": 915,
+      "mu": 18,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "alpha": null
+    }
+  },
+  "components": [
+    {
+      "kind": "wall",
+      "id": "AW01",
+      "name": "Ziegel mit Dämmung / Laterizio isolato",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "A",
+          "mm": 10
+        },
+        {
+          "material": "M",
+          "mm": 160
+        },
+        {
+          "material": "Z",
+          "mm": 175
+        },
+        {
+          "material": "I",
+          "mm": 15
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04,
+      "r_db": [
+        28,
+        34,
+        40,
+        47,
+        51,
+        55,
+        59
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico"
+    },
+    {
+      "kind": "wall",
+      "id": "AW02",
+      "name": "Holzrahmen / Telaio in legno",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "K",
+          "mm": 8
+        },
+        {
+          "material": "H",
+          "mm": 60
+        },
+        {
+          "material": "O",
+          "mm": 16
+        },
+        {
+          "material": "M",
+          "mm": 200,
+          "parallel": {
+            "material": "T",
+            "fraction": 0.14
+          }
+        },
+        {
+          "material": "V",
+          "mm": 0.2
+        },
+        {
+          "material": "T",
+          "mm": 38.8
+        },
+        {
+          "material": "P",
+          "mm": 12
+        },
+        {
+          "material": "P",
+          "mm": 12
+        },
+        {
+          "material": "P",
+          "mm": 13
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04,
+      "r_db": [
+        19,
+        27,
+        34,
+        40,
+        46,
+        49,
+        53
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico"
+    },
+    {
+      "kind": "wall",
+      "id": "AW03",
+      "name": "Beton mit Dämmung / Calcestruzzo isolato",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "A",
+          "mm": 10
+        },
+        {
+          "material": "X",
+          "mm": 135
+        },
+        {
+          "material": "B",
+          "mm": 200
+        },
+        {
+          "material": "K",
+          "mm": 15
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04,
+      "r_db": [
+        32,
+        38,
+        46,
+        54,
+        58,
+        60,
+        63
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico"
+    },
+    {
+      "kind": "wall",
+      "id": "AW04",
+      "name": "Massivholz / Legno massiccio",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "K",
+          "mm": 8
+        },
+        {
+          "material": "H",
+          "mm": 160
+        },
+        {
+          "material": "C",
+          "mm": 120
+        },
+        {
+          "material": "P",
+          "mm": 12
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04,
+      "r_db": [
+        22,
+        28,
+        31,
+        37,
+        42,
+        46,
+        50
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico"
+    },
+    {
+      "kind": "wall",
+      "id": "AW05",
+      "name": "Holzrahmen mit Installationsebene / Telaio in legno con vano tecnico",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "K",
+          "mm": 8
+        },
+        {
+          "material": "H",
+          "mm": 60
+        },
+        {
+          "material": "O",
+          "mm": 16
+        },
+        {
+          "material": "M",
+          "mm": 200,
+          "parallel": {
+            "material": "T",
+            "fraction": 0.14
+          }
+        },
+        {
+          "material": "V",
+          "mm": 0.2
+        },
+        {
+          "material": "M",
+          "mm": 38.8,
+          "parallel": {
+            "material": "T",
+            "fraction": 0.1
+          }
+        },
+        {
+          "material": "P",
+          "mm": 12
+        },
+        {
+          "material": "P",
+          "mm": 12
+        },
+        {
+          "material": "P",
+          "mm": 13
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.04
+    },
+    {
+      "kind": "partition",
+      "id": "IW01",
+      "name": "Trockenbau / A secco",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "P",
+          "mm": 12.5
+        },
+        {
+          "material": "P",
+          "mm": 12.5
+        },
+        {
+          "material": "M",
+          "mm": 70,
+          "parallel": {
+            "material": "T",
+            "fraction": 0.1
+          }
+        },
+        {
+          "material": "P",
+          "mm": 12.5
+        },
+        {
+          "material": "P",
+          "mm": 12.5
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.13,
+      "r_db": [
+        17,
+        23,
+        29,
+        39,
+        49,
+        55,
+        54
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico"
+    },
+    {
+      "kind": "partition",
+      "id": "IW02",
+      "name": "Massivwand / Muratura",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "K",
+          "mm": 10
+        },
+        {
+          "material": "Y",
+          "mm": 100
+        },
+        {
+          "material": "K",
+          "mm": 10
+        }
+      ],
+      "rsi": 0.13,
+      "rse": 0.13,
+      "r_db": [
+        24,
+        28,
+        34,
+        40,
+        44,
+        48,
+        50
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico"
+    },
+    {
+      "kind": "slab",
+      "id": "GD01",
+      "name": "Betondecke mit Parkett / Solaio con parquet",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "F",
+          "mm": 15
+        },
+        {
+          "material": "S",
+          "mm": 60
+        },
+        {
+          "material": "L",
+          "mm": 30
+        },
+        {
+          "material": "B",
+          "mm": 220
+        },
+        {
+          "material": "I",
+          "mm": 15
+        }
+      ],
+      "rsi": 0.1,
+      "rse": 0.17,
+      "ln_db": [
+        70,
+        66,
+        61,
+        55,
+        51,
+        46,
+        41
+      ],
+      "r_db": [
+        33,
+        39,
+        46,
+        52,
+        58,
+        64,
+        69
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico"
+    },
+    {
+      "kind": "slab",
+      "id": "GD02",
+      "name": "Holzdecke / Solaio in legno",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "F",
+          "mm": 15
+        },
+        {
+          "material": "S",
+          "mm": 50
+        },
+        {
+          "material": "L",
+          "mm": 20
+        },
+        {
+          "material": "O",
+          "mm": 25
+        },
+        {
+          "material": "C",
+          "mm": 140
+        },
+        {
+          "material": "M",
+          "mm": 60
+        },
+        {
+          "material": "P",
+          "mm": 15
+        }
+      ],
+      "rsi": 0.1,
+      "rse": 0.17,
+      "ln_db": [
+        78,
+        75,
+        69,
+        60,
+        55,
+        49,
+        44
+      ],
+      "r_db": [
+        20,
+        28,
+        35,
+        42,
+        48,
+        54,
+        55
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico"
+    },
+    {
+      "kind": "roof",
+      "id": "DA01",
+      "name": "Warmdach / Tetto caldo",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "R",
+          "mm": 45
+        },
+        {
+          "material": "D",
+          "mm": 5
+        },
+        {
+          "material": "X",
+          "mm": 220
+        },
+        {
+          "material": "V",
+          "mm": 1
+        },
+        {
+          "material": "B",
+          "mm": 200
+        },
+        {
+          "material": "I",
+          "mm": 15
+        }
+      ],
+      "rsi": 0.1,
+      "rse": 0.04,
+      "r_db": [
+        32,
+        39,
+        46,
+        52,
+        59,
+        61,
+        64
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico"
+    },
+    {
+      "kind": "roof",
+      "id": "DA02",
+      "name": "Sparrendach / Tetto a travi",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "D",
+          "mm": 2
+        },
+        {
+          "material": "H",
+          "mm": 75
+        },
+        {
+          "material": "O",
+          "mm": 18
+        },
+        {
+          "material": "M",
+          "mm": 220,
+          "parallel": {
+            "material": "T",
+            "fraction": 0.105
+          }
+        },
+        {
+          "material": "V",
+          "mm": 0.2
+        },
+        {
+          "material": "P",
+          "mm": 15
+        }
+      ],
+      "rsi": 0.1,
+      "rse": 0.04,
+      "r_db": [
+        19,
+        27,
+        34,
+        40,
+        46,
+        49,
+        53
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico"
+    },
+    {
+      "kind": "floor",
+      "id": "BP01",
+      "name": "Bodenplatte / Platea",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "revision": 1,
+      "layers": [
+        {
+          "material": "X",
+          "mm": 140
+        },
+        {
+          "material": "D",
+          "mm": 4
+        },
+        {
+          "material": "B",
+          "mm": 250
+        },
+        {
+          "material": "L",
+          "mm": 25
+        },
+        {
+          "material": "S",
+          "mm": 65
+        },
+        {
+          "material": "E",
+          "mm": 12
+        }
+      ],
+      "rsi": 0.17,
+      "rse": 0
+    },
+    {
+      "kind": "window",
+      "id": "FE01",
+      "name": "Dreifachglas / Triplo vetro",
+      "revision": 1,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "window": {
+        "ug": 0.61,
+        "uf": 1.05,
+        "edge_psi": 0.038,
+        "frame_mm": 95,
+        "g": 0.52,
+        "tau": 0.71
+      },
+      "r_db": [
+        19,
+        21,
+        26,
+        32,
+        36,
+        39,
+        44
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico",
+      "opening_alpha": [
+        0.1,
+        0.09,
+        0.07,
+        0.05,
+        0.04,
+        0.04,
+        0.03
+      ]
+    },
+    {
+      "kind": "window",
+      "id": "FE02",
+      "name": "Schallschutzfenster / Finestra acustica",
+      "revision": 1,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "window": {
+        "ug": 0.82,
+        "uf": 1.19,
+        "edge_psi": 0.042,
+        "frame_mm": 110,
+        "g": 0.41,
+        "tau": 0.62
+      },
+      "r_db": [
+        21,
+        25,
+        32,
+        39,
+        44,
+        48,
+        50
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico",
+      "opening_alpha": [
+        0.1,
+        0.09,
+        0.07,
+        0.05,
+        0.04,
+        0.04,
+        0.03
+      ]
+    },
+    {
+      "kind": "window",
+      "id": "FE03",
+      "name": "Sonnenschutzfenster / Controllo solare",
+      "revision": 1,
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "window": {
+        "ug": 1.1,
+        "uf": 1.33,
+        "edge_psi": 0.047,
+        "frame_mm": 81,
+        "g": 0.26,
+        "tau": 0.45
+      },
+      "r_db": [
+        16,
+        20,
+        25,
+        29,
+        34,
+        37,
+        39
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico",
+      "opening_alpha": [
+        0.1,
+        0.09,
+        0.07,
+        0.05,
+        0.04,
+        0.04,
+        0.03
+      ]
+    },
+    {
+      "id": "TE01",
+      "revision": 1,
+      "kind": "door",
+      "name": "Außentür / Porta esterna",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "ud": 1.3,
+      "r_db": [
+        20,
+        24,
+        28,
+        34,
+        36,
+        39,
+        41
+      ],
+      "opening_alpha": [
+        0.1,
+        0.08,
+        0.07,
+        0.07,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico"
+    },
+    {
+      "id": "TI01",
+      "revision": 1,
+      "kind": "door",
+      "name": "Innentür / Porta interna",
+      "source": "Synthetisches Beispiel / Esempio sintetico",
+      "ud": 2.2,
+      "r_db": [
+        13,
+        15,
+        19,
+        24,
+        25,
+        26,
+        29
+      ],
+      "opening_alpha": [
+        0.1,
+        0.08,
+        0.07,
+        0.07,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "acoustic_source": "Synthetisches Beispiel / Esempio sintetico"
+    }
+  ]
+}

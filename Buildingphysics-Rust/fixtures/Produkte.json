@@ -1,0 +1,101 @@
+[
+  {
+    "id": "GENEO-40241339-8-R1",
+    "name": "REHAU GENEO · ift 402 41339/8 R1",
+    "url": "https://www.rehau.com/downloads/488452/ift-rosenheim-geneo.pdf#page=1",
+    "values": [
+      [
+        "depth",
+        "=",
+        86,
+        "mm"
+      ],
+      [
+        "sight",
+        "=",
+        115,
+        "mm"
+      ],
+      [
+        "Uf",
+        "=",
+        0.86,
+        "W/(m² K)"
+      ]
+    ],
+    "de": "Nur geprüfte Rahmenkombination. Profilquerschnitt und Feuchtekennlinien fehlen.",
+    "it": "Solo combinazione provata. Mancano sezione del profilo e curve igrometriche.",
+    "affected": [
+      "jamb",
+      "head",
+      "sill"
+    ]
+  },
+  {
+    "id": "XT-K-M1-M10-CV35-X120-6.2",
+    "name": "Schöck Isokorb XT K · M1–M10 CV35 X120 · 6.2",
+    "url": "https://www.schoeck.com/viewfile/8697/Technische_Information_Schoeck_Isokorb_XT_fuer_Stahlbetonkonstruktionen__8697__.pdf#page=34",
+    "values": [
+      [
+        "X",
+        "=",
+        120,
+        "mm"
+      ],
+      [
+        "H",
+        "≥",
+        160,
+        "mm"
+      ],
+      [
+        "H",
+        "≤",
+        250,
+        "mm"
+      ],
+      [
+        "L",
+        "=",
+        1000,
+        "mm"
+      ]
+    ],
+    "de": "Dämmkörper und Abmessungen nach TI 02/2024 S. 34. Tragstäbe und Feuchtekennlinien fehlen.",
+    "it": "Isolante e misure secondo TI 02/2024 p. 34. Mancano barre e curve igrometriche.",
+    "affected": [
+      "balcony"
+    ]
+  },
+  {
+    "id": "EXTOSEAL-ENCORS",
+    "name": "pro clima EXTOSEAL ENCORS",
+    "url": "https://de.proclima.com/produkte/verbindungsmittel/absperrklebebaender/extoseal-encors/technische-daten",
+    "values": [
+      [
+        "d",
+        "=",
+        1.2,
+        "mm"
+      ],
+      [
+        "sd",
+        ">",
+        200,
+        "m"
+      ],
+      [
+        "m/A",
+        "=",
+        1.65,
+        "kg/m²"
+      ]
+    ],
+    "de": "Fensterbank oder Schwelle. sd ist eine Untergrenze. Verlauf und Feuchtekennlinien fehlen.",
+    "it": "Davanzale o soglia. sd è un limite inferiore. Mancano posa e curve igrometriche.",
+    "affected": [
+      "sill",
+      "threshold"
+    ]
+  }
+]
