@@ -64,26 +64,42 @@ pub(super) fn render(ui: &mut Ui, mut r: Rect, s: &Study, l: Lang, data: &CaseRe
     let year = methods::hourly(s, s.selected).is_some();
     let name = assumptions::use_name(a.use_code, l);
     let compact = r.width() < 605.;
-    summary(
-        ui,
-        &mut r,
-        &[
-            (l.t("Nutzung Statik", "Uso statico"), name.to_owned()),
-            (
-                l.t("Geregelte Zonen", "Zone regolate"),
-                format!("{} / {}", a.zones, a.total),
-            ),
-            (
-                l.t("Stundenrechnung", "Calcolo orario"),
-                if year {
-                    l.t("Jahreslauf", "Anno intero")
-                } else {
-                    l.t("Eingaben", "Dati iniziali")
-                }
-                .to_owned(),
-            ),
-        ],
-    );
+    // The outer work area on a short screen can be taller than its visible
+    // window. Leave room for the first figures above the fold.
+    let short = ui.clip_rect().height() < 395.;
+    let run = if year {
+        l.t("Jahreslauf", "Anno intero")
+    } else {
+        l.t("Eingaben", "Dati iniziali")
+    };
+    if short {
+        let detail = format!(
+            "{} · {}/{} {} · {name}",
+            run,
+            a.zones,
+            a.total,
+            l.t("geregelte Zonen", "zone regolate"),
+        );
+        let rect = boxat(r.left() + 6., r.top(), r.width() - 12., 25.);
+        let hint = ui.allocate_rect(rect, egui::Sense::hover());
+        fit(ui.painter(), rect, &detail, bold(13.), INK);
+        hint.on_hover_text(detail);
+        r.min.y += 29.;
+    } else {
+        summary(
+            ui,
+            &mut r,
+            &[
+                (l.t("Nutzung Statik", "Uso statico"), name.to_owned()),
+                (
+                    l.t("Geregelte Zonen", "Zone regolate"),
+                    format!("{} / {}", a.zones, a.total),
+                ),
+                (l.t("Stundenrechnung", "Calcolo orario"), run.to_owned()),
+            ],
+        );
+    }
+    let warn = a.people_differ() || a.peak().is_none() || !a.paused.is_empty();
     let status = if a.peak().is_none() {
         l.t(
             "Keine gültigen Profile geregelter Zonen.",
@@ -105,21 +121,26 @@ pub(super) fn render(ui: &mut Ui, mut r: Rect, s: &Study, l: Lang, data: &CaseRe
         )
         .to_owned()
     };
-    let rect = boxat(r.left() + 6., r.top(), r.width() - 12., 31.);
-    let hint = ui.allocate_rect(rect, egui::Sense::hover());
-    fit(
-        ui.painter(),
-        rect,
-        &status,
-        bold(13.),
-        if a.people_differ() || a.peak().is_none() || !a.paused.is_empty() {
-            WARN
-        } else {
-            DIM
-        },
-    );
-    hint.on_hover_text(status);
-    r.min.y += 38.;
+    if warn || !short {
+        let rect = boxat(r.left() + 6., r.top(), r.width() - 12., 31.);
+        let hint = ui.allocate_rect(rect, egui::Sense::hover());
+        fit(
+            ui.painter(),
+            rect,
+            &status,
+            bold(13.),
+            if warn { WARN } else { DIM },
+        );
+        hint.on_hover_text(status);
+        r.min.y += 38.;
+    }
+    if let Some(note) = a.season_note(l) {
+        let rect = boxat(r.left() + 6., r.top(), r.width() - 12., 27.);
+        let hint = ui.allocate_rect(rect, egui::Sense::hover());
+        fit(ui.painter(), rect, &note, bold(13.), PET);
+        hint.on_hover_text(note);
+        r.min.y += 31.;
+    }
     let rows = a.lines(l).map(|row| {
         let mut v = vec![row.label.to_owned(), row.unit.to_owned()];
         if !compact {

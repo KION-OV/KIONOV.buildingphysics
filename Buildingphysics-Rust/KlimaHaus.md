@@ -312,6 +312,27 @@ Unter **KlimaHaus → Vergleich → Ansätze** steht links die Statik des gewäh
 
 Bei der Variante B aus dem synthetischen Büro- und Hotelvergleich stimmen Nettofläche und Nettovolumen mit 152,77 m² und 677,40 m³ überein. Das Hotel hat zwölf Betten und F13 steht auf zwölf Personen. Im Stundenmodell sind von 8 bis 18 Uhr neun Personen gleichzeitig anwesend. Im November ist die Belegung für Warmwasser auf null gesetzt. Der tägliche Raumzeitplan gilt auch dann. Der winterliche Lüftungswert beträgt 36,97 W/K in der Statik und 102,12 W/K für die Grundlüftung der Zonen. Diese Eingaben erklären die unterschiedlichen Randbedingungen. Der Anteil jeder einzelnen Ursache an der Bedarfsdifferenz lässt sich daraus allein nicht bestimmen.
 
+### Sommerbetrieb im Stundenmodell
+
+Im **Entwurf mit Sonnenschutz** sind in B 38 % Verschattung und bis zu 1,5 zusätzliche Luftwechsel pro Stunde eingetragen. Beide Einstellungen gelten zunächst das ganze Jahr. Für einen Vergleich mit Sommerbetrieb eine Kopie der Studie anlegen und dasselbe Wetterjahr verwenden.
+
+1. Variante B wählen und unter **Räume und Zonen → Eigenschaften** das Nutzungsprofil öffnen. Das gemeinsame Profil gilt für alle Räume ohne eigenes Profil. Für einen einzelnen Raum zuerst **Eigenes Profil für diesen Raum** einschalten.
+2. Unter **Zeitraum der Stundenrechnung** die Nachtlüftung, die Verschattung oder beides auf Mai bis September begrenzen. Der Zeitraum gilt vom 1. Mai einschließlich bis zum 1. Oktober ausschließlich. Maßgeblich ist die Stundenmitte mit dem festen UTC-Versatz des Projektstandorts. Die Monatstabellen der Ergebnisse gruppieren weiterhin nach UTC.
+3. Energie neu berechnen. In **KlimaHaus → Vergleich → Ansätze** zeigt die App je Einstellung, wie viele geregelte Zonen sie verwenden. Die Vergleichstabelle zeigt weiterhin die maximal mögliche Zusatzlüftung. Das PDF nennt den Zeitraum. In `Methodenzonen.csv` stehen ab Spalte 21 die Verschattung in Prozent und die beiden Zeiträume in der Reihenfolge Nachtlüftung und Verschattung. `all` bedeutet ganzjähriger Betrieb, `may_sep` begrenzt ihn auf Mai bis September. Ältere Tabellen mit 20 Spalten beschreiben ganzjährigen Betrieb.
+
+Zusatzlüftung kann nur außerhalb der Nutzungszeit wirken, wenn die Außenluft kühler ist und die vorherige Raumtemperatur über dem Heizsollwert liegt. Die Grundlüftung bleibt aktiv. Die zusätzliche Verschattung verringert den solaren Gewinn der Fenster. Bei ganzjährig genutzten Räumen kann mehr Wintersonne die Heizung entlasten und zugleich den Kühlbedarf erhöhen.
+
+Die Schalter ändern die lokale Stundenrechnung für Energie und Raumklima. Der statische Sonnenschutz, die ProCasaClima-Klimastation und die Tageslichtszene behalten ihre eigenen Eingaben. Die bisherigen Excel-Belege bleiben zugeordnet, wenn ausschließlich die Zeiträume in vorhandenen Profilen geändert werden. Für den neuen Vergleich müssen Stundenrechnung und Bericht aktuell sein.
+
+#### Rechenprobe am synthetischen Wohnhaus
+
+Der Test `summer_profile_residential_year` erwartet unter `KIONOV_KH_TEST_STUDY` den gespeicherten Entwurf mit beiden Varianten, einem vollständigen Wetterjahr und ohne Belege oder Excel-Referenzen. In einem neuen Ordner `KIONOV_KH_TEST_DIR` speichert er die Kopie `Sommerbetrieb.kionovbp` und die vier Kombinationen in `Stunden.json`. In Variante A müssen Modell und bisherige Ergebnisse gleich bleiben. Die Gegenrechnung prüft solare Gewinne und CO₂-Konzentrationen in neun Räumen für alle 8.760 Stunden.
+
+```sh
+cargo test --release --locked --lib summer_profile_residential_year -- --ignored --nocapture
+python tests/check_klimahaus_hourly_controls.py "$KIONOV_KH_TEST_STUDY" "$KIONOV_KH_TEST_DIR/Sommerbetrieb.kionovbp" "$KIONOV_KH_TEST_DIR/Stunden.json"
+```
+
 ### Höhenbezug der Vergleichsfälle prüfen
 
 Unter Windows vergleicht `python tests/check_klimahaus_elevation_excel.py <Programm> <Haus-am-Hof.kionovbp> <neuer-Ordner>` Sonnenschutz, Anschlussdetails, Feuchte, Bauteilkennwerte, Erneuerbare, Kosten, Fernwärme, Luftraum, Nebenräume und Treppenraum für A und B mit Excel. Ausgangspunkt ist die unveränderte synthetische Studie ohne Anlageneinstellungen. `KIONOV_KH_TEMPLATE` und `KIONOV_KH_NETWORK` verweisen auf die eigene lizenzierte 1.3.7-Vorlage und die örtlich hinterlegte Netztabelle. Der Test verwendet temporäre Kopien bei ausgeschalteten Makros. Er prüft die Jahres- und Monatswerte der Arbeitsmappe. Die Plausibilitätskontrollen, die Feuchtebilanz der Schichtpfade und die Prüfung der FEM-Randbedingungen erfolgen separat in buildingphysics.

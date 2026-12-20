@@ -97,8 +97,20 @@ fn row(hour: &Hour, n: &Node, z: &Zone, u: &Usage, site: &Site, temperature: f64
     let local = hour.middle() + Duration::minutes((site.utc_offset * 60.).round() as i64);
     let active = operating(local.hour(), u);
     let people = if active { u.occupancy } else { 0. };
+    // Use the same fixed site offset and midpoint as the occupancy schedule.
+    // The energy report separately groups observations by their UTC midpoint.
+    let summer = (5..=9).contains(&local.month());
+    let shade = if summer || !u.summer_shade {
+        u.shade
+    } else {
+        0.
+    };
     let ach = u.air_change
-        + if !active && hour.t < temperature && temperature > u.heat {
+        + if (summer || !u.summer_night_air)
+            && !active
+            && hour.t < temperature
+            && temperature > u.heat
+        {
             u.night_air
         } else {
             0.
@@ -109,7 +121,7 @@ fn row(hour: &Hour, n: &Node, z: &Zone, u: &Usage, site: &Site, temperature: f64
         .windows
         .iter()
         .map(|w| {
-            hour.solar_vertical(sun, w.angle) * w.a * w.g.unwrap_or(u.gain_factor) * (1. - u.shade)
+            hour.solar_vertical(sun, w.angle) * w.a * w.g.unwrap_or(u.gain_factor) * (1. - shade)
         })
         .sum();
     let intern = if active { internal_gain(u, z.area) } else { 0. };
@@ -212,7 +224,8 @@ pub fn calculate(p: &Project, c: &Case, stop: &Cancel) -> Result<Energy> {
             nodes[j].area += face.gross;
         } else {
             nodes[i].area += face.gross;
-            let wall_u = ventilated.face(c, face)
+            let wall_u = ventilated
+                .face(c, face)
                 .unwrap_or_else(|| c.wall_part(face).map_or(u, |p| p.opaque_u()));
             let wall_h = face.opaque * wall_u;
             if model.shell.boundary.buried.contains(&face.wall) {
@@ -244,7 +257,8 @@ pub fn calculate(p: &Project, c: &Case, stop: &Cancel) -> Result<Energy> {
             continue;
         }
         let i = d.from;
-        let local = ventilated.deck(c, d)
+        let local = ventilated
+            .deck(c, d)
             .or_else(|| c.parts.get(&model.slab_key(d)).map(|p| p.opaque_u()));
         if let Some(j) = d.to {
             if !decks.insert((i.min(j), i.max(j))) {
@@ -438,4 +452,79 @@ pub fn calculate(p: &Project, c: &Case, stop: &Cancel) -> Result<Energy> {
     }
     out.monthly = months.into_values().collect();
     Ok(out)
+}
+
+#[cfg(test)]
+mod seasonal_tests {
+    use super::*;
+    use chrono::TimeZone;
+
+    fn usage(night: bool, shade: bool) -> Usage {
+        let u = Usage {
+            night_air: 1.5,
+            shade: 0.38,
+            ..Default::default()
+        };
+        let mut v = serde_json::to_value(u).unwrap();
+        v["summer_night_air"] = night.into();
+        v["summer_shade"] = shade.into();
+        serde_json::from_value(v).unwrap()
+    }
+
+    #[test]
+    fn periods_can_limit_one_gain_or_air_change_at_a_time() {
+        let p = Project::sample();
+        let z = &p.cases[0].model.zones[0];
+        let mut site = p.site.clone();
+        site.utc_offset = 1.;
+        let mut n = Node::default();
+        n.windows.push(Window {
+            a: 2.,
+            g: Some(0.5),
+            angle: 0.,
+        });
+        let mut h = p.weather.hours[0];
+        h.t = 10.;
+        h.ghi = Some(0.);
+        h.dni = Some(0.);
+        h.dhi = Some(200.);
+        for (m, d, he, season) in [
+            (4, 30, 23, false),
+            (5, 1, 0, true),
+            (5, 1, 1, true),
+            (9, 30, 23, true),
+            (10, 1, 0, false),
+            (12, 25, 0, false),
+        ] {
+            // Fixed site offset. With end stamps the 23:00 UTC observation
+            // covers 22:30 UTC, i.e. 23:30 locally at UTC+1.
+            h.time = Utc.with_ymd_and_hms(2022, m, d, he, 0, 0).unwrap();
+            for night in [false, true] {
+                for shade in [false, true] {
+                    let u = usage(night, shade);
+                    let r = row(&h, &n, z, &u, &site, 23., 1.);
+                    let extra = if !night || season { 1.5 } else { 0. };
+                    let solar = if !shade || season { 62. } else { 100. };
+                    assert!(
+                        (r.ach - u.air_change - extra).abs() < 1e-10,
+                        "vent {m} {d} {he} {night}"
+                    );
+                    assert!(
+                        (r.solar - solar).abs() < 1e-10,
+                        "solar {m} {d} {he} {shade}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn old_usage_round_trip_has_no_optional_keys() {
+        let data = serde_json::to_value(usage(false, false)).unwrap();
+        assert!(data.get("summer_night_air").is_none());
+        assert!(data.get("summer_shade").is_none());
+        let next = serde_json::to_value(usage(true, true)).unwrap();
+        assert_eq!(next["summer_night_air"], true);
+        assert_eq!(next["summer_shade"], true);
+    }
 }

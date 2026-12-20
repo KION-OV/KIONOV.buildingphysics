@@ -1021,12 +1021,18 @@ pub struct Usage {
     pub start_t: f64,
     pub air_change: f64,
     pub night_air: f64,
+    /// Optional May–September operation in the hourly air and energy model.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub summer_night_air: bool,
     pub recovery: f64,
     pub occupancy: f64,
     pub watt_per_m2: f64,
     pub capacity: f64,
     pub gain_factor: f64,
     pub shade: f64,
+    /// Independent of monthly CasaClima device inputs and the daylight scene.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub summer_shade: bool,
     pub ground: f64,
     pub initial_rh: f64,
     pub start_hour: u32,
@@ -1041,12 +1047,14 @@ impl Default for Usage {
             start_t: 20.,
             air_change: 0.45,
             night_air: 0.,
+            summer_night_air: false,
             recovery: 0.,
             occupancy: 1.,
             watt_per_m2: 3.,
             capacity: 150.,
             gain_factor: 0.56,
             shade: 0.,
+            summer_shade: false,
             ground: 10.,
             initial_rh: 50.,
             start_hour: 8,

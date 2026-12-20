@@ -13,11 +13,15 @@ struct Day {
     volume: f64,
     base: f64,
     zones: usize,
+    seasonal_night: usize,
+    seasonal_shade: usize,
 }
 
 impl Day {
     fn add(&mut self, u: &Usage, area: f64, volume: f64) {
         self.zones += 1;
+        self.seasonal_night += usize::from(u.summer_night_air);
+        self.seasonal_shade += usize::from(u.summer_shade);
         self.area += area;
         self.volume += volume;
         self.base += energy::ventilation(volume, u.air_change, u.recovery);
@@ -243,6 +247,22 @@ impl Assumptions {
             ),
         ]
     }
+    pub fn season_note(&self, l: Lang) -> Option<String> {
+        let d = self.local.as_ref()?;
+        if d.seasonal_night == 0 && d.seasonal_shade == 0 {
+            return None;
+        }
+        let (night, shade, rooms) = (d.seasonal_night, d.seasonal_shade, d.zones);
+        Some(match l {
+            Lang::De => format!(
+                "Nur Mai–Sep. · Nachtlüftung {night}/{rooms} · Verschattung {shade}/{rooms} Zonen"
+            ),
+            Lang::It => format!(
+                "Solo Mag–Set · Ricambio notturno {night}/{rooms} · Ombreggiamento {shade}/{rooms} zone"
+            ),
+        })
+    }
+
     pub fn pause_note(&self, l: Lang) -> Option<String> {
         if self.paused.is_empty() {
             return None;
@@ -437,7 +457,11 @@ pub(super) fn export(dir: &Path, s: &Study, i: usize, r: &ResultSet, l: Lang) ->
         l.t("Interne Gewinne kWh/d", "Apporti interni kWh/d"),
         l.t("Modell SHA-256", "Modello SHA-256"),
         l.t("Stundenprofil SHA-256", "Profilo orario SHA-256"),
+        l.t("Verschattung %", "Ombreggiamento %"),
+        l.t("Monate Nachtlüftung", "Mesi ricambio notturno"),
+        l.t("Monate Verschattung", "Mesi ombreggiamento"),
     ])?;
+    let months = |summer| if summer { "may_sep" } else { "all" };
     for z in &c.model.zones {
         let u = c.usage_for(z);
         let regulated = energy::controlled(c, z);
@@ -465,6 +489,9 @@ pub(super) fn export(dir: &Path, s: &Study, i: usize, r: &ResultSet, l: Lang) ->
             &show(energy::internal_gain(u, z.area) * hours as f64 / 1000.),
             &r.model_sha256,
             &energy_stamp,
+            &show(100. * u.shade),
+            months(u.summer_night_air),
+            months(u.summer_shade),
         ])?;
     }
     room.flush()?;

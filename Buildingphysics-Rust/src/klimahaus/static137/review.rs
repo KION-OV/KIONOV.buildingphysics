@@ -228,7 +228,16 @@ pub fn scope(p: &Project, c: &Case, settings: &Settings) -> String {
     config.audit.evidence.clear();
     config.application = application::Application::default();
     config.reference = None;
-    stamp(p, c, &config)
+    // The two hourly switches do not describe an Excel input or a document
+    // property. Keep every other input (including shading and zone IDs).
+    // Combined reports and hourly runs still use the full, unmodified stamp.
+    let mut usage = c.usage.clone();
+    let mut per_zone = c.per_zone.clone();
+    for u in std::iter::once(&mut usage).chain(per_zone.values_mut()) {
+        u.summer_shade = false;
+        u.summer_night_air = false;
+    }
+    stamp_profiles(p, c, &config, &usage, &per_zone)
 }
 impl Record {
     fn validate(&self) -> Result<()> {

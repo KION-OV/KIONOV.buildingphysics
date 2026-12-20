@@ -66,6 +66,16 @@ fn assumptions(b: &mut Book, s: &Study, i: usize, r: &kh::ResultSet, l: Lang, ye
     }
     b.para(assumptions::explanation(l), SLATE);
     b.para(assumptions::ventilation_note(l), SLATE);
+    if let Some(msg) = a.season_note(l) {
+        b.para(&msg, PET);
+        b.para(
+            l.t(
+                "Es zählt die Projektzeit zur Stundenmitte. Die maximale Lüftung enthält die im Sommer mögliche Zusatzlüftung.",
+                "Vale l’ora locale del progetto a metà dell’intervallo. Il massimo comprende il ricambio aggiuntivo possibile in estate.",
+            ),
+            SLATE,
+        );
+    }
     if let Some(msg) = a.pause_note(l) {
         b.para(&msg, AMBER);
     }

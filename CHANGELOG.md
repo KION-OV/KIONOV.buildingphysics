@@ -2,6 +2,8 @@
 
 ## In Entwicklung
 
+- **Nachtlüftung und Verschattung** können in der Stundenrechnung unabhängig voneinander auf Mai bis September begrenzt werden. Der [Vergleich der Nutzungsprofile](Buildingphysics-Rust/KlimaHaus.md#sommerbetrieb-im-stundenmodell) zeigt die betroffenen Zonen auch im PDF und in der Raumtabelle. Bestehende Studien behalten den ganzjährigen Betrieb.
+
 - **Planungsstudien** öffnen vier Variantenpaare für Außenmaße, Entwurf, Fachplanung und Nature direkt in der App. Die Ökobilanz und die Wasserberechnung verwenden gekennzeichnete Beispielannahmen.
 - **Stundenklima** berücksichtigt eine lokale Stationsdatei und die Höhenkorrektur unter Windows und Linux. Jahresbericht und Excel-Abgleich weisen die Herkunft der Werte aus. Die Jahresbilanz verlinkt auf den betroffenen Kühlmonat und die Nature-Punkte.
 - **IMPORTA mit Originalabgleich** prüft unter Windows neben den Texten auch Temperatur und Feuchte aller 8.760 Stunden. Die Empfangsprojekte für den Entwurf stimmten nach dem Abgleich und Speichern in allen geprüften Eingaben und Formelwerten mit den Originalen überein.

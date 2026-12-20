@@ -242,6 +242,33 @@ fn usage(ui: &mut Ui, l: Lang, u: &mut Usage) -> bool {
         1.,
         "%",
     );
+    cut(ui);
+    heading(ui, l.t("Zeitraum der Stundenrechnung", "Periodo del calcolo orario"));
+    ch |= ui
+        .checkbox(
+            &mut u.summer_night_air,
+            l.t(
+                "Nachtlüftung nur Mai bis September",
+                "Ricambio notturno solo da maggio a settembre",
+            ),
+        )
+        .changed();
+    ch |= ui
+        .checkbox(
+            &mut u.summer_shade,
+            l.t(
+                "Verschattung nur Mai bis September",
+                "Ombreggiamento solo da maggio a settembre",
+            ),
+        )
+        .changed();
+    text(
+        ui,
+        l.t(
+            "Ohne Häkchen gilt der Wert ganzjährig. Es zählt die Ortszeit des Projekts. Die Einstellungen wirken auf Energie und Raumklima. Der statische Sonnenschutz bleibt separat.",
+            "Senza spunta il valore vale tutto l’anno. Si usa l’ora locale del progetto. Le opzioni riguardano energia e clima interno. Il calcolo statico delle schermature è separato.",
+        ),
+    );
     ch
 }
 fn exposure(ui: &mut Ui, l: Lang, m: &mut Moisture) -> bool {
@@ -1932,6 +1959,19 @@ impl App {
             text(ui,l.t("Zugeordnete Fenster verwenden Glasfläche und g aus der Bibliothek. Die Verschattung gilt zusätzlich.","Per le finestre assegnate valgono la superficie vetrata e il fattore g della libreria. L’ombreggiamento si applica in aggiunta."));
         }
         zone_select(self, ui);
+        let c = self.study.case();
+        let profile = c.usage_for(&c.model.zones[self.study.zone]);
+        if profile.summer_night_air || profile.summer_shade {
+            let period = |summer| {
+                if summer {
+                    l.t("Mai–Sep.", "Mag–Set")
+                } else {
+                    l.t("Ganzjährig", "Tutto l’anno")
+                }.to_owned()
+            };
+            pair(ui, l.t("Nachtlüftung", "Ricambio notturno"), period(profile.summer_night_air));
+            pair(ui, l.t("Verschattung", "Ombreggiamento"), period(profile.summer_shade));
+        }
         if let Some(Output::Energy(d)) = self.study.output(Method::Energy) {
             let i = self.hour.min(d.hours - 1);
             let q = &d.zones[self.study.zone][i];

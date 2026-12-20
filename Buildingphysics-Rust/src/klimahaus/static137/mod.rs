@@ -901,6 +901,16 @@ fn numeric(fields: &Fields, sheet: &str, addr: &str) -> Result<()> {
     Ok(())
 }
 pub fn stamp(p: &Project, c: &Case, settings: &Settings) -> String {
+    stamp_profiles(p, c, settings, &c.usage, &c.per_zone)
+}
+
+fn stamp_profiles(
+    p: &Project,
+    c: &Case,
+    settings: &Settings,
+    usage: &crate::model::Usage,
+    per_zone: &BTreeMap<String, crate::model::Usage>,
+) -> String {
     let base = store::fingerprint(&(
         VERSION,
         &p.uid,
@@ -912,8 +922,8 @@ pub fn stamp(p: &Project, c: &Case, settings: &Settings) -> String {
         &c.model,
         &c.fabric,
         &c.bridges,
-        &c.usage,
-        &c.per_zone,
+        usage,
+        per_zone,
         settings,
     ));
     // Never present an earlier report based on the former implicit offset

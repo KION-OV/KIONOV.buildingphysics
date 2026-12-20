@@ -119,6 +119,54 @@ pub fn references(s: &Study, t: &Template, files: &mut BTreeMap<String, PathBuf>
 mod tests {
     use super::*;
     #[test]
+    fn hourly_schedule_keeps_static_scope_but_invalidates_combined_reports() {
+        use crate::study::Method;
+        for custom in [false, true] {
+            let mut p = Project::sample();
+            let id = p.cases[1].model.zones[0].id.clone();
+            if custom {
+                let profile = p.cases[1].usage.clone();
+                p.cases[1].per_zone.insert(id.clone(), profile);
+            }
+            let cfg = Settings::for_case(&p, &p.cases[1]);
+            let current = |p: &Project| {
+                (
+                    review::scope(p, &p.cases[1], &cfg),
+                    stamp(p, &p.cases[1], &cfg),
+                    Method::Energy.stamp(p, 1, 0),
+                    Method::Light.stamp(p, 1, 0),
+                )
+            };
+            let old = current(&p);
+            let change = |p: &mut Project, shade: bool, night: bool, window: f64| {
+                let c = &mut p.cases[1];
+                let profile = c.per_zone.get_mut(&id).unwrap_or(&mut c.usage);
+                profile.summer_shade = shade;
+                profile.summer_night_air = night;
+                profile.shade = window;
+            };
+            for (shade, night) in [(true, false), (false, true), (true, true)] {
+                change(&mut p, shade, night, 0.38);
+                let changed = current(&p);
+                assert_eq!(changed.0, old.0, "same Excel input scope");
+                assert_ne!(changed.1, old.1, "combined report must be refreshed");
+                assert_ne!(changed.2, old.2);
+                assert_eq!(changed.3, old.3);
+            }
+            change(&mut p, true, true, 0.39);
+            assert_ne!(current(&p).0, old.0, "different static fallback");
+            change(&mut p, false, false, 0.38);
+            assert_eq!(current(&p), old);
+            p.cases[1].usage.occupancy += 0.5;
+            assert_ne!(
+                current(&p).0,
+                old.0,
+                "other usage inputs must still be checked"
+            );
+        }
+    }
+
+    #[test]
     fn only_digests_may_locate_files() {
         let mut saved = Saved {
             sha256: "0".repeat(64),

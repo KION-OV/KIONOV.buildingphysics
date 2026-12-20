@@ -57,6 +57,22 @@ def compare_methods(base, calc, reference):
                 assert close(number(row[7]) / excel * 100, number(row[8]), 0.002)
 
 
+def check_schedule(row, usage):
+    """Legacy rows end at column 20 and can only describe year-round profiles."""
+    keys = ("summer_night_air", "summer_shade")
+    if len(row) == 20:
+        assert not usage or not any(usage.get(key) for key in keys), "Missing seasonal profile"
+        return False
+    assert len(row) == 23
+    shade = number(row[20])
+    assert 0 <= shade <= 100
+    assert all(value in ("all", "may_sep") for value in row[21:])
+    if usage is not None:
+        assert close(shade, 100 * usage["shade"])
+        assert [("may_sep" if usage.get(key) else "all") for key in keys] == row[21:]
+    return "may_sep" in row[21:]
+
+
 def assumptions(base, calc, study, verify_pdf):
     """Check zone schedules against source inputs and recompute each hour separately."""
     rows = table(base / "Methodenansaetze.csv")
@@ -103,8 +119,11 @@ def assumptions(base, calc, study, verify_pdf):
                        for r in study["records"])
     persons, power, max_vent = [[0.] * 24 for _ in range(3)]
     area = volume = base_h = 0.
+    season = False
+    assert len(set(map(len, zones))) <= 1
     for i, z in enumerate(zones):
-        assert len(z) == 20 and z[0] == header[0] and z[-2:] == [calc["model_sha256"], stamp]
+        assert z[0] == header[0] and z[18:20] == [calc["model_sha256"], stamp]
+        u = None
         if case:
             room = case["model"]["zones"][i]
             u = case.get("per_zone", {}).get(room["id"], case["usage"])
@@ -117,6 +136,9 @@ def assumptions(base, calc, study, verify_pdf):
             assert close(number(z[14]), u["heat"]) and close(number(z[15]), u["cool"])
         else:
             raw = list(map(number, z[4:13]))
+        limited = check_schedule(z, u)
+        if z[3] == "1":
+            season |= limited
         size, vol, start, end, occ, watt, air, extra, wrg = raw
         conductance = 0.335 * vol * (1 - wrg / 100)
         gain = 75 * occ + watt * size
@@ -134,6 +156,8 @@ def assumptions(base, calc, study, verify_pdf):
                 power[h] += gain
             else:
                 max_vent[h] += conductance * extra
+    if verify_pdf and counts and len(zones[0]) == 23:
+        assert ("Mai–Sep." in pages[0] or "Mag–Set" in pages[0]) == season
     if counts:
         expected = [area, volume, max(persons), base_h, base_h,
                     base_h + max(max_vent), sum(persons), sum(power) / 1000]
