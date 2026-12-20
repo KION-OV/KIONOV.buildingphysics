@@ -155,6 +155,15 @@ fn display(l: Lang, r: &kh::ResultSet, id: &str) -> String {
         _ => "–".into(),
     }
 }
+fn rating_summary(l: Lang, r: &kh::ResultSet) -> String {
+    let overall = display(l, r, "rating");
+    let winter = display(l, r, "winter_class");
+    if overall == winter || winter == "–" || overall == "–" {
+        return overall;
+    }
+    format!("{overall} · {} {winter}", l.t("Winter", "Inverno"))
+}
+
 fn reference(y: &Year, id: &str) -> Option<f64> {
     Some(match id {
         "heat" => y.heat,
@@ -896,7 +905,7 @@ impl App {
                     ),
                     (
                         l.t("Rechenklasse", "Classe di calcolo"),
-                        display(l, a, "rating"),
+                        rating_summary(l, a),
                     ),
                 ],
             );
@@ -933,7 +942,7 @@ impl App {
         let compare =
             (verified.is_some() || (official.is_some() && s.page == 0)) && r.width() >= 485.;
         let mut rows = Vec::new();
-        for m in kh::metrics().iter().filter(|x| x.group == s.page) {
+        for m in kh::Metric::for_page(s.page) {
             let mut row = vec![
                 m.label(l).to_owned(),
                 display(l, a, m.id),

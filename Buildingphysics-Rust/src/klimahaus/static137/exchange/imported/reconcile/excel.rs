@@ -3,7 +3,7 @@
 use super::*;
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
-use std::os::windows::{fs::OpenOptionsExt, process::CommandExt};
+use std::os::windows::fs::OpenOptionsExt;
 use std::process::Command;
 
 mod measurement;
@@ -13,7 +13,6 @@ pub use opened::measure_windows;
 pub(crate) use opened::registered_inputs;
 
 const SCRIPT: &[u8] = include_bytes!("../../../../../../KlimaHaus-Pruefkopie.ps1");
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 fn local(path: &Path) -> Result<PathBuf> {
     let p = std::path::absolute(path)?;
@@ -97,8 +96,6 @@ fn run_script(
     bytes: &[u8],
     parameters: impl FnOnce(&mut Command),
 ) -> Result<String> {
-    let shell = PathBuf::from(std::env::var_os("SystemRoot").context("Windows")?)
-        .join("System32/WindowsPowerShell/v1.0");
     let script = dir.join(name);
     let mut file = OpenOptions::new()
         .write(true)
@@ -108,12 +105,7 @@ fn run_script(
     file.sync_all()?;
     drop(file);
     let (guard, _) = locked(&script, &store::hash(bytes))?;
-    let mut command = Command::new(shell.join("powershell.exe"));
-    command
-        .env("PSModulePath", shell.join("Modules"))
-        .creation_flags(CREATE_NO_WINDOW)
-        .args(["-NoLogo", "-NoProfile", "-NonInteractive", "-STA", "-File"])
-        .arg(&script);
+    let mut command = crate::klimahaus::static137::office::script(&script)?;
     parameters(&mut command);
     let out = command.output();
     drop(guard);

@@ -74,6 +74,21 @@ def evidence(path, x, folder, count):
     excel(book, ref, x["review"]["production"])
 
 
+def classes(path, data):
+    import fitz
+    with fitz.open(path / "Berechnung.pdf") as book:
+        lines = book[0].get_text().splitlines()
+        label, winter = (("Rechenklasse", "Heizwärmeklasse") if "Rechenklasse" in lines
+                         else ("Classe di calcolo", "Classe invernale"))
+        values = data["values"]
+        paired = (path / "ProCasaClima/Abgleich.json").is_file()
+        a, b = values["rating"], values["winter_class"]
+        i = lines.index(label)
+        assert lines[i:i + 8] == [
+            label, a, a if paired else "–", "–", winter, b, b if paired else "–", "–"
+        ], lines[i:i + 8]
+
+
 def audit(folder, b, options):
     key = "V02" if b else "V01"
     path = folder / key
@@ -83,6 +98,10 @@ def audit(folder, b, options):
     rev = x["review"]
     row, = rev["mechanical"]["rows"]
     assert x["example"] and x["variant"] == ("B" if b else "A")
+    assert x["values"]["rating"] == ("A" if b else "B")
+    assert x["values"]["winter_class"] == "B"
+    if options.pdf:
+        classes(path, x)
     assert not x["errors"] and set(x["issues"]) == {"example", "contour"}
     assert fields["Allg. Daten - dati generali!E13"] == "KIONOV Hof Technik " + x["variant"]
     assert fields["Lüftung - ventilazione!G13"] == row["flow"] == (176 if b else 160)

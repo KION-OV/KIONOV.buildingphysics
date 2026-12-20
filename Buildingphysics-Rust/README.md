@@ -10,7 +10,9 @@ Die folgenden Starter setzen eine gebaute Anwendung voraus. Die öffentlichen Pa
 
 Über **KlimaHaus → Jahresbilanz → Ungedeckter Kühlbedarf** kannst du [Leistung und Stunden im Monatsmodell nachprüfen](KlimaHaus.md#monatliche-kühlleistung-nachprüfen). Die Rechenprobe bei einer elektrischen Kältemaschine lässt den Entwurf unverändert.
 
-Unter **Öffnen → KlimaHaus-Beispiele → Planungsstudien** gibt es eine [Nature-Studie zu PV, Lüftung und Kühlung](KlimaHaus.md#nature-mit-mehr-zuluft-und-pv). In der Jahresbilanz führt **Prüfpunkte → Luftwechsel · Gerät 1** zur Luftmenge. Du kannst einen Wert als Entwurf einsetzen und die Bilanz nach dem Übernehmen neu berechnen. Achte beim Vergleich auf die Winterklasse. Sie kann trotz gleicher Gesamtklasse abweichen.
+Unter **Öffnen → KlimaHaus-Beispiele → Planungsstudien** gibt es eine [Nature-Studie zu PV, Lüftung und Kühlung](KlimaHaus.md#nature-mit-mehr-zuluft-und-pv). In der Jahresbilanz führt **Prüfpunkte → Luftwechsel · Gerät 1** zur Luftmenge. Du kannst einen Wert als Entwurf einsetzen und die Bilanz nach dem Übernehmen neu berechnen. Die Jahresbilanz und der PDF-Bericht zeigen die [Heizwärmeklasse und die Rechenklasse](KlimaHaus.md#gerätepunkt-und-winterklasse-vergleichen) gemeinsam. **A · Winter B** kennzeichnet die abweichende Heizwärmeklasse B.
+
+Unter Windows kannst du in **KlimaHaus → Statik → Excel-Abgleich** die [Excel-Kopie berechnen](KlimaHaus.md#excel-kopie-aus-der-app-prüfen), auch wenn du die App aus PowerShell 7 startest. Die Kontrollrechnung erfordert Excel und ProCasaClima 1.3.7. Die Kopie wird mit deaktivierten Makros berechnet.
 
 Im Entwicklungsstand unter **Räume und Zonen → Eigenschaften** kannst du für das Stundenmodell die [Monate für Verschattung und Nachtlüftung](KlimaHaus.md#sommerbetrieb-im-stundenmodell) einstellen. **KlimaHaus → Vergleich → Ansätze** zeigt die Zahl der betroffenen Zonen.
 

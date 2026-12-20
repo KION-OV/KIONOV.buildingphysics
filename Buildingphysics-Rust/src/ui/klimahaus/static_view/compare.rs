@@ -623,19 +623,13 @@ impl Verify {
 }
 #[cfg(windows)]
 fn workbook(dir: &std::path::Path, t: &Template, s: &Study, run: &Run) -> anyhow::Result<PathBuf> {
-    use std::os::windows::process::CommandExt;
     let input = kh::transfer(s, t, run)?;
     let plan = dir.join("Eingabeplan.json");
     store::write(&plan, &input)?;
     let script = dir.join("KlimaHaus-Statik.ps1");
     store::write(&script, include_bytes!("../../../../KlimaHaus-Statik.ps1"))?;
     let output = dir.join("Excel");
-    let ps = PathBuf::from(std::env::var_os("SystemRoot").context("Windows")?)
-        .join("System32/WindowsPowerShell/v1.0/powershell.exe");
-    let response = Command::new(ps)
-        .creation_flags(0x08000000)
-        .args(["-NoProfile", "-NonInteractive", "-File"])
-        .arg(&script)
+    let response = kh::office::script(&script)?
         .arg("-Vorlage")
         .arg(&t.path)
         .arg("-Plan")

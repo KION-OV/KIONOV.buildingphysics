@@ -2,6 +2,7 @@
 
 ## In Entwicklung
 
+- **[Excel-Abgleich unter Windows](Buildingphysics-Rust/KlimaHaus.md#excel-kopie-aus-der-app-prüfen)** funktioniert auch beim Start aus PowerShell 7. Die Jahresbilanz und der PDF-Bericht zeigen die Heizwärmeklasse direkt bei der Rechenklasse. Ein [Vergleich mit einem Messpunkt der Geräteliste](Buildingphysics-Rust/KlimaHaus.md#gerätepunkt-und-winterklasse-vergleichen) zeigt die Auswirkungen auf Heizwärme und Kühlung.
 - **[Luftwechsel für Nature](Buildingphysics-Rust/KlimaHaus.md#nature-mit-mehr-zuluft-und-pv)** zeigt die fehlende Zuluft und öffnet die betroffene Lüftungsanlage. Eine Rechenprobe lässt sich als Entwurf einsetzen. Die fünfte Planungsstudie verbindet Lüftung, PV-Fläche und monatliche Kühlleistung. Sie erfasst auch die Mehrkosten des zusätzlichen Moduls.
 
 - **Kühlleistung im Monatsmodell** zeigt in der App, im PDF und in der CSV, wie ProCasaClima die monatlich verfügbare Kälte begrenzt. Bei einer elektrischen Kältemaschine mit Fehlmenge zeigt die Ansicht eine separate Rechenprobe für die Leistung J42. Die Eingaben bleiben unverändert.

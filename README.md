@@ -8,7 +8,7 @@ Die Desktop-App rechnet lokal. Die Oberfläche lässt sich zwischen Deutsch und 
 
 ![Das Beispiel Haus am Hof mit ausgewähltem Fenster und Varianten A und B](Buildingphysics-Rust/Einblick/01-Gebaeude.png)
 
-Auf `main` kannst du [Planungsstudien zu Haus am Hof öffnen](Buildingphysics-Rust/KlimaHaus.md#haus-am-hof-als-eigene-kopie-öffnen), die Stundenwerte der gewählten Klimastation berücksichtigen und [zwei Rückimporte aus ProCasaClima vergleichen](Buildingphysics-Rust/KlimaHaus.md#zwei-rückimporte-vergleichen). Diese Erweiterungen sind im Quellcode verfügbar. Die folgenden Downloads enthalten Alpha 12.
+Auf `main` kannst du [Planungsstudien zu Haus am Hof öffnen](Buildingphysics-Rust/KlimaHaus.md#haus-am-hof-als-eigene-kopie-öffnen), die Stundenwerte der gewählten Klimastation berücksichtigen und [zwei Rückimporte aus ProCasaClima vergleichen](Buildingphysics-Rust/KlimaHaus.md#zwei-rückimporte-vergleichen). Die Jahresbilanz zeigt die Heizwärmeklasse neben der Rechenklasse. Die [Kontrollrechnung mit Excel](Buildingphysics-Rust/KlimaHaus.md#excel-kopie-aus-der-app-prüfen) läuft unter Windows auch nach dem Start aus PowerShell 7. Diese Erweiterungen sind im Quellcode verfügbar. Die folgenden Downloads enthalten Alpha 12.
 
 ## Fertige Downloads
 

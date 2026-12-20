@@ -12,6 +12,18 @@ pub struct Metric {
     pub group: usize,
 }
 impl Metric {
+    /// Keep a single result and Excel comparison per cell. The annual view
+    /// also shows the heating class next to the overall rating.
+    pub(crate) fn for_page(group: usize) -> impl Iterator<Item = &'static Self> {
+        let winter = metrics()
+            .iter()
+            .find(|m| group == 0 && m.id == "winter_class");
+        metrics()
+            .iter()
+            .filter(move |m| m.group == group)
+            .flat_map(move |m| std::iter::once(m).chain(winter.filter(|_| m.id == "rating")))
+    }
+
     pub fn label(self, l: Lang) -> &'static str {
         l.t(self.de, self.it)
     }
@@ -34,6 +46,19 @@ macro_rules! metric {
 }
 pub const COST: &str = "Gesamtkosten-Costi globali";
 const DLH: &str = "DLH Nr.6 2025 art.4";
+#[test]
+fn heating_class_follows_the_rating_without_duplicating_results() {
+    let ids = |group| Metric::for_page(group).map(|m| m.id).collect::<Vec<_>>();
+    let annual = ids(0);
+    assert!(annual.windows(2).any(|p| p == ["rating", "winter_class"]));
+    assert_eq!(annual.iter().filter(|&&id| id == "winter_class").count(), 1);
+    assert!(ids(1).contains(&"winter_class"));
+    assert_eq!(
+        metrics().iter().filter(|m| m.id == "winter_class").count(),
+        1
+    );
+}
+
 pub fn metrics() -> &'static [Metric] {
     &[
         metric!(0, "heat", QH, "J37", "Heizwärme", "Riscaldamento", "kWh/a"),

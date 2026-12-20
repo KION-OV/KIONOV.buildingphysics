@@ -31,6 +31,8 @@ pub mod exchange;
 pub mod ground;
 mod house;
 pub mod locality;
+#[cfg(windows)]
+pub(crate) mod office;
 pub use house::{HouseExample, renovation_example, residential_example};
 pub mod materials;
 mod messages;

@@ -245,19 +245,9 @@ impl Handover {
 }
 #[cfg(windows)]
 fn bridge_command(dir: &std::path::Path, path: &std::path::Path) -> anyhow::Result<Command> {
-    use std::os::windows::process::CommandExt;
     let script = dir.join("KlimaHaus-Projekt.ps1");
-    let shell = PathBuf::from(std::env::var_os("SystemRoot").context("Windows")?)
-        .join("System32/WindowsPowerShell/v1.0");
-    let mut cmd = Command::new(shell.join("powershell.exe"));
-    cmd.creation_flags(0x08000000)
-        // The parent can be PowerShell 7 or a custom launcher. The bridge
-        // uses only Windows PowerShell modules supplied with the OS.
-        .env("PSModulePath", shell.join("Modules"))
-        .args(["-NoProfile", "-NonInteractive", "-File"])
-        .arg(&script)
-        .arg("-Projekt")
-        .arg(path);
+    let mut cmd = kh::office::script(&script)?;
+    cmd.arg("-Projekt").arg(path);
     std::fs::create_dir_all(dir)?;
     store::write(&script, include_bytes!("../../../../KlimaHaus-Projekt.ps1"))?;
     Ok(cmd)

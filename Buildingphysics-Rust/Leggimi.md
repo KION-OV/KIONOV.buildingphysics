@@ -8,7 +8,9 @@ Verifica il codice SHA-256 dell’archivio prima di estrarlo. I pacchetti pubbli
 
 Da **CasaClima → Bilancio annuale → Freddo non coperto** puoi verificare [potenza e ore di calcolo del mese](KlimaHaus.md#monatliche-kühlleistung-nachprüfen). Per un refrigeratore elettrico la prova sulla cella J42 lascia invariati i dati del progetto.
 
-In **Apri → Esempi CasaClima → Studi di progetto** trovi [Nature · FV, ventilazione e raffrescamento](KlimaHaus.md#nature-mit-mehr-zuluft-und-pv). Nel bilancio annuale scegli **Verifiche → Ricambio · unità 1 → Modifica portata**. Puoi provare un valore nella bozza e confermarlo con **Applica e verifica**. Controlla la classe invernale. Può cambiare anche se la classe complessiva resta invariata.
+In **Apri → Esempi CasaClima → Studi di progetto** trovi [Nature · FV, ventilazione e raffrescamento](KlimaHaus.md#nature-mit-mehr-zuluft-und-pv). Nel bilancio annuale scegli **Verifiche → Ricambio · unità 1 → Modifica portata**. Puoi provare un valore nella bozza e confermarlo con **Applica e verifica**. Nel bilancio annuale e nel PDF trovi insieme la [classe di calcolo e la classe invernale](KlimaHaus.md#gerätepunkt-und-winterklasse-vergleichen). La dicitura **A · Inverno B** indica che la classe invernale è B.
+
+Su Windows, in **CasaClima → Calcolo → Confronto Excel** puoi scegliere [Calcola copia Excel](KlimaHaus.md#excel-kopie-aus-der-app-prüfen) anche se hai avviato l’app da PowerShell 7. La verifica richiede Excel e ProCasaClima 1.3.7. Il calcolo della copia avviene con le macro disattivate.
 
 Nel ramo di sviluppo puoi limitare [il ricambio notturno e l’ombreggiamento](KlimaHaus.md#sommerbetrieb-im-stundenmodell) ai mesi da maggio a settembre in **Locali e zone → Proprietà**. Le due opzioni sono indipendenti e riguardano il calcolo orario. In **CasaClima → Confronto → Ipotesi** vedi il numero di zone interessate.
 

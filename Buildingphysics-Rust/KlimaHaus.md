@@ -2882,6 +2882,44 @@ python tests/check_klimahaus_model_amounts.py ./Technik.kionovbp ./Technik-Mappe
 python tests/check_klimahaus_nature_systems.py ./Technik-Mappe/Berechnung --baseline ./Bilanz-Mappe/Berechnung --pdf
 ```
 
+### Gerätepunkt und Winterklasse vergleichen
+
+Im Jahresbericht und unter **KlimaHaus → Statik → Jahresbilanz** stehen die Rechenklasse aus `Klasse-Classe!AL24` und die Heizwärmeklasse aus `Zusamm-riepilogo!G15` nebeneinander oder direkt untereinander. Die Kurzangabe **A · Winter B** bedeutet, dass für die Heizwärme Klasse B gilt. Das lässt sich mit einer Kopie der Technikstudie überprüfen.
+
+Für B verwenden wir einen einzelnen Messpunkt aus der [Geräteliste der KlimaHaus Agentur](https://www.klimahaus.it/de/liste-wohnraumlueftungsgeraete--10-1179.html) vom 05.11.2026. Auf dem Blatt `Type 1_ducted` steht die Vitoair FS in Zeile 76. Messpunkt 2 liefert bei 210 m³/h eine Wärmerückgewinnung von 80 % und eine spezifische Leistungsaufnahme von 0,19 Wh/m³. Die maximale Luftmenge beträgt 300 m³/h. Es ist keine Feuchterückgewinnung angesetzt. Das Gerät dient als Rechenbeispiel. Bei aktualisierten Listen das Blatt, die Zeile und die Messwerte prüfen.
+
+```powershell
+& $bp ./Technik.kionovbp --kh-vmc B 1 ./VMC.xlsm 1 76 2 --save ./Messpunkt.kionovbp --de
+```
+
+Der Befehl ordnet den Messpunkt zu. Für die Zuluft von 176 m³/h bleibt die Übereinstimmung mit dem Prüfvolumenstrom offen. Sie lässt sich unter **Anlagenprüfung → Lüftung** kontrollieren. Für den folgenden Vergleich die Luftmenge des ersten Geräts in B auf 210 m³/h setzen und die elektrische Leistung in `J42` prüfen. In der separaten Stundenrechnung verwenden alle neun Zonen unter **Räume und Zonen → Eigenschaften** einen Luftwechsel von 210 / 439,6031 ≈ 0,477704 pro Stunde und eine Rückgewinnung von 0,80. Diese beiden Eingaben sind unabhängig vom Messpunkt der Statik.
+
+| B mit 6 kWp und Wetterdaten Bozen | Technik | Gleiche Ersatzwerte | Messpunkt 2 |
+| --- | ---: | ---: | ---: |
+| Zuluft in m³/h | 176 | 210 | 210 |
+| Wärmerückgewinnung | 70 % | 70 % | 80 % |
+| Spezifische Leistungsaufnahme in Wh/m³ | 0,40 | 0,40 | 0,19 |
+| Heizwärme in kWh/a | 4.653,55 | 4.860,07 | 4.436,70 |
+| Rechenklasse | A | B | A |
+| Heizwärmeklasse | B | B | A |
+
+Bei 210 m³/h mit dem Messpunkt steigt der Kältebedarf der Maschine im Mai auf 284,944 kWh. Mit 2,07 kW elektrisch fehlen 26,608 kWh. Bei 2,28 kW bleiben 0,400 kWh offen. 2,29 kW × 48 h × 2,6 ergeben 285,792 kWh. Damit ist der Bedarf in allen Monaten gedeckt. Die jährliche sensible Kühlung beträgt 640,81 kWh. Der Barwert der Kosten liegt mit den gleichen Pauschalen bei 143.276,05 € über 30 Jahre. Ein Gerätepreis aus einem Angebot kann das Ergebnis ändern.
+
+Die Stunde mit der höchsten Last, die Luftverteilung je Wohneinheit und die Inbetriebnahme sind gesondert nachzuweisen. Siehe [Anlage 8, Anhang B.2](https://www.klimahaus.it/smartedit/documents/inhalte/_Inhalte_Downloads/_published/technische-richtlinie_neubau-sanierung-bestand_anlage-8_de.pdf#page=55) und [Nature, Abschnitt 4.1](https://www.klimahaus.it/smartedit/documents/inhalte/_Inhalte_Downloads/_published/technische-richtlinie-nature_anlage-2_de.pdf#page=11). Die Beispielrechnung bleibt bei einem vorläufigen ICC von 514 Punkten. Die zwölf Kontrollrechnungen für B mit variierten Luftmengen, Modulen, Gerätewerten und Kälteleistungen stimmen in 26.328 ausgewählten Ergebnissen mit Excel überein. Das ist ein Softwarevergleich. Die Nachweise für eine Einreichung bleiben offen.
+
+### Excel-Kopie aus der App prüfen
+
+Für die Kontrollrechnung sind unter Windows Desktop-Excel und ProCasaClima 1.3.7 erforderlich. Unter **KlimaHaus → Statik → Excel-Abgleich** die Aktion **Excel-Kopie berechnen** wählen. Die App rechnet die aktive Variante in einer eigenen Kopie mit deaktivierten Makros und prüft das Ergebnis. Für den [offiziellen Rückimport](#zwei-rückimporte-vergleichen) sind die Dateien aus dem Launcher erforderlich. Die lokale Rechnung unter Windows und Linux bleibt davon unabhängig.
+
+Auch beim Start der App aus PowerShell 7 verwenden die Windows-Adapter die integrierten Module der Windows PowerShell. Der Modulpfad gilt nur für den jeweils gestarteten Prozess. Die Umgebungsvariablen der aufrufenden Shell und die Sicherheitseinstellungen von Excel bleiben erhalten.
+
+Für den gesonderten Integrationstest die oben erzeugte `Technik.kionovbp` ohne Excel-Zuordnung verwenden. `KIONOV_KH_TEMPLATE` zeigt auf die installierte Vorlage mit `clima/clima_Bolzano.csv` im Verzeichnis der Vorlage. Für `KIONOV_BP_HOME` und `KIONOV_KH_TEST_DIR` zwei neue, getrennte Ordner mit absoluten Pfaden wählen. Der Test betätigt in deutscher und italienischer Sprache die Schaltfläche für B und A, kontrolliert die Ergebnisse und prüft, dass die Ausgangsstudie unverändert bleibt.
+
+```powershell
+$env:KIONOV_KH_TEST_STUDY = (Resolve-Path ./Technik.kionovbp).Path
+cargo test --release --locked --lib klimahaus_137_excel_draft_from_application -- --ignored --test-threads=1
+```
+
 ### Gleiche Anschlüsse mit und ohne A.11-Ersatzwert vergleichen
 
 Die beiden folgenden Studien verwenden dieselbe Fachplanung einschließlich ihres Außenbezugs, dieselben Einbaulagen und dieselben [Annahmen zu den Sockeln](Beispiel/KlimaHaus-Sockel.json). Die Bodenplatte ist als F2 in der Erdreichrechnung an Zeile 14 gebunden. In B ist die neue Version BP01@2 verknüpft. Leitfähigkeit und volumetrische Wärmekapazität des Bodens sind mit 2 W/(mK) und 2 MJ/(m³K) angesetzt. Das Grundwasser steht im Beispiel in 40 m Tiefe ohne Strömung. Das Gelände liegt 150 mm unter Innenboden. B hat zusätzlich eine 80 mm starke vertikale Randdämmung bis 800 mm Tiefe. Alle Einbaumaße bleiben als Annahme gekennzeichnet.

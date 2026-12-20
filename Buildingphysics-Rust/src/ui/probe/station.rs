@@ -124,6 +124,111 @@ fn klimahaus_137_station_selection() -> Result<()> {
     Ok(())
 }
 
+// Exercise the same button and comparison path used by the desktop app.
+// Give this test its own writable home and only the unlinked example.
+#[cfg(windows)]
+#[test]
+#[ignore = "Windows · Excel, ProCasaClima 1.3.7 and the synthetic Nature systems study"]
+fn klimahaus_137_excel_draft_from_application() -> Result<()> {
+    use crate::klimahaus::static137::Comparison;
+    let source = std::path::PathBuf::from(std::env::var("KIONOV_KH_TEST_STUDY")?);
+    let pin = store::file_hash(&source)?;
+    let dir = std::path::PathBuf::from(std::env::var("KIONOV_KH_TEST_DIR")?);
+    std::fs::create_dir_all(&dir)?;
+    let home = std::path::PathBuf::from(std::env::var("KIONOV_BP_HOME")?);
+    ensure!(home.is_absolute() && home == store::local());
+    for (l, tag, index, inputs, count) in [
+        (Lang::De, "DE", 1, 1256, 2194),
+        (Lang::It, "IT", 0, 1027, 2186),
+    ] {
+        let mut study = Study::open(&source)?;
+        study.lang = l;
+        study.selected = index;
+        ensure!(study.project.sample && study.project.uid == "DEMO-HUELLE-6");
+        ensure!(study.project.cases.len() == 2 && study.link.is_none());
+        let cfg = study.case().kh_static.as_ref().context("KlimaHaus")?;
+        ensure!(cfg.example && cfg.reference.is_none() && cfg.audit.evidence.is_empty());
+        ensure!(cfg.weather.as_ref().is_some_and(|s| s.station == "Bolzano"));
+        ensure!(
+            cfg.audit.mechanical.devices[&1].gross_flow
+                == Some(if index == 1 { 176. } else { 160. })
+        );
+        let original = store::fingerprint(&study.project);
+        let variant = study.case().name.clone();
+        let runs = || -> Result<Vec<std::path::PathBuf>> {
+            let folder = home.join("KlimaHaus");
+            if !folder.exists() {
+                return Ok(Vec::new());
+            }
+            Ok(std::fs::read_dir(folder)?
+                .filter_map(|e| e.ok())
+                .filter(|e| e.file_name().to_string_lossy().starts_with("Excel-"))
+                .map(|e| e.path())
+                .collect())
+        };
+        let mut q = Rig::new(study);
+        q.width = 1440;
+        q.height = 980;
+        q.idle();
+        q.nav(Page::Climate)?;
+        kh_wait_for(&mut q, l.t("Prüfpunkte", "Verifiche"), 160)?;
+        q.click_label(l.t("Jahresbilanz", "Bilancio annuale"))?;
+        q.idle();
+        q.idle();
+        q.click_label(l.t("Excel-Abgleich", "Confronto Excel"))?;
+        let calc = l.t("Excel-Kopie berechnen", "Calcola copia Excel");
+        kh_wait_for(&mut q, calc, 15)?;
+        let before = runs()?;
+        q.click_label(calc)?;
+        let wait = std::time::Instant::now();
+        let busy = l.t("Abgleich läuft", "Confronto in corso");
+        kh_wait_for(&mut q, busy, 8)?;
+        q.save(&dir, &format!("Berechnung-{tag}"))?;
+        loop {
+            q.idle();
+            if !q.labels.iter().any(|(s, _)| s.trim() == busy) {
+                break;
+            }
+            ensure!(wait.elapsed().as_secs() < 600, "Excel");
+            std::thread::sleep(std::time::Duration::from_millis(330));
+        }
+        q.idle();
+        q.idle();
+        q.save(&dir, &format!("Vergleich-{tag}"))?;
+        let mut new = runs()?;
+        new.retain(|p| !before.contains(p));
+        ensure!(new.len() == 1);
+        let root = &new[0];
+        let log = std::fs::read_to_string(root.join("Excel.log"))?;
+        ensure!(
+            log.contains(&format!("Excel 1.3.7 - {variant} - {inputs}")),
+            "{log}"
+        );
+        let report: Comparison =
+            serde_json::from_slice(&std::fs::read(root.join("ProCasaClima/Abgleich.json"))?)?;
+        ensure!(report.matches() && report.variant == variant && report.fields == inputs);
+        ensure!(report.results.len() == count && report.missing.is_empty());
+        ensure!(
+            report
+                .weather
+                .as_ref()
+                .is_some_and(|w| w.hours == 8760 && w.changed == 0)
+        );
+        ensure!(report.source_sha256 == store::file_hash(&root.join("Excel/KIONOV-Entwurf.xlsm"))?);
+        ensure!(
+            q.labels
+                .iter()
+                .any(|(s, _)| s.contains(l.t("0 Abweichungen", "0 differenze")))
+        );
+        ensure!(
+            store::fingerprint(&q.app.study.project) == original
+                && store::file_hash(&source)? == pin
+        );
+        eprintln!("BP-EXCEL-DRAFT {tag} {variant} {inputs} {count} OK");
+    }
+    Ok(())
+}
+
 #[test]
 #[ignore = "UI · unlinked synthetic water study with the 1.3.7 station climate"]
 fn klimahaus_137_nature_flow_from_check() -> Result<()> {
@@ -277,6 +382,8 @@ fn klimahaus_137_design_examples_and_cooling() -> Result<()> {
             q.save(&dir, &format!("Bilanz-{tag}"))?;
             let counts = l.t("0 verfehlt   ·   86 offen", "0 non conformi   ·   86 aperte");
             ensure!(q.labels.iter().any(|(s, _)| s == counts), "Nature {tag}");
+            let rating = l.t("A · Winter B", "A · Inverno B");
+            ensure!(q.labels.iter().any(|(s, _)| s == rating), "{rating}");
             ensure!(!q.labels.iter().any(|(s, _)| s == notice));
             ensure!(store::file_hash(&source)? == pin);
             eprintln!("BP-STUDY-SYSTEMS {tag} {w} {h} OK");

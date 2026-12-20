@@ -107,7 +107,7 @@ pub fn render(
     ];
     let cols = [176., 77., 86., 96., 82.];
     b.row(&heading, &cols, true);
-    for m in kh::metrics().iter().filter(|m| m.group == 0) {
+    for m in kh::Metric::for_page(0) {
         let comp = reference.and_then(|v| v.results.iter().find(|q| q.id == m.id));
         let local = value(l, r.values.get(m.id));
         let other = value(l, comp.map(|q| &q.reference));
