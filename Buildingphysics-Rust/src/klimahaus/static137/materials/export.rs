@@ -13,6 +13,7 @@ fn values(impact: Option<Impact>) -> [String; 4] {
 pub(in crate::klimahaus::static137) fn write(
     dir: &Path,
     report: Option<&Balance>,
+    products: Option<&review::products::Summary>,
     l: Lang,
 ) -> Result<()> {
     let Some(b) = report else { return Ok(()) };
@@ -145,5 +146,52 @@ pub(in crate::klimahaus::static137) fn write(
         ])?;
     }
     checks.flush()?;
+    if let Some(report) = b.contributions(products) {
+        let mut file = csv("Umweltbeitraege.csv")?;
+        file.write_record([
+            l.t("Rang", "Posizione"),
+            l.t("Produkt", "Prodotto"),
+            l.t("Einträge", "Voci"),
+            l.t("Beheizte Nettofläche m²", "Superficie netta riscaldata m²"),
+            "A1–A3 GWP kg CO₂e",
+            "A1–A3 GWP process kg CO₂e",
+            "A1–A3 AP kg SO₂e",
+            "A1–A3 PENRT MJ",
+            "100 a GWP kg CO₂e",
+            "100 a GWP process kg CO₂e",
+            "100 a AP kg SO₂e",
+            "100 a PENRT MJ",
+            l.t("Beitrag A1–A3", "Contributo A1–A3"),
+            l.t("Beitrag Ersatz", "Contributo sostituzioni"),
+            l.t(
+                "Beitrag 100 a ohne Konstanten und Bonus",
+                "Contributo 100 a senza costanti e bonus",
+            ),
+            l.t(
+                "Positionen in Umweltbilanz.csv ab 1",
+                "Voci in Umweltbilanz.csv da 1",
+            ),
+        ])?;
+        for (i, g) in report.groups.iter().enumerate() {
+            let mut cells = vec![
+                (i + 1).to_string(),
+                g.product.clone(),
+                g.members.len().to_string(),
+                value(report.net),
+            ];
+            cells.extend(values(Some(g.production)));
+            cells.extend(values(Some(g.lifecycle)));
+            cells.extend([value(g.first), value(g.points - g.first), value(g.points)]);
+            cells.push(
+                g.members
+                    .iter()
+                    .map(|n| (n + 1).to_string())
+                    .collect::<Vec<_>>()
+                    .join(" · "),
+            );
+            file.write_record(cells)?;
+        }
+        file.flush()?;
+    }
     Ok(())
 }

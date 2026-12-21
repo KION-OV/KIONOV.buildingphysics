@@ -1,7 +1,7 @@
 //! Exercise the annual station selection on the real climate page.
 use super::*;
 
-fn reveal(q: &mut Rig, label: &str) -> Result<()> {
+pub(super) fn reveal(q: &mut Rig, label: &str) -> Result<()> {
     for _ in 0..14 {
         q.idle();
         let limit = q.height as f32 - 86.;

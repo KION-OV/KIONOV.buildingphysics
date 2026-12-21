@@ -466,6 +466,15 @@ impl Summary {
         group(list)
     }
 }
+// In 1.3.7 the life-cycle score drops fractions twice, including
+// negative fractions. Construction keeps the unrounded points.
+pub(in crate::klimahaus::static137) fn icc_whole(x: f64) -> f64 {
+    if (x.round() - x).abs() < 1e-10 {
+        x.round()
+    } else {
+        x.trunc()
+    }
+}
 fn reconcile(values: &BTreeMap<String, f64>) -> (bool, bool) {
     let get = |k: &str| values.get(k).copied();
     let Some((c, r)) = get("K43").zip(get("K47")) else {
@@ -474,15 +483,6 @@ fn reconcile(values: &BTreeMap<String, f64>) -> (bool, bool) {
     let capped = c + r < -100.;
     let Some(b) = get("K49") else {
         return (false, capped);
-    };
-    // In 1.3.7 the life-cycle score drops fractions twice, including
-    // negative fractions. Construction keeps the unrounded points.
-    let whole = |x: f64| {
-        if (x.round() - x).abs() < 1e-10 {
-            x.round()
-        } else {
-            x.trunc()
-        }
     };
     let mean = |a, b, d| Some((get(a)? + get(b)? + get(d)?) / 3.);
     let construction = get("K34").zip(get("K53")).zip(mean("K26", "K28", "K30"));
@@ -493,7 +493,7 @@ fn reconcile(values: &BTreeMap<String, f64>) -> (bool, bool) {
         && (b - (c + r).max(-100.)).abs() < 1e-6
         && construction
             .is_some_and(|((x, y), avg)| (x - avg).abs() < 1e-6 && (x + b - y).abs() < 1e-6)
-        && lifecycle.is_some_and(|((x, y), avg)| x == whole(avg) && y == whole(x + b));
+        && lifecycle.is_some_and(|((x, y), avg)| x == icc_whole(avg) && y == icc_whole(x + b));
     (valid, capped)
 }
 fn inspect_products(

@@ -5,6 +5,7 @@ use kh::{
     environment::Part,
     materials::{Balance, Entry, Impact},
 };
+mod contributions;
 mod details;
 
 #[derive(Default)]
@@ -14,6 +15,8 @@ pub(super) struct View {
     filter: String,
     incomplete: bool,
     detail: Option<usize>,
+    product: Option<String>,
+    indicator: usize,
 }
 pub(super) enum Action {
     Proof(String),
@@ -38,6 +41,7 @@ impl View {
             self.key = key.clone();
             self.detail = None;
             self.incomplete = false;
+            self.product = None;
             self.filter.clear();
         }
         let mut u = sub(ui, r, "environment-detail");
@@ -47,10 +51,11 @@ impl View {
             l.t("Mengen", "Quantità"),
             l.t("Austausch", "Sostituzioni"),
             l.t("Prüfung", "Verifica"),
+            l.t("Beiträge", "Contributi"),
         ];
         let before = self.tab;
         u.spacing_mut().interact_size.y = 34.;
-        if r.width() < 565. {
+        if r.width() < 610. {
             ComboBox::from_id_salt("balance-choose")
                 .width(r.width() - 14.)
                 .selected_text(labels[self.tab])
@@ -64,6 +69,7 @@ impl View {
         }
         if before != self.tab {
             self.detail = None;
+            self.product = None;
         }
         r.min.y += 46.;
         if self.tab == 2 && self.detail.is_none() {
@@ -72,7 +78,7 @@ impl View {
         }
         panel(ui.painter(), r);
         let mut inner = sub(ui, r.shrink(14.), "environment-detail-panel");
-        ScrollArea::vertical().id_salt(("balance-scroll",key,self.tab,self.detail)).auto_shrink([false,false]).show(&mut inner,|ui|{
+        ScrollArea::vertical().id_salt(("balance-scroll",key,self.tab,self.detail,&self.product,self.indicator)).auto_shrink([false,false]).show(&mut inner,|ui|{
             ui.set_min_width(ui.available_width());
             if let Some(i)=self.detail && let Some(entry)=b.entries.get(i){
                 return self.detail(ui,l,entry)
@@ -90,12 +96,20 @@ impl View {
                 1=>self.surfaces(ui,l,b),
                 3=>self.cycles(ui,l,b),
                 4=>self.checks(ui,l,b),
-                _=>return self.summary(ui,l,b,&run.result.variant),
+                5=>self.contributions(ui,l,b,run.result.review.products.as_ref()),
+                _=>return self.summary(ui,l,b,&run.result.variant,run.result.review.products.is_some()),
             }
             None
         }).inner
     }
-    fn summary(&mut self, ui: &mut Ui, l: Lang, b: &Balance, variant: &str) -> Option<Action> {
+    fn summary(
+        &mut self,
+        ui: &mut Ui,
+        l: Lang,
+        b: &Balance,
+        variant: &str,
+        with_icc: bool,
+    ) -> Option<Action> {
         let missing = b.missing();
         let count = b.checks.iter().filter(|q| q.equal).count();
         let title = format!(
@@ -105,6 +119,18 @@ impl View {
             l.t("Jahre", "anni")
         );
         heading(ui, &title);
+        if with_icc
+            && b.verified()
+            && row(
+                ui,
+                "balance-impact",
+                "Layers",
+                l.t("ICC nach Produkt", "ICC per prodotto"),
+            )
+        {
+            self.tab = 5;
+            self.product = None;
+        }
         if !missing.is_empty() {
             note(
                 ui,

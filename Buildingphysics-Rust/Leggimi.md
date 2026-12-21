@@ -14,6 +14,8 @@ Su Windows, in **CasaClima → Calcolo → Confronto Excel** puoi scegliere [Cal
 
 Dopo [IMPORTA con confronto originale](KlimaHaus.md#ergebnis-von-importa-lesen), la voce **Dati climatici orari** indica se ProCasaClima ha ricaricato la stazione. Dei 154 campi verificati puoi vedere quanti contengono valori, risultati vuoti o errori Excel. Apri **Celle interessate** per gli indirizzi. Controlla il progetto in Excel e salvalo nello stesso percorso. Scegli **Verifica importazione salvata** per confrontare i tre file senza selezionarli di nuovo.
 
+Quali elementi incidono di più sull’ICC? In **CasaClima → Calcolo → Bilancio annuale → Bilancio ambientale → [ICC per prodotto](KlimaHaus.md#icc-nach-produkt)** trovi i contributi su 100 anni. Scegli un prodotto e poi uno strato per controllare quantità, sostituzioni e fonte dei dati. Il PDF riporta i tre contributi principali. Il file `Umweltbeitraege.csv` rimanda alle voci del computo.
+
 Nel ramo di sviluppo puoi limitare [il ricambio notturno e l’ombreggiamento](KlimaHaus.md#sommerbetrieb-im-stundenmodell) ai mesi da maggio a settembre in **Locali e zone → Proprietà**. Le due opzioni sono indipendenti e riguardano il calcolo orario. In **CasaClima → Confronto → Ipotesi** vedi il numero di zone interessate.
 
 In **CasaClima → Tavole → Superfici** seleziona **Volumi e solai** per verificare il volume lordo e il volume d’aria di ogni piano. Le tavole distinguono la proiezione orizzontale dalla superficie inclinata del tetto. **Involucro** mostra le pareti con le aperture. Puoi esportare le tavole in PDF e DXF oppure aprire una copia modificabile in KIONOV.plan.

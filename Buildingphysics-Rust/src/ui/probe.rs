@@ -3,6 +3,8 @@
 #[cfg(test)]
 mod roundtrip;
 #[cfg(test)]
+mod contributions;
+#[cfg(test)]
 mod station;
 #[cfg(test)]
 mod seasonal;

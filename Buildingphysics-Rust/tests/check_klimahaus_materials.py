@@ -138,6 +138,66 @@ def reference(p, file, checks):
             eq(cells[addr].findtext("{*}v"), check["expected"])
 
 
+def contributions(p, review):
+    b = review["materials"]
+    products = review.get("products")
+    filename = p/"Umweltbeitraege.csv"
+    if not (b["entries"] and b["lifecycle"] and products and products["reconciled"]
+            and all(c["equal"] for c in b["checks"])):
+        assert not filename.exists(), filename
+        return None
+    h = b["heated"]
+    scores = products["values"]
+
+    def variable(x):
+        return (x["penrt"]/20 + x["gwp"] + 200*x["ap"])/(3*h)
+
+    def phase(stage, column):
+        x = b[stage]
+        norm = (x["penrt"]/h - 1000)/20, x["gwp"]/h + 50, (x["ap"]/h - .3)*200
+        for line, v in zip(("26", "28", "30"), norm):
+            eq(scores[column+line], v)
+        return sum(norm)/3
+
+    def whole(x):
+        return math.trunc(round(x, 10))
+
+    first = phase("production", "K")
+    raw = phase("lifecycle", "L")
+    bonus = max(-100, scores["K43"]+scores["K47"])
+    eq(scores["K49"], bonus)
+    eq(scores["K34"], first)
+    eq(scores["K53"], first+bonus)
+    eq(scores["L34"], whole(raw))
+    eq(scores["L53"], whole(whole(raw)+bonus))
+    groups = {}
+    for i, e in enumerate(b["entries"], start=1):
+        groups.setdefault(e["product"], []).append(i)
+    records = rows(filename)
+    assert len(records) == len(groups)
+    amounts = []
+    for rank, record in enumerate(records, start=1):
+        product = record[1]
+        members = groups.pop(product)
+        assert len(record) == 16 and record[0] == str(rank)
+        assert record[2] == str(len(members))
+        assert record[15].split(" · ") == list(map(str, members))
+        eq(record[3], h)
+        stages = []
+        for j, stage in enumerate(("production", "lifecycle")):
+            totals = {k: math.fsum(b["entries"][i-1][stage][k] for i in members) for k in KEYS}
+            for offset, k in enumerate(KEYS):
+                eq(record[4+4*j+offset], totals[k])
+            stages.append(variable(totals))
+        for v, target in zip(record[12:15], (stages[0], stages[1]-stages[0], stages[1])):
+            eq(v, target)
+        amounts.append(stages[1])
+    assert not groups
+    assert all(x+1e-8 >= y for x, y in zip(amounts, amounts[1:]))
+    eq(math.fsum(amounts)-20, raw)
+    return scores["L53"]
+
+
 def check(p, args, index):
     m = load(p/"Statik.json")
     b = m["review"]["materials"]
@@ -157,6 +217,7 @@ def check(p, args, index):
         assert record[:3] == [a["field"], a["id"], a["assembly"]]
         for x, key in zip(record[3:], ["gross", "openings", "net"]):
             eq(x, a[key])
+    icc = contributions(p, m["review"])
     if args.general and not b["lifecycle"]:
         assert b["specific"] is None and b["separate"] is None
         assert not all(q["equal"] for q in b["checks"])
@@ -209,6 +270,15 @@ def check(p, args, index):
             for name in ("Umweltvergleich.csv", "Umweltbilanz.csv", "Umweltflaechen.csv"):
                 assert name in text, name
             assert f'{b["specific"]:.2f}'.replace(".", ",") in text
+            if icc is not None:
+                assert "Umweltbeitraege.csv" in text and f"ICC {icc:.0f}" in text
+                assert ("Größte Einzelbeiträge" in text or "Contributi principali" in text)
+                assert f'{b["heated"]:.4f}'.replace(".", ",") in text
+                for e in sorted(b["entries"], key=lambda a: a["lifecycle"]["penrt"]/20
+                                + a["lifecycle"]["gwp"] + 200*a["lifecycle"]["ap"], reverse=True)[:3]:
+                    x = e["lifecycle"]
+                    pts = (x["penrt"]/20 + x["gwp"] + 200*x["ap"])/(3*b["heated"])
+                    assert f'{pts:.2f}'.replace(".", ",") in text
     if args.excel:
         reference(p, args.excel/p.name/"KIONOV-Entwurf.xlsm", b["checks"])
     print("BP-MATERIALS", p.name, len(sites), len(detail), count, b["specific"], b["separate_specific"])

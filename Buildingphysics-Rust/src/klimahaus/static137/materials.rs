@@ -3,10 +3,12 @@
 //! Nature 2026 §2 and DLH 6/2025 Annex 3 §5 have different denominators.
 use super::*;
 use environment::{Part, Slot};
+mod contributions;
 mod export;
 mod takeoff;
 #[cfg(test)]
 mod tests;
+pub use contributions::{Contributions, ICC_OFFSET, ProductImpact};
 pub(super) use export::write;
 pub const PERIOD: u32 = 100;
 

@@ -2184,7 +2184,7 @@ pub fn export(dir: &Path, audit: &Audit, r: &Review, l: Lang) -> Result<()> {
     renewables::write(dir, &audit.renewables, r.renewables.as_ref(), l)?;
     solar::write(dir, r.solar.as_ref(), l)?;
     economics::write(dir, r.economics.as_ref(), l)?;
-    materials::write(dir, r.materials.as_ref(), l)?;
+    materials::write(dir, r.materials.as_ref(), r.products.as_ref(), l)?;
     products::write(dir, &audit.products, r.products.as_ref(), l)?;
     water::write(dir, r.water.as_ref(), l)?;
     parcel::write(dir, r.water.as_ref(), l)?;

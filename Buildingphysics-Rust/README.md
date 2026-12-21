@@ -16,6 +16,8 @@ Unter Windows kannst du in **KlimaHaus → Statik → Excel-Abgleich** die [Exce
 
 Nach [IMPORTA mit Originalabgleich](KlimaHaus.md#ergebnis-von-importa-lesen) zeigt **Stundenklima**, ob ProCasaClima die Station neu geladen hat. Die 154 Ergebnisfelder sind nach vorhandenen Werten, leeren Ergebnissen und Excel-Fehlern aufgeschlüsselt. Unter **Betroffene Zellen** stehen die Zelladressen. Prüfe und speichere das Zielprojekt in Excel am selben Ort. Mit **Gespeicherten Import prüfen** vergleichst du alle drei Dateien ohne erneute Auswahl.
 
+Welche Bauteile tragen am meisten zum ICC bei? Unter **KlimaHaus → Statik → Jahresbilanz → Ökobilanz im Detail → [ICC nach Produkt](KlimaHaus.md#icc-nach-produkt)** siehst du die Produktbeiträge über 100 Jahre. Öffne ein Produkt und anschließend eine Schicht, um Menge, Austausch und Quelle zu prüfen.
+
 Im Entwicklungsstand unter **Räume und Zonen → Eigenschaften** kannst du für das Stundenmodell die [Monate für Verschattung und Nachtlüftung](KlimaHaus.md#sommerbetrieb-im-stundenmodell) einstellen. **KlimaHaus → Vergleich → Ansätze** zeigt die Zahl der betroffenen Zonen.
 
 Unter **KlimaHaus → Pläne → Flächen** zeigen die [Volumenblätter](KlimaHaus.md#volumen-und-geneigte-dachflächen-nachrechnen) je Geschoss das Höhenprofil, die Teilkörper und die geneigten Dachflächen. Der [Hüllflächenvergleich](KlimaHaus.md#hüllflächen-bis-zur-eingabezeile-verfolgen) führt bis zur Eingabezeile der Berechnung.
