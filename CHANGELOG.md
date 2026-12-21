@@ -2,6 +2,7 @@
 
 ## In Entwicklung
 
+- Beim [Rückimport](Buildingphysics-Rust/KlimaHaus.md#stundenquelle-beim-rückimport-prüfen) zeigen App und PDF an, wenn beide Dateien die 8.760 Stunden der Vorlage verwenden. Das Prüfskript vergleicht mit `--template` und `--sources` auch die tatsächliche Stundenreihe mit der Vorlage oder der Stationsdatei.
 - Unter **Öffnen → KlimaHaus-Beispiele → [Wetterjahr](Buildingphysics-Rust/KlimaHaus.md#wetterjahr-für-das-stundenmodell-wählen)** ein vollständiges UTC-Jahr aus einer CSV für Bozen wählen. Das separate Stundenmodell rechnet beide Varianten auch für Schaltjahre. Windows und Linux unterstützen dafür `--kh-weather-year JAHR CSV`. Die ProCasaClima-Station der Jahresbilanz bleibt unabhängig wählbar.
 - **[ICC nach Produkt](Buildingphysics-Rust/KlimaHaus.md#icc-nach-produkt)** zeigt, welche Schichten und Öffnungen den Nature-Wert bestimmen. Herstellung und Ersatz sind getrennt ausgewiesen. PDF und CSV führen die Ergebnisse bis zur Mengenliste zurück. Die App prüft die Rechnung aus den Materialmengen gegen die Nature-Felder von ProCasaClima 1.3.7.
 

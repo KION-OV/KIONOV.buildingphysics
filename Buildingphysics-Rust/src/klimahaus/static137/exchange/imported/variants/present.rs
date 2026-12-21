@@ -417,10 +417,8 @@ impl Side {
                 l.t("leer", "vuoti")
             ));
         }
-        if let Some(w) = &a.weather {
-            line.push_str("   ·   ");
-            line.push_str(&w.detail(l));
-        }
+        line.push_str("   ·   ");
+        line.push_str(&a.weather_summary(l));
         line
     }
 }

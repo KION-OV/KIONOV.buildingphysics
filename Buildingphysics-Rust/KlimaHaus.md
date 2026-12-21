@@ -1357,7 +1357,7 @@ Unter **Statik → Rückimport prüfen → Importweg prüfen** zuerst die aus Ex
 
 Die Vorschau führt die Textfelder einzeln auf. **Offenes leeres Projekt · XLSM** dient zur Wahl des getrennten Empfangsprojekts. Erst **IMPORTA mit Originalabgleich** startet den offiziellen Dialog. Die aktive Excel-Sitzung muss XVERWEIS unterstützen und automatisch rechnen. Während der Prüfung die Mappe geöffnet lassen, ohne sie zu bearbeiten oder zu speichern. Die App ändert keine Sicherheitseinstellungen.
 
-- Ein richtiger Ortsname garantiert noch keine passenden Stundenwerte. Nach IMPORTA prüft KIONOV Temperatur und Feuchte aller 8.760 Stunden. Stimmen sie mit dem geprüften Original überein, bleibt die Station unverändert. Sind stattdessen noch genau die Startwerte der leeren Vorlage vorhanden, kann das Makro die Station durch erneute Auswahl des unveränderten Höhenversatzes G18 laden. Anschließend müssen alle Werte passen. Bei einer anderen oder nur teilweise übernommenen Reihe stoppt die Ergänzung. Die App schreibt im Empfangsprojekt keine Klimareihe in die Zellen.
+- Ein richtiger Ortsname garantiert noch keine passenden Stundenwerte. Nutzt das Original eine geprüfte Stationsdatei, vergleicht KIONOV nach IMPORTA Temperatur und Feuchte aller 8.760 Stunden. Stimmen sie mit dem geprüften Original überein, bleibt die Station unverändert. Sind stattdessen noch genau die Startwerte der leeren Vorlage vorhanden, kann das Makro die Station durch erneute Auswahl des unveränderten Höhenversatzes G18 laden. Anschließend müssen alle Werte passen. Bei einer anderen oder nur teilweise übernommenen Reihe stoppt die Ergänzung. Die App schreibt im Empfangsprojekt keine Klimareihe in die Zellen.
 - Vor der Textergänzung vergleicht KIONOV die Eingaben und prüft den Zustand von 154 Kennwerten. Bei den Wohnbeispielen ohne Grundstücks- und Lebenszyklusbilanz sind 145 Ergebnisse verfügbar. Drei leere Formeltexte und sechs genau zugeordnete Excel-Fehler gelten weiterhin als offen. Die Prüfung kontrolliert bei den Fehlern auch Formel, Zelladresse und Fehlerart. Ein Zahlenwert mit demselben internen Fehlercode reicht nicht aus.
 - Auf den Bauteilblättern 1 bis 30 darf nur eine fehlende Bezeichnung in P6 ergänzt werden. Der Typcode in AG6, die Bezeichnung in der Tabelle der Vorlage und der Originaltext müssen übereinstimmen.
 - Bei C12 und F12 in `Allg. Daten - dati generali` kann die App einen wörtlich leeren Text wiederherstellen, sofern er im Original sowie in der Vorlage gespeichert ist und der Export keinen Wert enthält. Excel speichert das dazu verwendete Apostroph getrennt vom Zellinhalt.
@@ -1372,9 +1372,12 @@ Nach **IMPORTA mit Originalabgleich** zeigt die App das Zielprojekt, die Anzahl 
 | --- | --- |
 | Bereits passend · 8.760 h | Temperatur und Feuchte haben schon unmittelbar nach dem Makroimport übereingestimmt. |
 | Neu geladen · 8.760 h | Die Vorlage enthielt noch die Startwerte. ProCasaClima hat die Station neu geladen. Die Prüfung aller Stunden war erfolgreich. |
+| Das Original verwendet die Klimawerte der Vorlage | Die 8.760 Stunden im Original stimmen mit den Startwerten der leeren Vorlage überein. Bei diesem Import wird keine Station neu geladen. Die Prüfung der gespeicherten Dateien folgt erst nach dem Speichern in Excel. |
 | 154 Ergebnisfelder geprüft | Werte, leere Ergebnisse und Excel-Fehler entsprechen dem geprüften Original. Unter **Betroffene Zellen** stehen die Adressen und die Fehlerarten. |
 
 Das Zielprojekt in Excel prüfen und am selben Ort speichern. Mit **Gespeicherten Import prüfen** liest die App die drei bereits ausgewählten Dateien erneut. Ist auf der Festplatte noch die leere Vorlage vorhanden, bleibt der Importstatus sichtbar. Nach dem Speichern die Prüfung wiederholen. Die Kontrolle bindet das Original und den Export an ihre bisherigen Prüfsummen. Eine geänderte Datei erfordert eine neue Auswahl. Die App speichert das Projekt in Excel zu keinem Zeitpunkt selbst.
+
+**Was bedeutet „Keine Stationsdatei geprüft“?** Im Original und im gespeicherten Import stimmt jedes der 8.760 Temperatur- und Feuchtepaare mit der Vorlage überein. Die App zeigt das in der Einzelprüfung, im A/B-Vergleich und in den PDF-Berichten. Daraus lässt sich keine Bestätigung der Ortsdaten ableiten. Für einen Standortnachweis die [Station in ProCasaClima prüfen](#stundenklima-aus-procasaclima-verwenden), die Jahresrechnung aktualisieren und die zugehörigen Dateien neu vergleichen. Die Stunden eines eigenen Wetterjahrs im lokalen Modell sind dafür ungeeignet.
 
 **Beispiel mit den beiden Entwurfsvarianten.** Für Bozen stimmen unmittelbar nach dem Makroimport 17 Ergebnisfelder in A und neun in B noch nicht mit dem Original überein. Nach dem erneuten Laden der Station weicht kein Ergebnisfeld mehr ab. Über den Originalabgleich kommen in A sieben und in B acht Texte hinzu. Die Prüfung meldet für beide Varianten 145 verfügbare Werte, drei leere Ergebnisse und sechs Fehler. `Nature!B22` enthält `#DIV/0!`. In `Wkw-idrico` steht `#N/A` in I71, I79, J79, B83 und G83. Diese Werte fehlen schon im Entwurf. Die fehlenden Fachdaten sind im Projekt nachzutragen.
 
@@ -2034,6 +2037,15 @@ Bei zwei verschiedenen Originalen mit unterschiedlichen Projektbezeichnungen bes
 
 **Beispiel mit Wirtschaftlichkeit** · Bei den synthetischen Projekten R Solar erhält der direkte Weg über ESPORTA und IMPORTA in Excel in beiden Fällen alle 109 Kostenfelder und alle 154 verglichenen Ergebnisse. Beim ersten direkten Import fehlen dennoch sieben bzw. acht Textfelder. Die Referenzgruppe `direct` enthält die bereits in Excel ergänzten Texte. Der [Vergleich der vier Übertragungswege](#kostenblock-im-export-prüfen) dokumentiert den ersten Import vor diesen Ergänzungen. Beim Einlesen derselben XLSX über den Launcher fehlen in beiden Projekten alle 109 Kostenfelder. Für die Laufzeit in `Daten-Dati!D20` steht dann `30 → 30 → leer`. Die Differenz B − A der gespeicherten Gesamtkosten in R45 wechselt von +6.689,89 € auf −491,19 €. Der Import verändert die Berechnungsgrundlage. Für die Entscheidung über die Varianten die Originale verwenden. In den Excel-Exporten bleibt außerdem ein Fehler in `Daten!B402` sichtbar.
 
+Bei den gespeicherten R-Solar-Beispielen für die Bedienprüfung sind zwei Fälle zu unterscheiden. Die Beträge im Import zeigen die Wirkung der fehlenden Eingaben. Sie eignen sich nicht für eine Kostenprognose.
+
+| Herkunft der XLSX und Import im Launcher | Kostenfelder, die im Import fehlen | Lokale Vorschau | Prüfkopie |
+| --- | ---: | --- | --- |
+| Launcher mit 16 Blättern | 109 je Variante | 108 Werte aus der XLSX und Marktzins D22 aus dem Original | Bei bestätigten Formelwerten vorbereitbar |
+| Excel mit ESPORTA und 17 Blättern | 109 je Variante | 109 Werte aus der XLSX | In diesen beiden Importen weichen sechs gespeicherte Formelzellen je Variante von der Nachrechnung ab. Die Prüfkopie bleibt gesperrt. |
+
+Die Vorschau ändert keine Datei. Eine Übereinstimmung der gespeicherten Formelwerte mit der Nachrechnung ist unabhängig davon zu beurteilen, ob die Eingaben beim Import erhalten blieben.
+
 Für den Kostenvergleich in R45 muss das Original Kosteneingaben enthalten. Jeder Betrag im Überblick ist ein gespeicherter Zahlenwert, den die lokale Nachrechnung auch auf Cent bestätigt. Bei fehlender Bestätigung erscheint kein Betrag. Für die Differenz werden zuerst die ungerundeten Beträge subtrahiert und danach auf Cent gerundet. Abweichende oder unvollständige Kostenansätze sind im Bericht vermerkt. Eine Übereinstimmung der Kennwerte allein ist keine fachliche Freigabe.
 
 **R45 lokal** in der Probe zeigt die in KIONOV.buildingphysics berechneten Beträge. Sie werden weder in die Excel-Dateien noch in die Kostenrangfolge des Vergleichs übernommen. Die zusätzlichen Schritte stehen auch in `Rueckimporte.pdf`. Die Einzelordner A und B enthalten je nach Befund `Ergaenzungen.csv` mit der Herkunft der Werte und `Proberechnung.csv` mit sämtlichen Rechenstufen.
@@ -2049,17 +2061,27 @@ Der folgende Aufruf erzeugt ohne Oberfläche einen Bericht in einem neuen lokale
 
 ```powershell
 & $bp --kh-check-roundtrip-pair $originalA $exportA $importA $originalB $exportB $importB $ziel --kh-template $vorlage --de
-python tests/check_klimahaus_return_pair.py $ziel --sources $originalA $exportA $importA $originalB $exportB $importB --pdf
+python tests/check_klimahaus_return_pair.py $ziel --sources $originalA $exportA $importA $originalB $exportB $importB --template $vorlage --pdf
 ```
 
 `Rueckimporte.pdf` erläutert die Auswirkungen. `Rueckimporte.csv` enthält die gespeicherten und die lokal berechneten Kennwerte, `Kostenvergleich.csv` die Beträge und `Rueckimporte.json` die Prüfdaten. Die Einzelberichte liegen in `A` und `B`. Nur die optionale PDF-Prüfung benötigt PyMuPDF. Der Vergleich führt keine Makros aus. Dateien und Studie bleiben unverändert.
 
 Ohne `--sources` vergleicht das Prüfskript die Berichte und CSV-Dateien miteinander. Mit `--sources` liest es zusätzlich die XML-Daten der Excel-Dateien. Es prüft die SHA-256-Prüfsummen, die im Bericht genannten Eingaben von Original und Rückimport, die zugeordneten Zellen der XLSX und die gespeicherten Werte der 154 Ergebnisformeln je Projekt. Es unterscheidet leere Zellen, leere Texte, Null, Nein und Excel-Fehler. Bei einem abweichenden Zellwert nennt es die betroffene Seite und die Zelladresse. Für die Probe prüft es Quelle, Zelladresse, Datentyp und Schrittfolge. Es zählt die Ergebnisse anhand der Einzelwerte neu. Die Formelberechnung erfolgt in der App. Das Skript kontrolliert die gespeicherten Werte, ohne Excel aufzurufen.
 
+### Stundenquelle beim Rückimport prüfen
+
+Mit `--template` und `--sources` prüft das Skript die angegebene 1.3.7-Vorlage gegen die in beiden Einzelberichten gespeicherten Prüfsummen. Es liest das Feldpaar E und F der Zeilen 34 bis 8793 in `Clima Provinz (h)` und vergleicht die Reihen des Originals und des Imports. Dadurch fällt auch eine falsche Reihe auf, die in beiden Dateien gleich ist.
+
+* Bei den Startwerten müssen alle Stunden im Original mit der leeren Vorlage übereinstimmen.
+* Bei einem ausgewiesenen Stationsprofil liest das Skript die zum Bericht gehörende `clima/clima_<Station>.csv` neben der Vorlage. Es prüft Dateiname, Prüfsumme, Stundenfolge und Messwerte. Für den Temperaturvergleich verwendet es die im Bericht ausgewiesene Höhenkorrektur. Die Zuordnung von Ort, Station und Höhe prüft die App beim Einlesen des Originals.
+* Zusammen mit `--pdf` kontrolliert es auch die Quellenhinweise im aktuellen A/B-Bericht und in beiden Einzelberichten. Historische Berichte enthalten den neuen Hinweis zur Vorlage noch nicht. Sie lassen sich mit `--template` ohne `--pdf` weiterhin anhand der Quelldateien prüfen.
+
+Im JSON bleibt bei zwei übereinstimmenden Vorlagenreihen das optionale Feld `weather` wie bisher ausgelassen. Bei Stationswerten oder einer Abweichung enthält es den Prüfstand. Die Dateiprüfung bestätigt die Rechenbasis der beiden Dateien, keine Zertifizierung.
+
 Bei zwei Importen derselben XLSX genügen für die Quellenprüfung vier Dateien. Bei verschiedenen Exporten sind beide Gruppen vollständig anzugeben, auch wenn sie dasselbe Original haben.
 
 ```powershell
-python tests/check_klimahaus_return_pair.py $ziel --sources $originalA $exportA $importA $importB --pdf
+python tests/check_klimahaus_return_pair.py $ziel --sources $originalA $exportA $importA $importB --template $vorlage --pdf
 ```
 
 Der [Test für die Quellenprüfung](tests/test_klimahaus_return_pair.py) verwendet kleine XML-Beispiele im Arbeitsspeicher. Er läuft ohne ProCasaClima-Dateien mit `python tests/test_klimahaus_return_pair.py`.

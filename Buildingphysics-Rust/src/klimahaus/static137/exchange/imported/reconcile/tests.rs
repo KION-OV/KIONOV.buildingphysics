@@ -405,6 +405,23 @@ fn deriving_a_plan_from_actual_launcher_files() {
     bad.roundtrip.as_mut().unwrap().cache_missing = 1;
     assert!(prepare(&bad).is_err());
     bad.roundtrip.as_mut().unwrap().cache_missing = 0;
+    // A stale saved value must block the plan even if aggregate counts look current.
+    for original in [true, false] {
+        let reading = |r: &mut Report, state: Option<bool>| {
+            let v = &mut r.roundtrip.as_mut().unwrap().results[0];
+            if original {
+                v.original.cache_matches = state;
+            } else {
+                v.received.cache_matches = state;
+            }
+        };
+        for state in [None, Some(false)] {
+            reading(&mut bad, state);
+            assert!(prepare(&bad).is_err());
+        }
+        reading(&mut bad, Some(true));
+        assert!(prepare(&bad).is_ok());
+    }
     bad.roundtrip
         .as_mut()
         .unwrap()

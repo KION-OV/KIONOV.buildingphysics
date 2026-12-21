@@ -121,6 +121,25 @@ impl Audit {
     pub fn weather_changed(&self) -> bool {
         self.weather.as_ref().is_some_and(|w| !w.matches())
     }
+
+    /// A matching template pair is serialized without a weather entry.
+    /// The round-trip comparison still checked both 8,760-hour series.
+    pub(crate) fn weather_summary(&self, l: Lang) -> String {
+        match &self.weather {
+            Some(w) => w.detail(l),
+            None => l.t(
+                "Stundenklima · 8.760 Stunden wie in der Vorlage. Keine Stationsdatei geprüft.",
+                "Clima orario · 8.760 ore come nel modello. Nessun file di stazione verificato.",
+            ).into(),
+        }
+    }
+
+    pub(crate) fn station_confirmed(&self) -> bool {
+        self.weather
+            .as_ref()
+            .is_some_and(|w| w.profile.is_some() && w.matches())
+    }
+
     pub(crate) fn heat_cool_note(&self, l: Lang) -> Option<&'static str> {
         (same_year(&self.results, "heat") && same_year(&self.results, "cool")).then(|| {
             l.t(

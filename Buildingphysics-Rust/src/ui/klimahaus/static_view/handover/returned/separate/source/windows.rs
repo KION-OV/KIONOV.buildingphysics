@@ -21,6 +21,13 @@ pub(super) struct TextReview {
     error: String,
 }
 
+fn template_climate(ui: &mut Ui, l: Lang) {
+    note(ui, l.t(
+        "Das Original verwendet die Klimawerte der Vorlage. Beim Import wird keine Station neu geladen. Nach dem Speichern alle 8.760 Stunden mit dem Original vergleichen.",
+        "L’originale usa i dati climatici del modello. L’importazione non ricarica una stazione. Dopo il salvataggio confrontare tutte le 8.760 ore con l’originale.",
+    ), true);
+}
+
 impl TextReview {
     pub fn show(
         &mut self,
@@ -127,6 +134,8 @@ impl TextReview {
                 "Bleibt nach IMPORTA das Stundenklima der Vorlage stehen, lädt ProCasaClima die Station über den unveränderten Höhenversatz neu. KIONOV prüft jede der 8.760 Stunden.",
                 "Se dopo IMPORTA rimangono i dati orari del modello, ProCasaClima ricarica la stazione con lo stesso dislivello. KIONOV verifica tutte le 8.760 ore.",
             ));
+        } else {
+            template_climate(ui, l);
         }
         if plan.available() < 154 {
             heading(
@@ -216,6 +225,8 @@ impl Receipt {
                         l.num(station.correction_m, 2)
                     ),
                 );
+            } else if plan.weather.is_none() {
+                template_climate(ui, l);
             }
             pair(
                 ui,

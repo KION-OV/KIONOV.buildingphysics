@@ -4,7 +4,8 @@ Run on the directory produced by --kh-check-roundtrip-pair. No macros,
 project writes or software outside the standard library are required.
 --sources checks hashes and reads input cells, assigned export cells and the
 saved result values in both projects. --pdf additionally checks the output
-using PyMuPDF.
+using PyMuPDF. With --template and --sources the checker also compares each
+original against the 1.3.7 template or its recorded station series.
 """
 import argparse
 import csv
@@ -253,7 +254,7 @@ def check_sheet_values(content, document, role):
 
     from check_klimahaus_saved_cells import manifest, stored
 
-    expected, formulas = expected_cells(document, role)
+    expected, formulas = ({}, set()) if role == "template" else expected_cells(document, role)
     export = role == "sent"
     wanted = {}
     for key in expected:
@@ -264,7 +265,7 @@ def check_sheet_values(content, document, role):
     hourly = {}
     with ZipFile(BytesIO(content)) as book:
         sheets, strings = manifest(book)
-        if not export and (station in sheets or "weather" in document["roundtrip"]):
+        if not export and (role == "template" or station in sheets or "weather" in document["roundtrip"]):
             require(station in sheets, f"{role} hours sheet")
             wanted.setdefault(station, {})
         require(wanted.keys() <= sheets.keys(), f"{role} sheets")
@@ -331,7 +332,59 @@ def check_hours(before, after, data):
             "hours count or first difference")
 
 
-def check_sources(sources, reports, pins):
+def station_hours(template, profile):
+    """Read exactly the declared profile, including the 1.3.7 height correction."""
+    from bisect import bisect_right
+    require(isinstance(profile, dict) and isinstance(profile.get("source"), dict), "station source")
+    source = profile["source"]
+    name = source.get("station")
+    require(isinstance(name, str) and 0 < len(name.encode()) <= 100
+            and name == name.strip() and name.lower() != "user"
+            and all(c.isalpha() or c in " -'" for c in name), "station name")
+    offset = profile.get("correction_m")
+    require(type(offset) in (float, int) and -19000 <= offset <= 19000, "station correction")
+    path = template.parent/"clima"/f"clima_{name}.csv"
+    require(not path.parent.is_symlink() and not path.is_symlink() and path.is_file()
+            and path.stat().st_size <= 2 * 1024 * 1024, "station file")
+    raw = path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == source.get("sha256"), "station digest")
+    lines = raw.decode("utf-8-sig").splitlines()
+    require(len(lines) == 8760, "station hours")
+    hours = {}
+    # Serial months in the workbook include the 1900 leap day.
+    cutoffs = (31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335)
+    for h, row in enumerate(lines, start=1):
+        col = row.split(";")
+        require(len(col) == 26 and int(col[0]) == bisect_right(cutoffs, h // 24) + 1
+                and int(col[1]) == h, f"station row {h}")
+        temp, vapor = (float(v.replace(",", ".")) for v in col[2:4])
+        require(-100 <= temp <= 100 and -0.01 <= vapor <= 0.1, f"station range {h}")
+        hours[f"E{h+33}"] = temp - 0.0065 * offset
+        hours[f"F{h+33}"] = vapor
+    return hours
+
+
+def check_origin(template, blank, original, weather):
+    """A match between two workbooks alone cannot establish climate provenance."""
+    profile = weather.get("profile") if weather is not None else None
+    require(same_hours(blank, original) == (profile is None), "template hours")
+    if profile is not None:
+        require(same_hours(station_hours(template, profile), original), "station hours")
+
+
+def same_hours(expected, actual):
+    return len(expected) == 17520 and actual.keys() == expected.keys() and all(
+        math.isclose(value, actual[key], abs_tol=1e-11, rel_tol=1e-13)
+        for key, value in expected.items())
+
+
+def check_sources(sources, reports, pins, template=None):
+    if template is not None:
+        raw = template.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        require(all(r["template_sha256"] == digest for r in reports), "template digest")
+        blank = check_sheet_values(raw, None, "template")
+        del raw
     sources = list(sources)
     if len(sources) == 4:
         sources[3:3] = sources[:2]
@@ -346,6 +399,8 @@ def check_sources(sources, reports, pins):
             values = check_sheet_values(content, reports[i // 3], role)
             if role == "original":
                 before = values
+                if template is not None:
+                    check_origin(template, blank, before, reports[i // 3]["roundtrip"].get("weather"))
             elif role == "received":
                 check_hours(before, values, reports[i // 3]["roundtrip"].get("weather"))
         except ValueError as error:
@@ -419,7 +474,7 @@ def check_csv(folder, data, reports):
                 and amount(costs[3][3]) == (None if after is None else after["euros"]), "CSV gaps")
 
 
-def check(folder, sources=None, pdf=False):
+def check(folder, sources=None, pdf=False, template=None):
     data = read(folder / "Rueckimporte.json")
     require(data["schema"] == "kionov.klimahaus.roundtrip-pair/1"
             and data["version"] == "1.3.7" and data["approved"] is False, "schema")
@@ -430,8 +485,9 @@ def check(folder, sources=None, pdf=False):
         "same_export" if pins[1] == pins[4] else "same_original")
     require(data["kind"] == kind and pins[2] != pins[5], "distinct imports")
     require(all(p not in (pins[0], pins[3]) for p in (pins[2], pins[5])), "roles")
+    require(template is None or sources is not None, "--template requires --sources")
     if sources is not None:
-        check_sources(sources, reports, pins)
+        check_sources(sources, reports, pins, template)
     check_effect(data, *totals)
     check_returns(data, reports)
     check_basis(data, reports)
@@ -439,7 +495,7 @@ def check(folder, sources=None, pdf=False):
     if pdf:
         import fitz
         with fitz.open(folder / "Rueckimporte.pdf") as doc:
-            text = "".join(page.get_text() for page in doc)
+            text = " ".join(page.get_text() for page in doc)
             require(all(pin in text for pin in pins + [data["template_sha256"]]), "PDF digests")
             require("D20" in text and "D22" in text and "R45" in text, "PDF cells")
             for r in reports:
@@ -449,6 +505,26 @@ def check(folder, sources=None, pdf=False):
                     if weather["first_hour"] is not None:
                         n = weather["first_hour"] + 33
                         require(f"E{n}:F{n}" in text, "PDF first hour")
+            if template is not None:
+                # The two originals may use different hourly sources. Confirm each
+                # individual report, then count template-only notes in the pair.
+                def template_notes(content):
+                    body = " ".join(content.split())
+                    return (body.count("Keine Stationsdatei geprüft.") +
+                            body.count("Nessun file di stazione verificato."))
+
+                expected = 0
+                for tag, report in zip("AB", reports, strict=True):
+                    observation = report["roundtrip"].get("weather")
+                    expected += observation is None
+                    with fitz.open(folder / tag / "Importpruefung.pdf") as one:
+                        detail = " ".join(p.get_text() for p in one)
+                    require(template_notes(detail) == int(observation is None), f"{tag} PDF template")
+                    require("Stundenklima" in detail or "Clima orario" in detail, f"{tag} PDF hours")
+                    if observation and observation.get("profile"):
+                        name = observation["profile"]["source"]["station"]
+                        require(name in detail and name in text, f"{tag} PDF station")
+                require(template_notes(text) == expected, "PDF climate references")
             sources_in_trials = {step["source"] for report in reports
                                  for step in report["roundtrip"].get("preview", {}).get("stages", [])}
             if sources_in_trials & {"xlsx_area", "xlsx_public_use"}:
@@ -474,10 +550,12 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     parser.add_argument("--sources", type=Path, nargs="+", metavar="FILE",
                         help="read two XLSM/XLSX/XLSM triplets or a shared XLSM/XLSX and two imports")
+    parser.add_argument("--template", type=Path,
+                        help="check the original hourly data against this template and its clima files")
     parser.add_argument("--pdf", action="store_true")
     args = parser.parse_args()
     try:
-        pair = check(args.folder, args.sources, args.pdf)
+        pair = check(args.folder, args.sources, args.pdf, args.template)
     except ValueError as error:
         parser.error(str(error))
     print("BP-CHECK-RETURNS", pair["kind"], pair["a"]["different"], pair["b"]["different"], "OK")

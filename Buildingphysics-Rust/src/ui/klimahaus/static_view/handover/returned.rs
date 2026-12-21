@@ -649,9 +649,7 @@ impl ImportCheck {
                 if study.is_none() && matches!(self.view, 0 | 2) && self.measurement.offer(ui, l) {
                     return true;
                 }
-                if let Some(w) = &full.weather {
-                    note(ui, &w.detail(l), !w.matches());
-                }
+                note(ui, &full.weather_summary(l), !full.station_confirmed());
                 if matches!(self.view, 0 | 2)
                     && let Some(message) = full.heat_cool_note(l)
                 {

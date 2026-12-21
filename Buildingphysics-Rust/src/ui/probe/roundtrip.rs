@@ -104,7 +104,42 @@ fn klimahaus_pair_text_fields() -> Result<()> {
 }
 
 #[test]
-#[ignore = "Synthetic A/B triplets with missing costs and an apparent reversal, no Excel access"]
+#[ignore = "Saved R Solar Launcher triplets with current caches, 109 missing costs and template weather"]
+fn klimahaus_launcher_template_climate() -> Result<()> {
+    let (mut q, out, project, dirty) = two_returns_rig()?;
+    q.width = 1280;
+    q.height = 800;
+    visible(&mut q, "Die Kostenrangfolge")?;
+    q.click_label("Eingaben")?;
+    visible(&mut q, "A einzeln prüfen")?;
+    q.click_label("A einzeln prüfen")?;
+    visible(&mut q, "KIONOV Hof R Solar A   ·   Launcher · 16 Blätter")?;
+    visible(&mut q, "Prüfkopie vorbereiten")?;
+    visible(&mut q, "Stundenklima · 8.760 Stunden wie in der Vorlage")?;
+    q.save(&out, "Zwei-A-Vorlage")?;
+    q.app.study.lang = Lang::It;
+    visible(&mut q, "Clima orario · 8.760 ore come nel modello")?;
+    q.save(&out, "Zwei-A-Modello")?;
+    q.app.study.lang = Lang::De;
+    q.idle();
+    q.click_label("Prüfkopie vorbereiten")?;
+    visible(&mut q, "Zurück zum Rückimport")?;
+    q.key(Key::Escape, false);
+    visible(&mut q, "A   ·   Rückimport aus Dateien")?;
+    q.click_label("Zurück zum Vergleich A/B")?;
+    visible(&mut q, "B einzeln prüfen")?;
+    q.click_label("Probe")?;
+    visible(&mut q, "+ 108 Kostenfelder · XLSX")?;
+    visible(&mut q, "XLSM D22 · Marktzins")?;
+    ensure!(
+        serde_json::to_value(&q.app.study.project)? == project && q.app.dirty == dirty,
+        "Studie / Studio"
+    );
+    Ok(())
+}
+
+#[test]
+#[ignore = "R Solar ESPORTA with 17 sheets, imported by Launcher with stale cached values"]
 fn klimahaus_two_returns() -> Result<()> {
     let (mut q, out, project, dirty) = two_returns_rig()?;
     for (lang, code) in [(Lang::De, "DE"), (Lang::It, "IT")] {
@@ -170,6 +205,7 @@ fn klimahaus_two_returns() -> Result<()> {
         "stale Excel values"
     );
     q.save(&out, "Zwei-A-Gesperrt")?;
+    visible(&mut q, "Stundenklima · 8.760 Stunden wie in der Vorlage")?;
     q.click_label("Zurück zum Vergleich A/B")?;
     visible(&mut q, "B einzeln prüfen")?;
     q.click_label("Quellen")?;

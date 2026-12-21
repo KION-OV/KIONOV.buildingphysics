@@ -112,6 +112,71 @@ class LocalTrial(TestCase):
             check_trial(self.data)
 
 
+class ClimateOrigin(TestCase):
+    def test_equal_but_incorrect_hours_do_not_establish_a_station(self):
+        import tempfile
+        from pathlib import Path
+        body = "".join(
+            f'<row r="{n}"><c r="E{n}"><v>-3.50</v></c><c r="F{n}"><v>0.0021</v></c></row>'
+            for n in range(34, 8794))
+        source = project(weather=body)
+        blank = project(weather=body.replace('r="F8793"><v>0.0021', 'r="F8793"><v>0.0028'))
+        files = [source, export(), source, source]
+        pins = [sha256(f).hexdigest() for f in [*files[:3], *files[:2], files[3]]]
+        with tempfile.TemporaryDirectory() as work:
+            template = Path(work)/"template.xlsm"
+            template.write_bytes(blank)
+            docs = [report(), report()]
+
+            def check():
+                check_sources(list(map(ReadOnly, files)), docs, pins, template)
+
+            for doc in docs:
+                doc["template_sha256"] = sha256(blank).hexdigest()
+            with self.assertRaisesRegex(ValueError, "A .*template hours"):
+                check()
+            template.write_bytes(source)
+            with self.assertRaisesRegex(ValueError, "template digest"):
+                check()
+            for doc in docs:
+                doc["template_sha256"] = sha256(source).hexdigest()
+            check()
+
+            # An independently linked file, with a non-zero correction.
+            template.write_bytes(blank)
+            station = Path(work)/"clima"/"clima_Test.csv"
+            station.parent.mkdir()
+            cutoffs = (31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335)
+            content = "".join(
+                f"{1 + sum(day * 24 <= i for day in cutoffs)};{i};-4,15;0,0021" + ";0"*22 + "\n"
+                for i in range(1, 8761)).encode()
+            station.write_bytes(content)
+            data = {"station": "Test", "sha256": sha256(content).hexdigest()}
+            profile = {"source": data, "correction_m": -100}
+            for doc in docs:
+                doc["template_sha256"] = sha256(blank).hexdigest()
+                doc["roundtrip"]["weather"] = {
+                    "profile": profile, "hours": 8760, "changed": 0, "first_hour": None}
+            check()
+            profile["correction_m"] = 100
+            with self.assertRaisesRegex(ValueError, "station hours"):
+                check()
+            profile["correction_m"] = -100
+            data["station"] = "../Test"
+            with self.assertRaisesRegex(ValueError, "station name"):
+                check()
+            data["station"] = "Test"
+            changed = content.replace(b";8760;-4,15;", b";8760;-4,14;")
+            station.write_bytes(changed)
+            with self.assertRaisesRegex(ValueError, "station digest"):
+                check()
+            data["sha256"] = sha256(changed).hexdigest()
+            with self.assertRaisesRegex(ValueError, "station hours"):
+                check()
+            self.assertEqual(station.read_bytes(), changed)
+            self.assertEqual(template.read_bytes(), blank)
+
+
 class SourceCells(TestCase):
     def test_return_must_account_for_every_hour_even_if_all_metrics_match(self):
         body = "".join(
