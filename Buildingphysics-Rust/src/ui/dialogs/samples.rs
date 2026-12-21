@@ -230,6 +230,15 @@ impl App {
                         "Nature · FV, ventilazione e raffrescamento",
                     ),
                 ),
+                (
+                    HouseExample::NatureDetails,
+                    "kh-sample-nature-details",
+                    "Layers",
+                    l.t(
+                        "Nature · Sockel und Einbau A.11",
+                        "Nature · Zoccolo e posa A.11",
+                    ),
+                ),
             ];
             let choices = if picker.group == 0 {
                 &original[..]

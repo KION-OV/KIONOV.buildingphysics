@@ -255,7 +255,8 @@ pub fn start() -> Result<()> {
             Some("--kh-settings") => kh_settings = Some(next()?),
             Some(flag @ ("--kh-residential-example" | "--kh-renovation-example"
                 | "--kh-exterior-example" | "--kh-design-example" | "--kh-engineering-example" | "--kh-balance-example"
-                | "--kh-nature-systems-example" | "--kh-nature-example" | "--kh-r-example" | "--kh-r-a11-example"
+                | "--kh-nature-systems-example" | "--kh-nature-details-example"
+                | "--kh-nature-example" | "--kh-r-example" | "--kh-r-a11-example"
                 | "--kh-nature-ventilation")) => {
                 ensure!(house.is_none(), "Ein Beispiel wählen / Scegliere un solo esempio");
                 house = Some(match flag {
@@ -266,6 +267,7 @@ pub fn start() -> Result<()> {
                     "--kh-engineering-example" => HouseExample::Engineering,
                     "--kh-balance-example" => HouseExample::Balance,
                     "--kh-nature-systems-example" => HouseExample::NatureSystems,
+                    "--kh-nature-details-example" => HouseExample::NatureDetails,
                     "--kh-nature-example" => HouseExample::Nature,
                     "--kh-r-example" => HouseExample::CasaClimaR,
                     "--kh-r-a11-example" => HouseExample::CasaClimaRA11,

@@ -2,6 +2,8 @@
 
 ## In Entwicklung
 
+- Die 2D-Vorprüfung kennzeichnet einen Grenzwert als offen, wenn grobes und feines Netz zu unterschiedlichen Ergebnissen für die Einhaltung führen. Das gilt getrennt für die Mindesttemperatur und das Kriterium aus A.11. Die Ansicht, die CSV-Datei und der PDF-Bericht halten beide Fälle auseinander.
+- **[Nature · Sockel und Einbau A.11](Buildingphysics-Rust/KlimaHaus.md#nature-mit-sockel-und-einbau)** ergänzt die Planungsstudien um eine Bodenplatte F2 mit Türschwelle, Auflagern und Fensteranschlüssen. In beiden Varianten bleiben alle 120 Wärmebrücken in der Rechnung. Der neue Test prüft die Eingabezeilen und die Zeichnungen gegen die berechneten Schnitte.
 - Beim [Rückimport](Buildingphysics-Rust/KlimaHaus.md#stundenquelle-beim-rückimport-prüfen) zeigen App und PDF an, wenn beide Dateien die 8.760 Stunden der Vorlage verwenden. Das Prüfskript vergleicht mit `--template` und `--sources` auch die tatsächliche Stundenreihe mit der Vorlage oder der Stationsdatei.
 - Unter **Öffnen → KlimaHaus-Beispiele → [Wetterjahr](Buildingphysics-Rust/KlimaHaus.md#wetterjahr-für-das-stundenmodell-wählen)** ein vollständiges UTC-Jahr aus einer CSV für Bozen wählen. Das separate Stundenmodell rechnet beide Varianten auch für Schaltjahre. Windows und Linux unterstützen dafür `--kh-weather-year JAHR CSV`. Die ProCasaClima-Station der Jahresbilanz bleibt unabhängig wählbar.
 - **[ICC nach Produkt](Buildingphysics-Rust/KlimaHaus.md#icc-nach-produkt)** zeigt, welche Schichten und Öffnungen den Nature-Wert bestimmen. Herstellung und Ersatz sind getrennt ausgewiesen. PDF und CSV führen die Ergebnisse bis zur Mengenliste zurück. Die App prüft die Rechnung aus den Materialmengen gegen die Nature-Felder von ProCasaClima 1.3.7.
@@ -14,7 +16,7 @@
 
 - **Nachtlüftung und Verschattung** können in der Stundenrechnung unabhängig voneinander auf Mai bis September begrenzt werden. Der [Vergleich der Nutzungsprofile](Buildingphysics-Rust/KlimaHaus.md#sommerbetrieb-im-stundenmodell) zeigt die betroffenen Zonen auch im PDF und in der Raumtabelle. Bestehende Studien behalten den ganzjährigen Betrieb.
 
-- **Planungsstudien** öffnen fünf Variantenpaare für Außenmaße, Entwurf, Fachplanung, Nature und Anlagentechnik direkt in der App. Die Ökobilanz und die Wasserberechnung verwenden gekennzeichnete Beispielannahmen.
+- **Planungsstudien** öffnen sechs Variantenpaare für Außenmaße, Entwurf, Fachplanung, Nature, Anlagentechnik und Einbau direkt in der App. Die Ökobilanz und die Wasserberechnung verwenden gekennzeichnete Beispielannahmen.
 - **Stundenklima** berücksichtigt eine lokale Stationsdatei und die Höhenkorrektur unter Windows und Linux. Jahresbericht und Excel-Abgleich weisen die Herkunft der Werte aus. Die Jahresbilanz verlinkt auf den betroffenen Kühlmonat und die Nature-Punkte.
 - **IMPORTA mit Originalabgleich** prüft unter Windows neben den Texten auch Temperatur und Feuchte aller 8.760 Stunden. Die Empfangsprojekte für den Entwurf stimmten nach dem Abgleich und Speichern in allen geprüften Eingaben und Formelwerten mit den Originalen überein.
 

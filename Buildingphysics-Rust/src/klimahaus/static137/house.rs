@@ -28,6 +28,7 @@ pub enum HouseExample {
     Engineering,
     Balance,
     NatureSystems,
+    NatureDetails,
     Residential,
     Renovation,
     Nature,
@@ -126,20 +127,27 @@ impl HouseExample {
             | Self::Design
             | Self::Engineering
             | Self::Balance
-            | Self::NatureSystems => {
+            | Self::NatureSystems
+            | Self::NatureDetails => {
                 let mut study =
                     wohnen::configure(dach::slabs_from(s)?, !matches!(self, Self::Exterior))?;
                 if matches!(
                     self,
-                    Self::Engineering | Self::Balance | Self::NatureSystems
+                    Self::Engineering | Self::Balance | Self::NatureSystems | Self::NatureDetails
                 ) {
                     study = planung::configure(study)?;
                 }
-                if matches!(self, Self::Balance | Self::NatureSystems) {
+                if matches!(
+                    self,
+                    Self::Balance | Self::NatureSystems | Self::NatureDetails
+                ) {
                     balance::add_inventory(&mut study)?;
                 }
-                if matches!(self, Self::NatureSystems) {
+                if matches!(self, Self::NatureSystems | Self::NatureDetails) {
                     balance::revise_systems(&mut study)?;
+                }
+                if matches!(self, Self::NatureDetails) {
+                    balance::install_details(&mut study)?;
                 }
                 study.preset()?;
                 study.validate()?;

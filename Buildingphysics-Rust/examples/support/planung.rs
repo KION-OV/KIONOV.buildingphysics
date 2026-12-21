@@ -153,10 +153,16 @@ pub fn configure(mut study: Study) -> Result<Study> {
 /// Two identical sets of installed details. The second uses the A.11
 /// fallback for unproven junctions. No FEM result is accepted as evidence.
 pub fn details(source: &Path, conservative: bool) -> Result<Study> {
+    let mut study = build(source)?;
+    install_details(&mut study, conservative)?;
+    study.preset()?;
+    Ok(study)
+}
+
+pub(super) fn install_details(study: &mut Study, conservative: bool) -> Result<()> {
     use bp::klimahaus::static137::ground;
     let input: serde_json::Value =
         serde_json::from_slice(include_bytes!("../../Beispiel/KlimaHaus-Sockel.json"))?;
-    let mut study = build(source)?;
     let name = if conservative { "A11" } else { "Einbau" };
     study.project.name = if conservative {
         "Haus am Hof · Anschlüsse A.11 / Casa al maso · Nodi A.11"
@@ -213,14 +219,19 @@ pub fn details(source: &Path, conservative: bool) -> Result<Study> {
             " Beispielansatz 0,035 W/(mK) außerhalb Erdreich. / Esempio 0,035 W/(mK) escluso il terreno."
         });
     }
-    study.preset()?;
-    Ok(study)
+    Ok(())
 }
 
 /// Change only the 2D placement of the specified edge insulation in B.
 /// The analytic F2 inputs and the A.11 balance remain unchanged.
 pub fn flush_edge(source: &Path) -> Result<Study> {
     let mut study = details(source, true)?;
+    extend_edge(&mut study)?;
+    study.preset()?;
+    Ok(study)
+}
+
+pub(super) fn extend_edge(study: &mut Study) -> Result<()> {
     study.project.name = "Haus am Hof · Sockelrand / Casa al maso · Bordo della platea".into();
     for c in &mut study.project.cases {
         let cfg = c.kh_static.as_mut().context("KlimaHaus")?;
@@ -249,15 +260,20 @@ pub fn flush_edge(source: &Path) -> Result<Study> {
             Input::Text(format!("KIONOV Hof Rand {}", c.name)),
         );
     }
-    study.preset()?;
-    Ok(study)
+    Ok(())
 }
 
 /// Two independent hypothetical conductivities for the local comparison.
 /// No actual product or verification of load-bearing capacity is implied.
 pub fn supports(source: &Path) -> Result<Study> {
-    use bp::klimahaus::static137::review::joint::plinth::Support;
     let mut study = flush_edge(source)?;
+    add_supports(&mut study)?;
+    study.preset()?;
+    Ok(study)
+}
+
+pub(super) fn add_supports(study: &mut Study) -> Result<()> {
+    use bp::klimahaus::static137::review::joint::plinth::Support;
     study.project.name = "Haus am Hof · Auflager / Casa al maso · Appoggi".into();
     for c in &mut study.project.cases {
         let cfg = c.kh_static.as_mut().context("KlimaHaus")?;
@@ -311,8 +327,7 @@ pub fn supports(source: &Path) -> Result<Study> {
             Input::Text(format!("KIONOV Hof Auflager {}", c.name)),
         );
     }
-    study.preset()?;
-    Ok(study)
+    Ok(())
 }
 
 /// Annex 11 drawing study. The levels are assumptions for a functional test.

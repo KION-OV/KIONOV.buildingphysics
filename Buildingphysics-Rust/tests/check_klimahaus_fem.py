@@ -299,7 +299,7 @@ def audit_corners(data, root, sliced=False):
     print("BP-FEM-CORNER",root.name,len(done),len(affected),len(pairs))
 
 
-def audit_openings(data, root, use_pdf):
+def audit_openings(data, root, use_pdf, nature_details=False):
     folder=root/"Anschluesse"
     details=read(folder/"Anschluesse.json")
     plans={d["code"]:d for d in details["details"]}
@@ -318,10 +318,11 @@ def audit_openings(data, root, use_pdf):
         return p["x"],p["y"]
     def almost(a,b):
         return all(abs(u-v)<1e-6 for u,v in zip(a,b,strict=True))
-    for section in data["sections"]:
+    # audit_soil checks the installed threshold and its cut separately.
+    mounted=[s for s in data["sections"] if s["model"].get("mount")
+             and not (nature_details and s["model"].get("soil"))]
+    for section in mounted:
         m=section["model"]
-        if not m.get("mount"):
-            continue
         q=m["mount"]
         assert q["assumed"] and not q["from_plan"]
         for ix in section["positions"]:
@@ -335,7 +336,8 @@ def audit_openings(data, root, use_pdf):
             if door:
                 assert q["ud"]!=q["uf"]
             if now["line"]["kind"]=="jamb":
-                assert (now["line"]["parts"][1]=="F-20")==math.isclose(q["x_m"],0.134)
+                override=now["line"]["parts"][1]=="F-20" and not (nature_details and root.name=="V02")
+                assert override==math.isclose(q["x_m"],0.134)
             if code in done:
                 continue
             done.add(code)
@@ -360,9 +362,9 @@ def audit_openings(data, root, use_pdf):
                 for n in (q["visible_m"],q["gap_m"],q["cover_m"]):
                     assert f"{1000*n:.1f}".replace(".",",")+" mm" in p
                 assert f'{q["uf"]:.3f}'.replace(".",",") in p
-    assert len(done)==sum(1 for q in data["sections"] if q["model"].get("mount"))>0
-    assert data["coverage"]["converged"]==107
-    assert sum(len(s["positions"]) for s in data["sections"] if s["model"].get("mount"))==63
+    assert len(done)==len(mounted)>0
+    assert data["coverage"]["converged"]==(120 if nature_details else 107)
+    assert sum(len(s["positions"]) for s in mounted)==63
     assert all(p.get("reason") for p in data["positions"] if not p.get("section"))
     print("BP-FEM-OPEN",root.name,len(done),63)
 
@@ -580,9 +582,63 @@ def audit_soil(data, base, plan, statik, test_case):
     print("BP-FEM-SOIL",base.name,len(table),len(cuts),month["ground_c"])
 
 
-def audit(root, use_pdf, strict, openings, raft):
+def audit_nature_details(data, j, b, base):
+    """Haus am Hof with F2, assumed installation and no FEM deductions."""
+    from check_klimahaus_design_details import check_rows
+    inputs=read(base/"Eingabeplan.json")["Eingaben"]
+    outdoor,earth=check_rows(int(b),j["rows"],inputs,True)
+    close(j["balance"]["exterior_w_k"],outdoor)
+    close(j["balance"]["ground_w_k"],earth)
+    coverage=data["coverage"]
+    count=0 if b else 58
+    assert coverage["sections"]==(46 if b else 42)
+    assert coverage["converged"]==coverage["positions"]==120 and not coverage["skipped"]
+    assert coverage["compared"]==coverage["a11_compared"]==120
+    assert coverage["below_minimum"]==coverage["below_a11"]==count
+    for key,n in {"assumed":0,"assigned":120,"missing":0,"omitted":0,"modeled":0,"fallback":120}.items():
+        assert j["balance"][key]==n
+    soil=set()
+    doors=set()
+    for cut in data["sections"]:
+        model=cut["model"]
+        ids={data["positions"][i]["id"] for i in cut["positions"]}
+        if model.get("soil"):
+            soil.update(ids)
+            spec=model["soil"]["joint"]["spec"]
+            assert spec["assumed"] and spec["row"]==14
+            assert spec.get("continuous",False)==b
+            door=model["form"]=="threshold"
+            seat=spec.get("door_support" if door else "wall_support")
+            assert (seat is not None)==b
+            if seat:
+                assert seat["assumed"] and seat["layer"]==3
+                close(seat["lambda"],0.08 if door else 0.15)
+        q=model.get("mount")
+        if q and q["ud"] is not None:
+            doors.update(ids)
+            assert q["assumed"] and not q["from_plan"]
+            close(q["uf"],1.0 if b else 1.41)
+            close(q["ud"],1.30)
+        elif q and b:
+            close(q["depth_m"],0.080)
+            close(q["x_m"],0.094)
+            close(q["cover_m"],0.032)
+            close(q["gap_m"],0.012)
+            close(q["lining_lambda"],0.033)
+    floor={f"J-{i:04d}" for i in range(45,57)}
+    assert soil==floor|{"J-0120"} and len(doors)==4 and "J-0120" in doors
+    for row in data["positions"]:
+        assert row["declared"] is None
+        assert row["psi_in_balance"]==1.0
+
+
+def audit(root, use_pdf, strict, openings, raft, nature_details=False):
     benchmark(read(root/"FEM-Pruefung.json"))
-    for v in read(root/"Pruefstand.json")["variants"]:
+    variants=read(root/"Pruefstand.json")["variants"]
+    if nature_details:
+        assert [v["folder"] for v in variants]==["V01","V02"]
+        assert all(v.get("fem") for v in variants)
+    for v in variants:
         base=root/"Berechnung"/v["folder"]
         s=read(base/"Statik.json")
         j=s["review"].get("joints")
@@ -611,6 +667,7 @@ def audit(root, use_pdf, strict, openings, raft):
         below_a11=0
         rated=0
         checked_a11=0
+        uncertain=set()
         for ix,(p,old,raw) in enumerate(zip(rows,j["rows"],table,strict=True)):
             assert len(raw)==len(head)==39
             if p["a11_minimum"] is None:
@@ -636,18 +693,30 @@ def audit(root, use_pdf, strict, openings, raft):
             close(float(raw[7].replace(",",".")),temp)
             close(float(raw[13].replace(",",".")),value["psi_external_w_mk"])
             assert raw[20]==value["model_sha256"]
-            if value["converged"] and p["minimum"] is not None:
+            coarse=value["temperature"]["coarse"]["surface"]["c"]
+            def split(limit):
+                return value["converged"] and limit is not None and (temp<limit)!=(coarse<limit)
+            surface_open=split(p["minimum"])
+            deduction_open=split(p.get("a11_minimum"))
+            if surface_open or deduction_open:
+                assert p["reason"]==raw[3] and ("Netz" in raw[3] or "griglia" in raw[3])
+                assert ("4.1" in raw[3])==surface_open and ("A.11" in raw[3])==deduction_open
+                uncertain.add(p["section"])
+            if value["converged"] and p["minimum"] is not None and not surface_open:
                 assert p["below_minimum"]==(temp<p["minimum"])
                 below+=int(p["below_minimum"])
                 rated+=1
             else:
                 assert p["below_minimum"] is None
             if value["converged"] and p.get("a11_minimum") is not None:
-                assert p["below_a11"]==(temp<p["a11_minimum"])
                 close(float(raw[23].replace(",",".")),temp-p["a11_minimum"])
-                assert raw[24] in (("Ja","Sì") if p["below_a11"] else ("Nein","No"))
-                checked_a11+=1
-                below_a11+=int(p["below_a11"])
+                if not deduction_open:
+                    assert p["below_a11"]==(temp<p["a11_minimum"])
+                    assert raw[24] in (("Ja","Sì") if p["below_a11"] else ("Nein","No"))
+                    checked_a11+=1
+                    below_a11+=int(p["below_a11"])
+                else:
+                    assert not raw[24] and p["below_a11"] is None
             else:
                 assert not raw[24] and p["below_a11"] is None
         assert coverage["calculated"]==len(tagged)==coverage["positions"]-coverage["skipped"]
@@ -676,10 +745,12 @@ def audit(root, use_pdf, strict, openings, raft):
             assert rated==(4 if v["folder"]=="V01" else 44)
         if any(q["model"].get("span") for q in data["sections"]):
             audit_corners(data,root/"Plaene"/v["folder"],sliced=True)
-        if strict or openings or raft:
+        if strict or openings or raft or nature_details:
             audit_corners(data,root/"Plaene"/v["folder"])
-        if openings:
-            audit_openings(data,root/"Plaene"/v["folder"],use_pdf)
+        if nature_details:
+            audit_nature_details(data,j,v["folder"]=="V02",base)
+        if openings or nature_details:
+            audit_openings(data,root/"Plaene"/v["folder"],use_pdf,nature_details)
         if use_pdf:
             import fitz
             with fitz.open(base/"FEM"/"FEM.pdf") as pdf:
@@ -693,6 +764,8 @@ def audit(root, use_pdf, strict, openings, raft):
                 assert all(row["id"] in text for row in rows if row["section"])
                 for entry in checked:
                     assert entry["id"] in text and entry["results"]["model_sha256"][:24] in text
+                if uncertain:
+                    assert ("Grobes Netz" in text or "Griglia grossolana" in text)
                 normalized="".join(text.split())
                 for entry in checked:
                     m=entry["model"]
@@ -717,8 +790,11 @@ if __name__=="__main__":
     p.add_argument("--a11", action="store_true")
     p.add_argument("--openings", action="store_true")
     p.add_argument("--raft", action="store_true")
+    p.add_argument("--nature-details", action="store_true",help="Haus am Hof, Nature with F2 and assumed installation")
     a=p.parse_args()
+    if a.nature_details and (a.root.is_file() or a.a11 or a.openings or a.raft):
+        p.error("--nature-details requires a separate example dossier")
     if a.root.is_file():
         benchmark(read(a.root))
     else:
-        audit(a.root,a.pdf,a.a11,a.openings,a.raft)
+        audit(a.root,a.pdf,a.a11,a.openings,a.raft,a.nature_details)

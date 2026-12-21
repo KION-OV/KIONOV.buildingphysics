@@ -307,12 +307,20 @@ fn klimahaus_137_design_examples_and_cooling() -> Result<()> {
     let pin = store::file_hash(&source)?;
     let dir = std::path::PathBuf::from(std::env::var("KIONOV_KH_TEST_DIR")?);
     std::fs::create_dir_all(&dir)?;
-    for (l, tag, w, h, full, systems) in [
-        (Lang::De, "DE", 1440, 980, false, false),
-        (Lang::It, "IT", 720, 780, true, false),
-        (Lang::De, "Technik-DE", 1440, 980, true, true),
-        (Lang::It, "Technik-IT", 720, 780, true, true),
+    use crate::klimahaus::static137::HouseExample::{
+        Balance, Design, NatureDetails, NatureSystems,
+    };
+    for (l, tag, w, h, example) in [
+        (Lang::De, "DE", 1440, 980, Design),
+        (Lang::It, "IT", 720, 780, Balance),
+        (Lang::De, "Technik-DE", 1440, 980, NatureSystems),
+        (Lang::It, "Technik-IT", 720, 780, NatureSystems),
+        (Lang::De, "Detail-DE", 1440, 980, NatureDetails),
+        (Lang::It, "Detail-IT", 660, 540, NatureDetails),
     ] {
+        let full = !matches!(example, Design);
+        let systems = matches!(example, NatureSystems | NatureDetails);
+        let details = matches!(example, NatureDetails);
         let mut study = Study::open(&source)?;
         let weather = study.project.weather.digest.clone();
         ensure!(study.project.weather.hours.len() == 8760);
@@ -330,7 +338,12 @@ fn klimahaus_137_design_examples_and_cooling() -> Result<()> {
         q.idle();
         q.idle();
         q.save(&dir, &format!("Studien-{tag}"))?;
-        let title = if systems {
+        let title = if details {
+            l.t(
+                "Nature · Sockel und Einbau A.11",
+                "Nature · Zoccolo e posa A.11",
+            )
+        } else if systems {
             l.t(
                 "Nature · PV, Lüftung und Kühlung",
                 "Nature · FV, ventilazione e raffrescamento",
@@ -380,7 +393,21 @@ fn klimahaus_137_design_examples_and_cooling() -> Result<()> {
             );
             kh_wait_for(&mut q, score, 150)?;
             q.save(&dir, &format!("Bilanz-{tag}"))?;
-            let counts = l.t("0 verfehlt   ·   86 offen", "0 non conformi   ·   86 aperte");
+            if details {
+                let study = &q.app.study;
+                let cfg = study.case().kh_static.as_ref().unwrap();
+                let j = &cfg.audit.joints;
+                ensure!(j.rafts["BP01@2"].continuous && j.installation.len() == 6);
+                ensure!(j.installation["sill"].cover_mm == 32. && j.conservative);
+                ensure!(cfg.audit.evidence.is_empty() && !study.case().bridges.active);
+                ensure!(store::file_hash(&source)? == pin);
+                eprintln!("BP-STUDY-DETAILS {tag} {w} {h} OK");
+                continue;
+            }
+            let counts = l.t(
+                "0 verfehlt   ·   86 offen",
+                "0 non conformi   ·   86 aperte",
+            );
             ensure!(q.labels.iter().any(|(s, _)| s == counts), "Nature {tag}");
             let rating = l.t("A · Winter B", "A · Inverno B");
             ensure!(q.labels.iter().any(|(s, _)| s == rating), "{rating}");
@@ -449,6 +476,72 @@ fn klimahaus_137_design_examples_and_cooling() -> Result<()> {
         ensure!(store::fingerprint(q.app.study.case()) == case, "view only");
         ensure!(store::file_hash(&source)? == pin, "source untouched");
         eprintln!("BP-STUDY-ENTRY {tag} {w} {h} OK");
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "UI · local ProCasaClima template and Bolzano station"]
+fn klimahaus_137_mesh_limit_crossing() -> Result<()> {
+    use crate::klimahaus::static137::{HouseExample, Template, climate};
+    let out = std::path::PathBuf::from(std::env::var("KIONOV_KH_TEST_DIR")?);
+    std::fs::create_dir_all(&out)?;
+    let mut study = HouseExample::NatureDetails.detached(None)?;
+    study.lang = Lang::De;
+    let c = &mut study.project.cases[1];
+    let cfg = c.kh_static.as_mut().unwrap();
+    for key in ["head", "jamb", "sill"] {
+        cfg.audit.joints.installation.get_mut(key).unwrap().cover_mm = 24.;
+    }
+    let template = Template::load(None)?;
+    climate::bind(&mut study, &template)?;
+    drop(template);
+    let before = store::fingerprint(&study.project);
+    let mut q = Rig::new(study);
+    q.width = 1440;
+    q.height = 980;
+    q.idle();
+    q.nav(Page::Climate)?;
+    kh_wait_for(&mut q, "A.11 · 266,604 W/K", 240)?;
+    q.click_label("A.11 · 266,604 W/K")?;
+    q.click_label("Alle 2D-Schnitte vorprüfen · 120")?;
+    kh_wait_for(&mut q, "Offen · 16", 540)?;
+    for (l, tag) in [(Lang::De, "DE"), (Lang::It, "IT")] {
+        q.app.study.lang = l;
+        q.idle();
+        q.idle();
+        let open = l.t("Offen · 16", "Aperti · 16");
+        let under = l.t("Unter Grenze · 0", "Sotto il limite · 0");
+        kh_wait_for(&mut q, open, 15)?;
+        ensure!(q.labels.iter().any(|(s, _)| s == under));
+        q.click_label(l.t("Abzug A.11", "Detrazione A.11"))?;
+        kh_wait_for(&mut q, open, 10)?;
+        q.save(&out, &format!("Netze-{tag}"))?;
+        let first = q
+            .labels
+            .iter()
+            .find(|(s, p)| s.starts_with("J-0") && p.y > 112. && p.y < 800.)
+            .context("kritischer Anschluss / nodo critico")?
+            .0
+            .clone();
+        q.click_label(&first)?;
+        let back = l.t("Zur 2D-Übersicht", "Torna al riepilogo 2D");
+        kh_wait_for(&mut q, back, 30)?;
+        q.save(&out, &format!("Grenze-{tag}"))?;
+        ensure!(
+            q.labels
+                .iter()
+                .any(|(s, _)| s.contains("4.1/5.6") && s.contains("A.11"))
+        );
+        ensure!(
+            q.labels
+                .iter()
+                .any(|(s, _)| s.contains("16,9895") && s.contains("17,0074"))
+        );
+        q.click_label(back)?;
+        q.click_label(l.t("Oberfläche", "Superficie"))?;
+        ensure!(store::fingerprint(&q.app.study.project) == before);
+        eprintln!("BP-FEM-LIMIT {tag} 16 OK");
     }
     Ok(())
 }

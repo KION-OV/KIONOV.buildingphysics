@@ -39,7 +39,11 @@ impl Pages {
                 &c.calculated.to_string(),
                 &c.converged.to_string(),
                 &format!("{} / {}", c.below_a11, c.a11_compared),
-                &c.skipped.to_string(),
+                &r.positions
+                    .iter()
+                    .filter(|p| p.reason.is_some())
+                    .count()
+                    .to_string(),
             ],
             &widths,
             false,
@@ -47,12 +51,12 @@ impl Pages {
         b.y += 10.;
         let threshold = if l == Lang::De {
             format!(
-                "Positionen mit festgelegter Mindesttemperatur aus 4.1 oder 5.6   {} von {}. Davon unterschreiten {} den Grenzwert. Der Vergleich mit A.11 in der Tabelle betrifft nur die Temperatur für einen möglichen Bilanzabzug.",
+                "Bewertbare Positionen nach 4.1 oder 5.6   {} von {}. Davon unterschreiten {} den Grenzwert. Der Vergleich mit A.11 in der Tabelle betrifft nur die Temperatur für einen möglichen Bilanzabzug.",
                 c.compared, c.converged, c.below_minimum
             )
         } else {
             format!(
-                "Posizioni con temperatura minima definita secondo 4.1 o 5.6   {} su {}. Di queste, {} risultano sotto il limite. Il confronto con A.11 in tabella riguarda solo la temperatura per una possibile esclusione dal bilancio.",
+                "Posizioni valutabili secondo 4.1 o 5.6   {} su {}. Di queste, {} risultano sotto il limite. Il confronto con A.11 in tabella riguarda solo la temperatura per una possibile esclusione dal bilancio.",
                 c.compared, c.converged, c.below_minimum
             )
         };
@@ -85,11 +89,12 @@ impl Pages {
             let ids = details(e, r);
             let x = &e.results;
             let surface = x.temperature.fine.surface;
-            let state = if x.converged {
-                "OK"
-            } else {
-                l.t("Prüfen", "Verificare")
-            };
+            let state =
+                if x.converged && e.positions.iter().all(|&i| r.positions[i].reason.is_none()) {
+                    "OK"
+                } else {
+                    l.t("Prüfen", "Verificare")
+                };
             b.wrapped_row(
                 &head,
                 &cols,
@@ -525,17 +530,26 @@ fn sheet(b: &mut Book, e: &Entry, r: &Report<'_>, materials: &mut Materials) -> 
     line(b, 3, "L2D   [W/(mK)]", l.num(flux.l2d_w_mk, 6));
     line(b, 4, "Σ U·l   [W/(mK)]", l.num(x.reference_w_mk, 6));
     line(b, 5, "ψe   [W/(mK)]", l.num(x.psi_external_w_mk, 6));
+    let uncertain = x
+        .samples()
+        .filter(|_| e.positions.iter().any(|&i| r.positions[i].reason.is_some()));
     b.text(
         start,
         y + 192.,
-        if x.converged {
+        if uncertain.is_some() {
+            l.t("Grenzwert prüfen", "Verificare il limite")
+        } else if x.converged {
             l.t("Netzvergleich erfüllt", "Confronto griglie soddisfatto")
         } else {
             l.t("Netz verfeinern", "Raffinare la griglia")
         },
         10.,
         1,
-        if x.converged { PET } else { AMBER },
+        if x.converged && uncertain.is_none() {
+            PET
+        } else {
+            AMBER
+        },
         R - start,
     );
     b.text(
@@ -549,21 +563,21 @@ fn sheet(b: &mut Book, e: &Entry, r: &Report<'_>, materials: &mut Materials) -> 
     );
     b.y = y + 236.;
     b.para(&m.note(l), DARK);
+    if let Some(pair) = uncertain {
+        b.para(&pair.label(l), AMBER);
+    }
     if let Some(target) = r.positions[e.positions[0]].a11_minimum {
-        let text = if !x.converged {
+        let below = r.positions[e.positions[0]].below_a11;
+        let text = if below.is_none() {
             l.t("ohne Wertung", "senza valutazione")
-        } else if t.c < target {
+        } else if below == Some(true) {
             l.t("Temperatur unterschritten", "temperatura sotto il limite")
         } else {
             l.t("Temperatur erreicht", "temperatura raggiunta")
         };
         b.para(
             &format!("A.11   {} °C   /   {text}", l.num(target, 2)),
-            if !x.converged || t.c < target {
-                AMBER
-            } else {
-                DARK
-            },
+            if below != Some(false) { AMBER } else { DARK },
         );
     }
     let list = e

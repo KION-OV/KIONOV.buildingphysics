@@ -164,10 +164,148 @@ pub(super) fn revise_systems(study: &mut Study) -> Result<()> {
     Ok(())
 }
 
+/// Add F2 and the same purely thermal supports as the separate drawing
+/// studies. Apply A.11 to all 120 positions, without deducting preview results.
+pub(super) fn install_details(study: &mut Study) -> Result<()> {
+    use super::planung;
+    planung::install_details(study, true)?;
+    planung::extend_edge(study)?;
+    planung::add_supports(study)?;
+    study.project.name =
+        "Haus am Hof · Sockel und Einbau A.11 / Casa al maso · Zoccolo e posa A.11".into();
+    for c in &mut study.project.cases {
+        let cfg = c.kh_static.as_mut().context("KlimaHaus")?;
+        cfg.fields.insert(
+            format!("{GENERAL}!E13"),
+            Input::Text(format!("KIONOV Hof Detail A11 {}", c.name)),
+        );
+        let profiles = &mut cfg.audit.joints.installation;
+        ensure!(
+            profiles
+                .get("jamb/F-20")
+                .is_some_and(|p| p.recess_mm == 134.),
+            "F-20"
+        );
+        if c.name == "A" {
+            cfg.notes.push_str(concat!(
+                " A · Einbau 121 mm, Laibung F-20 abweichend 134 mm. Fensterbank ohne Überdeckung. / ",
+                "A · Posa a 121 mm, spalletta F-20 a 134 mm. Davanzale senza sormonto."
+            ));
+            continue;
+        }
+        ensure!(c.name == "B", "B");
+        profiles.remove("jamb/F-20");
+        for key in ["head", "jamb", "sill"] {
+            let p = profiles.get_mut(key).context("Fenster / Finestra")?;
+            p.recess_mm = 94.;
+            p.cover_mm = 32.;
+            p.lining_lambda = 0.033;
+            p.source = "Fenster B · Annahme / Finestra B · Ipotesi".into();
+        }
+        for key in ["door_head", "door_jamb", "threshold"] {
+            let p = profiles.get_mut(key).context("Tür / Porta")?;
+            p.door_frame.as_mut().context("Uf")?.uf = 1.;
+            p.source = "Tür B · Annahme / Porta B · Ipotesi".into();
+        }
+        cfg.notes.push_str(concat!(
+            " B · Fenster einschließlich F-20 rundum 94 mm ab Außenkante, 32 mm Überdeckung, λ 0,033 W/(mK). ",
+            "Türrahmen Uf 1,00 W/(m²K) angenommen. Ud, Materialbilanz und Preise unverändert. / ",
+            "B · Finestre inclusa F-20 a 94 mm dal filo esterno su tutti i lati, sormonto 32 mm, λ 0,033 W/(mK). ",
+            "Telaio porta con Uf ipotizzato 1,00 W/(m²K). Ud, bilancio dei materiali e prezzi invariati."
+        ));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::HouseExample;
     use super::*;
+
+    #[test]
+    fn climate_examples_nature_details_preserve_systems_and_limit_changes_to_assumptions()
+    -> Result<()> {
+        let baseline = HouseExample::NatureSystems.detached(None)?;
+        let revised = HouseExample::NatureDetails.detached(None)?;
+        assert_eq!(revised.selected, 1);
+        assert!(revised.link.is_none() && revised.joint_runs.is_empty());
+        assert_eq!(revised.records.len(), baseline.records.len());
+        assert_ne!(revised.project.name, baseline.project.name);
+        for (c, prior) in revised.project.cases.iter().zip(&baseline.project.cases) {
+            let b = c.name == "B";
+            let cfg = c.kh_static.as_ref().unwrap();
+            let joints = &cfg.audit.joints;
+            assert!(cfg.example && cfg.reference.is_none() && cfg.weather.is_none());
+            assert!(cfg.audit.facts.is_empty() && cfg.audit.evidence.is_empty());
+            assert!(joints.conservative && !c.bridges.active);
+            assert!(
+                joints.places.is_empty() && joints.types.is_empty() && joints.terminals.is_empty()
+            );
+            let floor = if b { "BP01@2" } else { "BP01@1" };
+            assert_eq!(cfg.types[floor], 11);
+            assert_eq!(joints.rafts.len(), 1);
+            let edge = &joints.rafts[floor];
+            assert!(edge.assumed && edge.row == 14);
+            assert_eq!(edge.continuous, b);
+            for (support, lambda) in [(&edge.wall_support, 0.15), (&edge.door_support, 0.08)] {
+                assert_eq!(support.is_some(), b);
+                if let Some(q) = support {
+                    assert!(q.assumed && q.layer == 3 && q.lambda == lambda);
+                }
+            }
+            let spec = &joints.installation;
+            assert!(spec.values().all(|q| q.assumed));
+            assert_eq!(spec.len(), if b { 6 } else { 7 });
+            if !b {
+                assert_eq!(spec["jamb/F-20"].recess_mm, 134.);
+            }
+            for k in ["head", "jamb", "sill"] {
+                let w = &spec[k];
+                assert_eq!(
+                    (w.depth_mm, w.recess_mm, w.gap_mm),
+                    (80., if b { 94. } else { 121. }, 12.)
+                );
+                assert_eq!(
+                    w.cover_mm,
+                    if b {
+                        32.
+                    } else if k == "sill" {
+                        0.
+                    } else {
+                        14.
+                    }
+                );
+                assert_eq!(w.lining_lambda, if b { 0.033 } else { 0.042 });
+            }
+            for k in ["door_head", "door_jamb", "threshold"] {
+                assert_eq!(spec[k].door_frame.unwrap().uf, if b { 1. } else { 1.41 });
+            }
+            assert!(cfg.notes.contains("ψ = 1") && cfg.notes.contains("F-20"));
+            assert_eq!(
+                cfg.fields[&format!("{GENERAL}!E13")],
+                Input::Text(format!("KIONOV Hof Detail A11 {}", c.name)),
+            );
+            let mut original = prior.clone();
+            let src = original.kh_static.as_mut().unwrap();
+            assert!(src.audit.joints.rafts.is_empty());
+            src.audit.joints = joints.clone();
+            src.types.insert(floor.into(), 11);
+            src.notes = cfg.notes.clone();
+            for (key, v) in &cfg.fields {
+                if key == &format!("{GENERAL}!E13")
+                    || key.split_once('!').unwrap().0 == crate::klimahaus::static137::ground::SHEET
+                {
+                    src.fields.insert(key.clone(), v.clone());
+                }
+            }
+            assert_eq!(
+                crate::store::fingerprint(c),
+                crate::store::fingerprint(&original)
+            );
+        }
+        assert!(HouseExample::NatureDetails.from_study(revised).is_err());
+        Ok(())
+    }
 
     #[test]
     fn climate_examples_nature_systems_keep_the_envelope_and_extend_the_roof() -> Result<()> {

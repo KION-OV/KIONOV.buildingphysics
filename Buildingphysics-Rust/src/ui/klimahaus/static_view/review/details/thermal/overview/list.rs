@@ -115,6 +115,17 @@ impl Filter {
                     .hint_text("J-… · KH-… · F-…"),
             );
         });
+        if counts.open > 0
+            && data.rows.iter().zip(&s.rows).any(|(pos, row)| {
+                let limit = threshold(row, a11, self.a11);
+                pos.samples.is_some() && limit.is_some() && pos.below(limit).is_none()
+            })
+        {
+            note(ui, l.t(
+                "Bei einigen Positionen hängt die Bewertung vom Netz ab. Beide Werte stehen unter „Offen“.",
+                "Per alcuni nodi l’esito dipende dalla griglia. Entrambi i valori si trovano in «Aperti».",
+            ), true);
+        }
         let needle = self.find.trim().to_lowercase();
         let indices = data
             .rows
@@ -143,7 +154,7 @@ impl Filter {
                 {
                     return None;
                 }
-                Some((i, margin(f.temperature, limit)))
+                Some((i, margin(f.temperature(), limit)))
             });
         let mut rows: Vec<_> = indices.collect();
         rows.sort_by(|x, y| compare(x.1, y.1).then(x.0.cmp(&y.0)));
@@ -161,7 +172,7 @@ impl Filter {
                 "Temperatura superficiale minima / limite in °C, in ordine di scarto dal limite.",
             ),
         );
-        for (i, diff) in rows {
+        for (i, _) in rows {
             let row = &s.rows[i];
             let pos = &data.rows[i];
             let limit = threshold(row, a11, self.a11);
@@ -173,7 +184,7 @@ impl Filter {
             );
             let values = format!(
                 "{} / {}",
-                temperature(l, pos.temperature),
+                temperature(l, pos.temperature()),
                 temperature(l, limit)
             );
             let w = ui.available_width();
@@ -201,7 +212,7 @@ impl Filter {
                 r.center().y,
                 &values,
                 bold(13.),
-                if diff.is_none_or(|v| v < 0.) {
+                if pos.below(limit) != Some(false) {
                     WARN
                 } else {
                     INK
@@ -232,8 +243,13 @@ impl Filter {
             }
             if let Err(reason) = &pos.section {
                 note(ui, reason, true);
-            } else if pos.temperature.is_none() {
+            } else if pos.samples.is_none() {
                 note(ui, l.t("Netz verfeinern.", "Raffinare la griglia."), true);
+            } else if let Some(pair) = pos.samples
+                && limit.is_some()
+                && pair.below(limit).is_none()
+            {
+                note(ui, &pair.label(l), true);
             } else if limit.is_none() {
                 text(
                     ui,

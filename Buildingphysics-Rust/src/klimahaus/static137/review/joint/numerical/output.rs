@@ -120,19 +120,19 @@ pub fn export(
                 entry.positions.push(report.positions.len());
                 report.coverage.calculated += 1;
                 p.section = Some(entry.id.clone());
-                let result = &entry.results;
-                if result.converged {
+                if let Some(samples) = checked.samples {
                     report.coverage.converged += 1;
+                    p.reason = samples
+                        .warning(l, p.minimum, p.a11_minimum)
+                        .map(str::to_owned);
                     p.below_minimum = checked.below(p.minimum);
                     if p.below_minimum.is_some() {
                         report.coverage.compared += 1;
                     }
-                    if let Some(limit) = p.a11_minimum {
-                        p.below_a11 = checked.below(Some(limit));
+                    p.below_a11 = checked.below(p.a11_minimum);
+                    if let Some(below) = p.below_a11 {
                         report.coverage.a11_compared += 1;
-                        if p.below_a11 == Some(true) {
-                            report.coverage.below_a11 += 1;
-                        }
+                        report.coverage.below_a11 += usize::from(below);
                     }
                     if p.below_minimum == Some(true) {
                         report.coverage.below_minimum += 1;

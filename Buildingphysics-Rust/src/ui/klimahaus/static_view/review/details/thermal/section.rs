@@ -289,14 +289,23 @@ impl View {
     fn values(&self, ui: &mut Ui, l: Lang, r: &Row, limit: Option<f64>) {
         let x = &self.solution.result;
         let t = x.temperature.fine.surface;
-        let low = r.minimum.is_some_and(|v| t.c < v) || limit.is_some_and(|v| t.c < v);
+        let samples = x.samples();
+        let low = samples
+            .is_some_and(|p| p.below(r.minimum) == Some(true) || p.below(limit) == Some(true));
+        let uncertain = samples
+            .and_then(|p| p.warning(l, r.minimum, limit))
+            .is_some();
         tag(ui, l.t("Innenoberfläche", "Superficie interna"));
         ui.label(
             egui::RichText::new(format!("{} °C", l.num(t.c, 3)))
                 .font(bold(23.))
-                .color(if low || !x.converged { WARN } else { PET }),
+                .color(if low || uncertain || !x.converged {
+                    WARN
+                } else {
+                    PET
+                }),
         );
-        if low && x.converged {
+        if low {
             ui.label(
                 egui::RichText::new(l.t(
                     "2D-Vorprüfung · unter Grenzwert",
@@ -344,6 +353,11 @@ impl View {
         if !x.converged {
             note(ui,l.t("Netzvergleich offen. Zahlen zur Diagnose, Grenzwert gesondert prüfen.",
                 "Confronto griglie aperto. Valori diagnostici, verificare separatamente il limite."),true);
+        } else if let Some(pair) = x.samples()
+            && let Some(message) = pair.warning(l, r.minimum, limit)
+        {
+            note(ui, message, true);
+            text(ui, &pair.label(l));
         }
         text(ui, &self.model.note(l));
         if let Some(b) = &self.model.soil {

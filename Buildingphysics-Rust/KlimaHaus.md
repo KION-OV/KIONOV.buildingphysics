@@ -25,7 +25,7 @@ Unter **Öffnen → KlimaHaus-Beispiele** eine Studie wählen. Die App startet i
 | KlimaHaus R · Sockel und Wärmebrücken | R Solar mit detaillierter Bodenplatte F2 und konservativem Ansatz für 122 Anschlüsse | `--kh-r-a11-example` |
 | Nature mit zentraler Lüftung | Eine private Wohnung in Bozen, zwei unterschiedliche Betriebspunkte und Auslegung nach Raumvolumen | `--kh-nature-ventilation <Geräteliste>` |
 
-Unter **Planungsstudien** stehen fünf weitere Variantenpaare zur Wahl. Haben die App und die lokale Vorlage Zugriff auf `clima/clima_Bolzano.csv`, ist **Stationsdaten für Bozen aus ProCasaClima 1.3.7 laden** vorausgewählt. Diese Option betrifft beide Varianten. Das Wetterjahr der separaten Stundenrechnung ist unabhängig davon wählbar.
+Unter **Planungsstudien** stehen sechs weitere Variantenpaare zur Wahl. Haben die App und die lokale Vorlage Zugriff auf `clima/clima_Bolzano.csv`, ist **Stationsdaten für Bozen aus ProCasaClima 1.3.7 laden** vorausgewählt. Diese Option betrifft beide Varianten. Das Wetterjahr der separaten Stundenrechnung ist unabhängig davon wählbar.
 
 | Planungsstudie | Inhalt | Option für die Kommandozeile |
 | --- | --- | --- |
@@ -34,8 +34,9 @@ Unter **Planungsstudien** stehen fünf weitere Variantenpaare zur Wahl. Haben di
 | Fachplanung mit Anlagen und Kosten | Wärmepumpe, Lüftung, Bauteilmengen und 30 Jahre Kosten | `--kh-engineering-example` |
 | Fachplanung mit Nature und Wasser | Dieselbe Planung mit Grundstück, Sanitärdaten und Ökobilanz über 100 Jahre | `--kh-balance-example` |
 | [Nature · PV, Lüftung und Kühlung](#nature-mit-mehr-zuluft-und-pv) | Ein zusätzliches PV-Modul, mehr Zuluft und eine höhere elektrische Kühlleistung in B | `--kh-nature-systems-example` |
+| [Nature · Sockel und Einbau A.11](#nature-mit-sockel-und-einbau) | Bodenplatte F2, Auflager, Fenster und Tür mit Ersatzwerten für 120 Wärmebrücken | `--kh-nature-details-example` |
 
-Für eine neue lokale Kopie kann man die Bauteilstudie mit einem der fünf Schalter öffnen. Zur Berechnung mit den [Stundenwerten aus der Station](#stundenklima-aus-procasaclima-verwenden) den Schalter `--kh-station-hours` ergänzen. Speichern und Export sind zwei Aufrufe.
+Für eine neue lokale Kopie kann man die Bauteilstudie mit einem der sechs Schalter öffnen. Zur Berechnung mit den [Stundenwerten aus der Station](#stundenklima-aus-procasaclima-verwenden) den Schalter `--kh-station-hours` ergänzen. Speichern und Export sind zwei Aufrufe.
 
 ```powershell
 & $bp ./Beispiel/Bauteile.kionovbp --kh-balance-example --kh-station-hours --save ./Bilanz.kionovbp --de
@@ -1118,6 +1119,7 @@ Der ältere lokale Kostenrastertest prüft separat die frühere doppelte Höhena
 
 - **Unter Grenze** zeigt die größten Unterschreitungen zuerst. Die beiden Zahlen sind die tiefste innere Oberflächentemperatur und die jeweils geltende Mindesttemperatur in °C. Entscheidend für die Reihenfolge und die Prüfung sind die ungerundeten Werte.
 - **Offen** führt fehlende Modelle, nicht konvergierte Netzvergleiche und Positionen ohne anwendbare Temperaturgrenze auf. **Alle** umfasst auch die Anschlüsse oberhalb der jeweiligen Grenze.
+- **Offen** enthält auch Positionen, an denen die Temperatur im einen Netz den Grenzwert erreicht und im anderen unterschreitet. Die App zeigt beide Werte an. Der FEM-Bericht nennt den betroffenen Grenzwert und die Netztemperaturen. In `FEM.json` bleibt das betreffende Urteil `null`, in `FEM.csv` steht der Grund im Status. Der Zahlenwert und sein Abstand zur Grenze beziehen sich weiter auf das feine Netz. Die Konvergenz und die Bewertung eines Grenzwerts sind getrennte Aussagen.
 - **Oberfläche** verwendet die Anforderung für die jeweilige Position. **Abzug A.11** prüft ausschließlich das Temperaturkriterium für einen möglichen Abzug. Dafür kann eine andere Grenze gelten. Die Vorprüfung ändert weder den ψ-Wert noch den Nachweisstatus.
 - Eine Zeile öffnet die Temperaturkarte mit den Randbedingungen. **Zur 2D-Übersicht** führt zur gefilterten Liste zurück.
 - **Sockel bearbeiten** springt von der Temperaturkarte direkt zu Gelände, Dämmung und Auflagern der zugeordneten Platte. An einer Türschwelle erscheint die Aktion nur, wenn beide Türenden auf derselben Bodenfläche derselben Zone liegen. **Einbau bearbeiten** öffnet die Profildaten der gewählten Tür oder des Fensters. Die Position zeigt dieselben Bauteilkürzel wie das Detailblatt. Die Suche findet auch die ursprünglichen Modellkennungen. Bei fehlenden Einbau- oder Sockelangaben führen die betroffenen Zeilen ebenfalls zu den Eingabefeldern.
@@ -2978,6 +2980,49 @@ Für den Test die Bauteilstudie mit einem vollständigen Wetterjahr verwenden. D
 python tests/check_klimahaus_model_amounts.py ./Technik.kionovbp ./Technik-Mappe --systems --pdf
 python tests/check_klimahaus_nature_systems.py ./Technik-Mappe/Berechnung --baseline ./Bilanz-Mappe/Berechnung --pdf
 ```
+
+### Nature mit Sockel und Einbau
+
+Unter **Öffnen → KlimaHaus-Beispiele → Planungsstudien → Nature · Sockel und Einbau A.11** öffnet die App eine eigene Kopie. Grundlage ist [Nature mit mehr Zuluft und PV](#nature-mit-mehr-zuluft-und-pv) mit 160 m³/h in A und 176 m³/h in B. Der [Gerätepunkt mit 210 m³/h](#gerätepunkt-und-winterklasse-vergleichen) bleibt ein eigener Vergleich.
+
+In beiden Varianten liegt die Bodenplatte F2 in der Erdreichrechnung auf Zeile 14. Das Gelände liegt 150 mm unter Innenboden. Für das Erdreich sind 2 W/(mK) und 2 MJ/(m³K) angesetzt, für das Grundwasser 40 m Tiefe ohne Strömung. Die übrigen [Annahmen zu den Sockeln](Beispiel/KlimaHaus-Sockel.json) werden in B um einen durchgehenden Dämmstreifen, zwei Auflager und eine einheitliche Einbaulage ergänzt.
+
+| Annahme für den 2D-Schnitt | A | B |
+| --- | --- | --- |
+| Einbau ab Außenkante | 121 mm, an der Laibung F-20 abweichend 134 mm | 94 mm, auch an F-20 |
+| Fensterüberdeckung an Sturz, Laibung und Bank | 14 / 14 / 0 mm | 32 / 32 / 32 mm |
+| Wärmeleitfähigkeit der Laibungsdämmung | 0,042 W/(mK) | 0,033 W/(mK) |
+| Uf des Türrahmens bei unverändertem Ud von 1,30 W/(m²K) | 1,41 W/(m²K) | 1,00 W/(m²K) |
+| Randdämmung | keine | 80 mm bis 800 mm unter Gelände, oben bis Fertigfußboden |
+| Auflager ab Oberkante der dritten Bodenschicht | keine eigenen Blöcke | 102 mm, Wand mit 0,15 und Schwelle mit 0,08 W/(mK) |
+
+Die Fensterprofile haben 80 mm Tiefe und 12 mm Fuge. Diese Werte, der Türrahmen und die Auflager beschreiben einen thermischen Versuch. Für eine Ausführung müssen unter anderem Lastabtrag, Verankerung, Abdichtung und Feuchteschutz geklärt werden. Die Materialbilanz und die Preise enthalten keine zusätzlichen Produkte für diese Details.
+
+**Jahresrechnung.** Für alle 120 Anschlüsse je Variante gilt zunächst der Ersatzwert ψ = 1 W/(mK) nach [Anlage 8, A.11, Seite 53](https://www.klimahaus.it/smartedit/documents/inhalte/_Inhalte_Downloads/_published/technische-richtlinie_neubau-sanierung-bestand_anlage-8_de.pdf#page=53). Die zwölf Sockelpositionen mit zusammen 38,90 m werden der Bodenplatte zugeordnet. Die Türschwelle mit 1,10 m gehört zu den 108 übrigen Anschlüssen. Die Erdreichrechnung verwendet den Außenumfang von 41,44 m. Die Summe ψ × L und der nach Korrektur wirksame Verlust sind [getrennt ausgewiesen](#wärmebrückenbilanz-bis-zur-eingabezeile).
+
+Mit den Stationsstunden für Bozen und den Annahmen des eingebauten Beispiels ergeben sich folgende Jahreswerte. Beide Excel-Kontrollkopien wurden mit 1.3.7 und deaktivierten Makros neu berechnet. Die 2.178 Werte in A und die 2.186 Werte in B stimmen im Vergleich überein. Identische Excel-Fehler werden dabei getrennt gezählt. Der Test untersucht die Formeln. Einen offiziellen Datentransfer beschreibt der [Rückimport des Entwurfs](#zwei-rückimporte-vergleichen).
+
+| Variante | Heizwärme in kWh | Sensible Kühlung in kWh | Wärmebrücken in W/K nach Korrektur | Rechenklasse | ICC in Punkten |
+| --- | ---: | ---: | ---: | --- | ---: |
+| A | 22.950,93 | 1.278,40 | 268,171 | F | 389 |
+| B | 22.098,48 | 49,06 | 266,604 | F | 514 |
+
+In B verfehlt die Studie drei Prüfpunkte, weitere 87 sind offen. Im Vergleichsklima bleiben im September 83,22 kWh Kälte ungedeckt. Die hinterlegte Betriebszeit beträgt in diesem Monat null Stunden. Die [monatliche Kälteleistung](#monatliche-kühlleistung-nachprüfen) zeigt die zugrunde liegenden Werte. Eine höhere elektrische Leistung allein schließt die Lücke bei null Betriebsstunden nicht.
+
+**Temperaturen.** In der Jahresbilanz **Wärmebrücken → Alle 2D-Schnitte vorprüfen** wählen. Die Positionsnummer führt zum berechneten Schnitt. Mit der Station Bozen konvergieren alle 120 Positionen je Variante. In A liegen 58 unter der Prüftemperatur, in B keine. Die kleinste Reserve in B beträgt nur etwa 0,10 K. Diese Vorprüfung zieht keine Wärmebrücken von der Jahresbilanz ab.
+
+**Einbauprobe.** In einer weiteren Kopie in B die Fensterüberdeckung an Sturz, Laibung und Bank jeweils von 32 auf 24 mm verringern. An 16 Positionen ändert sich die Bewertung zwischen den beiden Netzen. Bei J-0109 liefert das gröbere Netz 16,9895 °C und das feinere 17,0074 °C. Damit bleibt die Grenze von 17 °C offen. Diese zusätzliche Vorsicht ist eine Regel der lokalen Vorprüfung. Sie ist keine Vorgabe für den Netzvergleich durch die Agentur.
+
+**Vergleich.** In einer eigenen Kopie unter **Anforderungen → Details → Bilanz** die Option **A.11 statt der Beispielwerte anwenden** für beide Varianten abwählen und die Änderung jeweils übernehmen. Damit gelten wieder die fiktiven 0,035 W/(mK) außerhalb des Erdreichs. Die zwölf Sockel haben dann keinen eigenen ψ-Wert. Das Beispiel dient nur zur Untersuchung des Einflusses auf den Jahresbedarf. Die separate Stundenrechnung behält ihre eigene Modellierung.
+
+```powershell
+& $bp ./Beispiel/Bauteile.kionovbp --kh-nature-details-example --kh-station-hours --save ./Sockel.kionovbp --de
+& $bp ./Sockel.kionovbp --kh-dossier ./Sockel-Mappe --de
+& $bp --kh-verify-dossier ./Sockel-Mappe
+python tests/check_klimahaus_fem.py ./Sockel-Mappe --nature-details --pdf
+```
+
+Der [Prüflauf](tests/check_klimahaus_fem.py) folgt den Wärmebrücken bis zu den Eingabezeilen und vergleicht die Schnitte mit den Zeichnungen. Er erwartet die unveränderten Annahmen mit A.11. Für `--pdf` wird PyMuPDF benötigt. Für die parallele Stundenrechnung bei Bedarf vor dem Speichern ein [vollständiges Wetterjahr wählen](#wetterjahr-für-das-stundenmodell-wählen).
 
 ### Gerätepunkt und Winterklasse vergleichen
 

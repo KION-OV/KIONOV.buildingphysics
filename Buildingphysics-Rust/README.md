@@ -12,6 +12,8 @@ Die folgenden Starter setzen eine gebaute Anwendung voraus. Die öffentlichen Pa
 
 Unter **Öffnen → KlimaHaus-Beispiele → Planungsstudien** gibt es eine [Nature-Studie zu PV, Lüftung und Kühlung](KlimaHaus.md#nature-mit-mehr-zuluft-und-pv). In der Jahresbilanz führt **Prüfpunkte → Luftwechsel · Gerät 1** zur Luftmenge. Du kannst einen Wert als Entwurf einsetzen und die Bilanz nach dem Übernehmen neu berechnen. Die Jahresbilanz und der PDF-Bericht zeigen die [Heizwärmeklasse und die Rechenklasse](KlimaHaus.md#gerätepunkt-und-winterklasse-vergleichen) gemeinsam. **A · Winter B** kennzeichnet die abweichende Heizwärmeklasse B.
 
+In [Nature · Sockel und Einbau A.11](KlimaHaus.md#nature-mit-sockel-und-einbau) zeigt **Wärmebrücken**, welche der 120 Anschlüsse in die Jahresbilanz eingehen. Alle erhalten zunächst den Ersatzwert von 1 W/(mK). Die Temperaturprüfung der Schnitte bleibt eine Vorprüfung. Mit `--kh-nature-details-example` kannst du die Studie unter Windows und Linux aus dem Bauteilbeispiel erzeugen.
+
 Mit **Öffnen → KlimaHaus-Beispiele → Wetterjahr** kannst du für das [separate Stundenmodell](KlimaHaus.md#wetterjahr-für-das-stundenmodell-wählen) eine eigene Wetter-CSV für Bozen prüfen. Wähle ein vollständiges UTC-Jahr und anschließend das Beispiel. Beide Varianten verwenden die ausgewählten 8.760 oder 8.784 Stunden. Die ProCasaClima-Station der Jahresbilanz bleibt unabhängig davon wählbar.
 
 Unter Windows kannst du in **KlimaHaus → Statik → Excel-Abgleich** die [Excel-Kopie berechnen](KlimaHaus.md#excel-kopie-aus-der-app-prüfen), auch wenn du die App aus PowerShell 7 startest. Die Kontrollrechnung erfordert Excel und ProCasaClima 1.3.7. Die Kopie wird mit deaktivierten Makros berechnet.
