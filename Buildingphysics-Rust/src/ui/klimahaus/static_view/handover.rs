@@ -17,6 +17,8 @@ pub(super) struct Handover {
     progress: Option<excel::Progress>,
     job: Option<Job<(String, Option<Settings>)>>,
     imported: returned::ImportCheck,
+    outgoing: Option<(String, kh::exchange::outgoing::Preview)>,
+    show_mapping: bool,
     stamp: String,
     info: String,
     error: String,
@@ -25,6 +27,46 @@ pub(super) struct Handover {
 impl super::State {
     pub(in super::super) fn escape_handover(&mut self) -> bool {
         self.page == 12 && self.handover.imported.cancel()
+    }
+}
+
+fn show_unmapped(ui: &mut Ui, l: Lang, info: &kh::exchange::outgoing::Preview) {
+    use std::collections::{BTreeMap, BTreeSet};
+    let excel: BTreeSet<_> = info.excel.unmapped().iter().collect();
+    let launcher: BTreeSet<_> = info.launcher.unmapped().iter().collect();
+    if excel.is_empty() && launcher.is_empty() {
+        return;
+    }
+    heading(
+        ui,
+        l.t("Ohne bekannte Zuordnung", "Senza corrispondenza nota"),
+    );
+    for (label, fields) in [
+        (
+            l.t("Beide Formate", "Entrambi i formati"),
+            excel.intersection(&launcher).copied().collect::<Vec<_>>(),
+        ),
+        (
+            l.t("Nur Excel", "Solo Excel"),
+            excel.difference(&launcher).copied().collect(),
+        ),
+        (
+            l.t("Nur Launcher", "Solo launcher"),
+            launcher.difference(&excel).copied().collect(),
+        ),
+    ] {
+        if fields.is_empty() {
+            continue;
+        }
+        let mut pages = BTreeMap::<_, Vec<_>>::new();
+        for field in fields {
+            if let Some((page, addr)) = field.rsplit_once('!') {
+                pages.entry(page).or_default().push(addr);
+            }
+        }
+        for (page, addresses) in pages {
+            text(ui, &format!("{label} · {page} · {}", addresses.join(", ")));
+        }
     }
 }
 
@@ -71,6 +113,61 @@ impl Handover {
             Err(e) => self.error = e,
         }
     }
+    fn outgoing(&mut self, ui: &mut Ui, l: Lang, run: &Run) {
+        use kh::exchange::{Layout, outgoing::Preview};
+        let stamp = &run.result.input_sha256;
+        if self.outgoing.as_ref().is_some_and(|(key, _)| key != stamp) {
+            self.outgoing = None;
+        }
+        let (_, info) = self
+            .outgoing
+            .get_or_insert_with(|| (stamp.clone(), Preview::read(&run.plan.fields)));
+        pair(
+            ui,
+            l.t(
+                "Belegte Eingaben · davon Kosten",
+                "Campi compilati · di cui costi",
+            ),
+            format!("{} · {}", info.filled, info.costs),
+        );
+        note(ui, &info.advice(l), info.attention());
+        let label = if self.show_mapping {
+            l.t("Feldzuordnung ausblenden", "Nascondi corrispondenze")
+        } else {
+            l.t("Feldzuordnung anzeigen", "Mostra corrispondenze")
+        };
+        if row(ui, "kh-137-outgoing", "FileSpreadsheet", label) {
+            self.show_mapping = !self.show_mapping;
+        }
+        if self.show_mapping {
+            for (layout, coverage) in [
+                (Layout::Excel, &info.excel),
+                (Layout::Launcher, &info.launcher),
+            ] {
+                let data = format!(
+                    "{} {} · {} {} · {} {}",
+                    coverage.direct,
+                    l.t("direkt", "diretti"),
+                    coverage.by_code,
+                    l.t("über Kennung", "da codice"),
+                    coverage.unmapped().len(),
+                    l.t("offen", "aperti"),
+                );
+                if ui.available_width() < 470. {
+                    heading(ui, layout.label(l));
+                    text(ui, &data);
+                } else {
+                    pair(ui, layout.label(l), data);
+                }
+            }
+            show_unmapped(ui, l, info);
+            text(ui, l.t(
+                "Die Original-XLSM aufbewahren. XLSX-Zuordnung.csv im Berechnungsordner zeigt die Zielzellen. Der Dateivergleich prüft die tatsächlichen Werte und Typnamen.",
+                "Conservare il file XLSM originale. XLSX-Zuordnung.csv nella cartella del calcolo indica le celle di destinazione. Il confronto dei file verifica i valori e i nomi dei tipi esportati.",
+            ));
+        }
+    }
+
     pub(super) fn page(
         &mut self,
         ui: &mut Ui,
@@ -147,6 +244,7 @@ impl Handover {
                 "Für den Excel-Abgleich genügt die berechnete Original-XLSM. Der optionale Rückimport zeigt, welche Daten beim Übertragen per XLSX erhalten bleiben.",
                 "Per il confronto Excel basta il file XLSM originale già calcolato. La reimportazione facoltativa mostra quali dati si conservano nel passaggio tramite XLSX.",
             ));
+            self.outgoing(ui, l, &run);
             if self.imported.offer(ui,l){return;}
             if self.imported.direct(ui,l,s,&t,&run,&title){return;}
             self.imported.actions(ui,l,s,&t,&run);

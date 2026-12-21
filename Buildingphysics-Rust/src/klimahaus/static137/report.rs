@@ -1469,6 +1469,7 @@ pub fn export_checked(
             let r = &run.result;
             fs::write(sub.join("Statik.json"), serde_json::to_vec_pretty(r)?)?;
             fs::write(sub.join("Eingabeplan.json"), transfer(s, t, &run)?)?;
+            exchange::outgoing::export(&sub, &run.plan.fields)?;
             positions::Index::write(&sub, r, &run.plan)?;
             if let Some(helper) = &r.balconies {
                 helper.write(&sub, lang)?;

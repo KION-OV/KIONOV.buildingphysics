@@ -5,10 +5,11 @@ pub mod companion;
 mod contents;
 pub mod imported;
 mod layout;
+pub mod outgoing;
 pub mod proof;
 mod records;
-pub mod route;
 pub mod reexport;
+pub mod route;
 pub use layout::Layout;
 
 pub fn cost_field(key: &str) -> bool {

@@ -2,6 +2,8 @@
 
 ## In Entwicklung
 
+- Die [Feldzuordnung vor dem Export](Buildingphysics-Rust/KlimaHaus.md#feldzuordnung-vor-dem-export) zeigt für Excel und Launcher die bekannten Zielzellen und offene Eingaben je Variante. Die App weist vor der Übergabe auf mögliche Kostenverluste hin und legt die Adressen als `XLSX-Zuordnung.csv` ab.
+- Die Suchleiste nutzt bei wenig Platz einen kürzeren Hinweis auf Deutsch und Italienisch.
 - Die 2D-Vorprüfung kennzeichnet einen Grenzwert als offen, wenn grobes und feines Netz zu unterschiedlichen Ergebnissen für die Einhaltung führen. Das gilt getrennt für die Mindesttemperatur und das Kriterium aus A.11. Die Ansicht, die CSV-Datei und der PDF-Bericht halten beide Fälle auseinander.
 - **[Nature · Sockel und Einbau A.11](Buildingphysics-Rust/KlimaHaus.md#nature-mit-sockel-und-einbau)** ergänzt die Planungsstudien um eine Bodenplatte F2 mit Türschwelle, Auflagern und Fensteranschlüssen. In beiden Varianten bleiben alle 120 Wärmebrücken in der Rechnung. Der neue Test prüft die Eingabezeilen und die Zeichnungen gegen die berechneten Schnitte.
 - Beim [Rückimport](Buildingphysics-Rust/KlimaHaus.md#stundenquelle-beim-rückimport-prüfen) zeigen App und PDF an, wenn beide Dateien die 8.760 Stunden der Vorlage verwenden. Das Prüfskript vergleicht mit `--template` und `--sources` auch die tatsächliche Stundenreihe mit der Vorlage oder der Stationsdatei.

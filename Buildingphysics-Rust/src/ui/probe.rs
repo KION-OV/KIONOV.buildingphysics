@@ -2538,6 +2538,29 @@ fn klimahaus_measurements() -> Result<()> {
     Ok(())
 }
 
+#[test]
+fn header_search_remains_readable_on_narrow_windows() {
+    let mut q = Rig::new(Study::sample());
+    for l in [Lang::De, Lang::It] {
+        q.app.study.lang = l;
+        for (width, label) in [
+            (540, l.t("Suchen", "Cerca")),
+            (
+                1440,
+                l.t("Projekt oder Bereich suchen", "Cerca progetto o sezione"),
+            ),
+        ] {
+            q.width = width;
+            q.idle();
+            q.idle();
+            assert!(
+                q.labels.iter().any(|(s, at)| at.y < 60. && s.trim() == label),
+                "{label} · {width}"
+            );
+        }
+    }
+}
+
 #[cfg(test)]
 fn kh_wait_for(q: &mut Rig, needle: &str, seconds: u64) -> Result<()> {
     let start = std::time::Instant::now();

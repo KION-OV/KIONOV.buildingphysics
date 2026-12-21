@@ -1027,13 +1027,13 @@ impl App {
         icon(p, pos2(x + 20., 30.), "Search", 17., DIM);
         if search.width() > 135. {
             let kw = if search.width() > 320. { 63. } else { 10. };
-            fit(
-                p,
-                boxat(x + 39., 12., search.width() - 39. - kw, 36.),
-                label,
-                font(13.),
-                DIM,
-            );
+            let area = boxat(x + 39., 12., search.width() - 39. - kw, 36.);
+            let short = p.layout_no_wrap(label.into(), font(13.), DIM).size().x > area.width();
+            let hint = if short { l.t("Suchen", "Cerca") } else { label };
+            fit(p, area, hint, font(13.), DIM);
+            if short {
+                resp.clone().on_hover_text(label);
+            }
             if kw > 15. {
                 let r = boxat(search.right() - 54., 20., 42., 20.);
                 edge(p, r, 5, LINE);

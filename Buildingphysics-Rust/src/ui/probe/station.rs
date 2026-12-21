@@ -230,6 +230,85 @@ fn klimahaus_137_excel_draft_from_application() -> Result<()> {
 }
 
 #[test]
+#[ignore = "UI · unlinked synthetic Nature A.11 study with the 1.3.7 station climate"]
+fn klimahaus_137_outgoing_preview() -> Result<()> {
+    let source = std::path::PathBuf::from(std::env::var("KIONOV_KH_TEST_STUDY")?);
+    let pin = store::file_hash(&source)?;
+    let dir = std::path::PathBuf::from(std::env::var("KIONOV_KH_TEST_DIR")?);
+    std::fs::create_dir(&dir)?;
+    let mut study = Study::open(&source)?;
+    ensure!(study.project.sample && study.project.cases.len() == 2);
+    for c in &study.project.cases {
+        let cfg = c.kh_static.as_ref().context("KlimaHaus")?;
+        ensure!(cfg.reference.is_none() && cfg.audit.evidence.is_empty());
+    }
+    study.lang = Lang::De;
+    study.selected = 0;
+    let before = store::fingerprint(&study.project);
+    let mut q = Rig::new(study);
+    q.width = 1440;
+    q.height = 1240;
+    q.idle();
+    q.nav(Page::Climate)?;
+    kh_wait_for(&mut q, "ProCasaClima und XLSX", 150)?;
+    q.click_label("ProCasaClima und XLSX")?;
+    kh_wait_for(&mut q, "Projekt in Excel", 150)?;
+    for (l, tag, variant, fields, costs) in [
+        (Lang::De, "DE", 0, "1025", "107"),
+        (Lang::It, "IT", 1, "1257", "111"),
+    ] {
+        q.app.study.lang = l;
+        q.app.study.selected = variant;
+        q.idle();
+        let wanted = format!("{fields} · {costs}");
+        if variant == 0 {
+            ensure!(
+                q.labels.iter().any(|(s, _)| s.trim() == wanted),
+                "A · {wanted}"
+            );
+        } else {
+            kh_wait_for(&mut q, &wanted, 90)?;
+        }
+        let show = l.t("Feldzuordnung anzeigen", "Mostra corrispondenze");
+        let text = q
+            .labels
+            .iter()
+            .map(|(s, _)| s.as_str())
+            .collect::<Vec<_>>()
+            .join(" ");
+        for key in ["ESPORTA", "IMPORTA", "D22", "J40"] {
+            ensure!(text.contains(key), "{key} · {text}");
+        }
+        reveal(&mut q, show)?;
+        q.click_label(show)?;
+        q.idle();
+        q.idle();
+        let hide = l.t("Feldzuordnung ausblenden", "Nascondi corrispondenze");
+        reveal(&mut q, hide)?;
+        for label in [
+            l.t("Excel · 17 Blätter", "Excel · 17 fogli"),
+            l.t("Launcher · 16 Blätter", "Launcher · 16 fogli"),
+        ] {
+            ensure!(q.labels.iter().any(|(s, _)| s.trim() == label), "{label}");
+        }
+        q.save(&dir, &format!("Uebergabe-{tag}"))?;
+        q.width = 660;
+        q.height = 640;
+        reveal(&mut q, hide)?;
+        q.save(&dir, &format!("Uebergabe-klein-{tag}"))?;
+        q.click_label(hide)?;
+        q.idle();
+        reveal(&mut q, show)?;
+        q.width = 1440;
+        q.height = 1240;
+        ensure!(store::fingerprint(&q.app.study.project) == before);
+        println!("BP-OUTGOING {tag} {fields} {costs} OK");
+    }
+    ensure!(store::file_hash(&source)? == pin);
+    Ok(())
+}
+
+#[test]
 #[ignore = "UI · unlinked synthetic water study with the 1.3.7 station climate"]
 fn klimahaus_137_nature_flow_from_check() -> Result<()> {
     let source = std::path::PathBuf::from(std::env::var("KIONOV_KH_TEST_STUDY")?);

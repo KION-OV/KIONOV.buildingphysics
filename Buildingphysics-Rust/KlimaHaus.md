@@ -1984,6 +1984,31 @@ python tests/check_klimahaus_word.py ./Mappe-M2 $ordner
 
 Der unabhängige Test prüft die Belegung der Felder und alle unveränderten DOCX-Bestandteile mit der Python-Standardbibliothek. Für die zusätzliche Sichtprüfung die vier DOCX in einem Textprogramm als PDF unter `Druck/V01` und `Druck/V02` speichern und mit PyMuPDF `--render ./Druck` ergänzen. Für den Arch-Linux-Test `KIONOV_KH_WORD_FORMS` auf das Verzeichnis mit den drei unveränderten Vorlagen setzen.
 
+### Feldzuordnung vor dem Export
+
+Unter **KlimaHaus → Statik → ProCasaClima und XLSX → Feldzuordnung anzeigen** siehst du vor dem ersten Export, welche Eingaben der gewählten Variante in den beiden Formaten von ProCasaClima 1.3.7 ein Ziel haben. Die statische Berechnung braucht die lokale Vorlage. Excel muss für die Vorschau weder installiert noch geöffnet sein.
+
+| Anzeige | Was du prüfen kannst |
+| --- | --- |
+| Direkt | Für die Eingabe ist eine Zieladresse in der XLSX bekannt. Ob ein Wert dort steht, zeigt erst der Dateivergleich. |
+| Über Kennung | Für einen Typnamen in P6 gibt es eine Kennung in AG6. Erst beim Dateivergleich wird der Name für die tatsächlich exportierte Kennung aus der Vorlage gelesen. Freitext kann abweichen. |
+| Offen | Für die Eingabe ist keine eindeutige Adresse nachgewiesen. Die Liste nennt Blatt und Zelle für beide Formate oder für das jeweils betroffene Format. Vergleiche diese Eingaben nach dem Import mit der ursprünglichen XLSM. |
+
+Bei **Nature · Sockel und Einbau A.11** sind in B 1.257 Felder belegt. Im Excel-Format haben 1.239 ein direktes Ziel, sechs lassen sich über die Kennung prüfen. Offen bleiben elf Angaben im Detailblatt der Bodenplatte und die Mobilität in C5. Im Launcher-Format kommt der Marktzins D22 hinzu. Die Zahlen beziehen sich auf die Zuordnung vor dem Export. Sie sagen nichts darüber aus, ob der Import diese Werte erhält.
+
+Für eine neue Übergabe aus dem berechneten Projekt in Excel **ESPORTA** wählen. Die ursprüngliche XLSM aufbewahren. Im Launcher ein leeres Projekt anlegen und es in Excel öffnen. Die XLSX mit 17 Blättern dort über **IMPORTA** lesen. Die Dateien des Launchers mit 16 Blättern haben eine andere Belegung. Beim Beispiel R Solar fehlten nach dem Import über den Launcher alle 109 Kostenangaben, auch bei einer XLSX aus Excel. Die PV-Bezugsfläche J40 fehlte bereits in den beiden Launcher-Exporten, obwohl das Ziel C19 bekannt ist. In der Excel-Datei kann auch bei übereinstimmenden Eingaben ein Fehler in `Daten!B402` stehen. Seine Ursache ist offen.
+
+`--kh-static` legt je Variante in `V01`, `V02` usw. eine `XLSX-Zuordnung.csv` neben `Eingabeplan.json` ab. In einer mit `--kh-dossier` erstellten Projektmappe liegen diese Verzeichnisse unter `Berechnung`. Die UTF-8-Datei enthält Adressen, Art der Zuordnung, Datentyp und zwei Kennzeichen. `Belegt` ist auch bei 0 und bei „Nein“ gesetzt. Leere Texte und leere Zellen sind getrennt gekennzeichnet und zählen beide als unbelegt. `Kosten` bezeichnet die Zugehörigkeit zu einem der vier Wirtschaftsblätter. Eingabewerte werden in dieser Tabelle weggelassen.
+
+```powershell
+& $bp $projekt --kh-static ./Vorab --de
+python tests/check_klimahaus_outgoing.py ./Vorab/V01
+& $bp $projekt --kh-check-export A $exportA ./Pruefung-A
+python tests/check_klimahaus_outgoing.py ./Vorab/V01 --report ./Pruefung-A --xlsx $exportA
+```
+
+Die letzten beiden Schritte setzen die echte XLSX derselben Variante voraus. Das Skript vergleicht den Prüfbericht mit Modell, Vorlage, Eingaben, Zieladressen und den XML-Daten der XLSX. Für die unveränderte Beispielstudie **Nature · Sockel und Einbau A.11** prüft `--nature-details` außerdem die Kennzahlen und offenen Zellen. Die Prüfung des [gespeicherten Rückimports](#ergebnis-von-importa-lesen) erfolgt separat.
+
 ### XLSX vor der Zuordnung prüfen
 
 Unter **KlimaHaus → Statik → ProCasaClima und XLSX → XLSX mit Entwurf vergleichen** die exportierte Datei wählen oder ihren lokalen Pfad eintragen. **Export prüfen** liest die gewählte Variante, den Eingabeplan und die XLSX. Das funktioniert unter Windows und Linux ohne geöffnete Excel-Mappe. Für die Ergebnisprüfung braucht es weiterhin die berechnete XLSM.

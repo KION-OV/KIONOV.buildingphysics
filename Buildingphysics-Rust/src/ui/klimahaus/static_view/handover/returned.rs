@@ -1031,7 +1031,10 @@ impl ImportCheck {
         if ready().next().is_none() {
             return;
         }
-        text(ui,l.t("Nach dem Import im Launcher die eingelesene XLSM mit dem zugeordneten Export vergleichen.","Dopo l’importazione nel launcher confrontare il file XLSM importato con l’esportazione associata."));
+        text(ui, l.t(
+            "Nach dem Speichern die empfangene XLSM mit dem zugeordneten Export vergleichen.",
+            "Dopo il salvataggio confrontare il file XLSM di destinazione con l’esportazione associata.",
+        ));
         let original = self.reference(ui, l, s, t, run);
         #[cfg(not(windows))]
         field(
@@ -1043,6 +1046,13 @@ impl ImportCheck {
             &mut self.location,
         );
         for item in ready() {
+            if item.layout == kh::exchange::Layout::Launcher {
+                note(
+                    ui,
+                    &format!("{} · {}", item.label(l), item.layout.import_guide(l)),
+                    true,
+                );
+            }
             let label = if item.phase == "doc-04" {
                 l.t("Import prüfen · Antrag", "Verifica importazione · domanda")
             } else {
