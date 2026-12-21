@@ -2011,7 +2011,7 @@ Die letzten beiden Schritte setzen die echte XLSX derselben Variante voraus. Das
 
 ### XLSX vor der Zuordnung prüfen
 
-Unter **KlimaHaus → Statik → ProCasaClima und XLSX → XLSX mit Entwurf vergleichen** die exportierte Datei wählen oder ihren lokalen Pfad eintragen. **Export prüfen** liest die gewählte Variante, den Eingabeplan und die XLSX. Das funktioniert unter Windows und Linux ohne geöffnete Excel-Mappe. Für die Ergebnisprüfung braucht es weiterhin die berechnete XLSM.
+Unter **KlimaHaus → Statik → ProCasaClima und XLSX → XLSX mit Projektstand vergleichen** die exportierte Datei wählen oder ihren lokalen Pfad eintragen. **Export prüfen** liest die gewählte Variante, den Eingabeplan und die XLSX. Das funktioniert unter Windows und Linux ohne geöffnete Excel-Mappe. Für die Ergebnisprüfung braucht es weiterhin die berechnete XLSM.
 
 Die Liste zeigt zuerst fehlende oder abweichende Werte, Excel-Fehler und Eingaben ohne eindeutiges Exportfeld. **Alle verglichenen Felder** zeigt zusätzlich die Übereinstimmungen. Die Suche findet auch Zelladressen, Kennwerte und Hinweise. Bei einem geänderten Entwurf muss der Vergleich neu erfolgen. **Prüfbericht lokal speichern** legt einen neuen Ordner mit `Exportvergleich.csv` und `Exportvergleich.json` an. Projekt, Excel-Dateien und bisherige Belege bleiben unverändert.
 
@@ -2026,6 +2026,41 @@ Der Aufruf braucht eine lokale Vorlage in Version 1.3.7. Bei Bedarf ihren Pfad m
 - Die App löst Bauteiltypen aus ihren numerischen Kennungen mit der lokalen Vorlage auf. Sie kennzeichnet diese Zeilen separat. Bei Nature prüft sie auch Produktdaten von Glas, Rahmen, Abstandhaltern und Außentüren sowie Bonusfelder aus Schichten, Glas und Rahmen.
 - In den 36 Monatsfeldern der Nutzung unterscheidet die Prüfung zwischen einer leeren Zelle und einer ausdrücklich eingetragenen Null. Ein zusätzlicher Wert wird auch dann gemeldet, wenn der Entwurf für den betreffenden Monat keine Eingabe vorsieht.
 - Die JSON-Datei dokumentiert das Format, die Prüfsummen von XLSX, Vorlage, Modell und Eingaben, die Variante und die verglichenen Zellpaare. Die CSV-Datei enthält deutsche und italienische Hinweise. Formelförmiger Text bleibt in der Tabelle Text.
+
+### Stundenklima beim Export vergleichen
+
+**Export prüfen** vergleicht die XLSX mit dem Projektstand. Auch wenn alle Eingabefelder übereinstimmen, ist damit offen, welches Stundenklima ProCasaClima verwendet. Die XLSX enthält die 8.760 Paare aus Temperatur und Feuchte nicht. Um die tatsächlichen Stunden zu prüfen, die ursprüngliche XLSM aufbewahren und [nach IMPORTA die gespeicherte XLSM vergleichen](#stundenquelle-beim-rückimport-prüfen).
+
+Wenn im Projekt die [ProCasaClima-Station](#stundenklima-aus-procasaclima-verwenden) gewählt ist, rechnet **Stundenklima vergleichen** denselben Eingabeplan lokal mit zwei Stundenreihen. Links steht der Wert aus der leeren Vorlage, rechts der Wert mit der geprüften Stationsdatei und der Höhenkorrektur des Standorts. Die Differenz ist **Station minus Vorlage** aus den ungerundeten Ergebnissen. Das separate Stundenmodell der App bleibt unverändert.
+
+Beim Beispiel R Solar B ergeben sich mit beiden Reihen dieselben 1.300 Eingabefelder. Im geprüften Excel-Export mit 17 Blättern stimmt jedes davon überein. In `Daten!B402` bleibt ein Fehlerwert außerhalb der zugeordneten Felder. Die gespeicherten Excel-Projekte des Versuchs verwenden vor und nach dem Import die Stunden der Vorlage. Die Spalte „Bozen“ zeigt, was die lokale Wahl der Station im selben Modell ändern würde.
+
+| R Solar B | Vorlage | Bozen | Differenz |
+| --- | ---: | ---: | ---: |
+| Sensible Kühlung in kWh/a | 1.948,78 | 1.948,78 | 0,00 |
+| Kühlung einschließlich Entfeuchtung in kWh/(m²a) | 13,00 | 12,00 | −1,00 |
+| PV-Eigenverbrauch in kWh/a | 2.426,08 | 2.353,48 | −72,60 |
+| Primärenergie in kWh/a | 17.762,95 | 17.759,23 | −3,72 |
+| CO₂ in kg/a | 589,71 | 598,25 | +8,54 |
+| Gesamtkosten in € | 130.599,75 | 130.775,61 | +175,86 |
+
+**Prüfbericht lokal speichern** und `--kh-check-export` ergänzen `Exportvergleich.json` um `local_hourly`. Das Feld `verified_by_xlsx` bleibt immer `false`. Die drei Fälle lassen sich an `basis` unterscheiden.
+
+- `template` bedeutet, dass im Projekt keine Station ausgewählt ist. Der Bericht enthält keine Gegenrechnung.
+- `unavailable` bedeutet, dass die lokale Station nicht geprüft werden konnte. Datei, Prüfsumme und Standort kontrollieren. Die App wertet die XLSX weiter aus und setzt für das Klima keine Ersatzwerte ein.
+- `station` enthält den Vergleich der Stundenpaare mit der Vorlage in `vs_template`. Eine Stunde zählt einmal, wenn mindestens einer der beiden Werte abweicht. `values` und `Stundenklima.csv` enthalten zwölf Kennwerte zu Energie, Kühlung, CO₂ und Photovoltaik. Bei belegten Kostenfeldern kommen sechs weitere Werte hinzu. Der Strich in der Ansicht, ein leeres Zahlenfeld in der CSV und `null` in JSON kennzeichnen fehlende Zahlen. Eine echte Null bleibt erhalten.
+
+Für die unabhängige Prüfung die Variante zweimal mit identischen Eingaben berechnen. Das folgende Beispiel setzt eine Studie `$projekt` mit Vorlagenstunden, die leere Vorlage `$vorlage` mit benachbartem Ordner `clima` und die zugehörige XLSX für B voraus. Alle Ausgabepfade müssen neu sein.
+
+```powershell
+& $bp $projekt --kh-template $vorlage --kh-static ./Vorlagenstunden --de
+& $bp $projekt --kh-template $vorlage --kh-station-hours --save ./Mit-Station.kionovbp --de
+& $bp ./Mit-Station.kionovbp --kh-template $vorlage --kh-static ./Stationsstunden --de
+& $bp ./Mit-Station.kionovbp --kh-template $vorlage --kh-check-export B $exportB ./Vergleich-B --de
+python tests/check_klimahaus_export_weather.py ./Vergleich-B $exportB $vorlage ./Vorlagenstunden/V02 --station ./Stationsstunden/V02
+```
+
+Der [Test](tests/check_klimahaus_export_weather.py) liest die XML-Daten der XLSX und der Vorlage sowie die Stationsdatei. Er prüft die Werte des Berichts gegen beide vollständigen Jahresläufe. Bei einer Studie ohne Station entfällt `--station` für den Test des Vorlagenberichts.
 
 ### Drei Dateien direkt vergleichen
 

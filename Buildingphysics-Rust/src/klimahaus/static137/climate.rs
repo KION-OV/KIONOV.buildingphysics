@@ -317,6 +317,19 @@ fn inspect(t: &Template, book: &Book, series: Option<&Series>) -> Result<Audit> 
     Ok(result)
 }
 
+/// Compare the selected series with the blank template using exactly the
+/// hours installed into the local calculation. No external XLSM is read.
+pub(super) fn apply_against_template(
+    t: &Template,
+    calc: &mut Calculation<'_>,
+    source: &Source,
+) -> Result<Audit> {
+    let series = Series::load(t, calc, Some(source))?;
+    let audit = inspect(t, &t.book, Some(&series))?;
+    series.apply(t, calc)?;
+    Ok(audit)
+}
+
 pub(super) fn check(t: &Template, run: &Run, book: &Book) -> Result<Option<Audit>> {
     compare_hours(t, &run.plan.fields, run.result.weather.as_ref(), book)
 }

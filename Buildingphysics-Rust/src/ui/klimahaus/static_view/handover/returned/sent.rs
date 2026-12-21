@@ -12,6 +12,7 @@ pub(super) struct View {
     error: String,
     output: Option<PathBuf>,
     selection: Selection,
+    show_hourly: bool,
 }
 impl View {
     pub(super) fn working(&self) -> bool {
@@ -34,6 +35,7 @@ impl View {
                         && r.template_sha256 == t.sha256 =>
                 {
                     self.selection.show_all = r.open_count() == 0;
+                    self.show_hourly = false;
                     self.report = Some(r);
                 }
                 Ok(_) => {
@@ -166,8 +168,7 @@ impl View {
             }
         );
         note(ui, &counts, r.open_count() > 0);
-        text(ui,l.t("Die Belege bleiben unverändert. Die Prüfung umfasst die zugeordneten Eingaben und bekannte Zusatzzeilen.",
-            "I documenti restano invariati. La verifica riguarda i dati associati e le righe aggiuntive riconosciute."));
+        hourly(ui, l, &r.local_hourly, &mut self.show_hourly);
         if let Some(path) = &self.output {
             text(ui, &path.display().to_string());
         } else if row(
@@ -274,6 +275,83 @@ impl View {
             ),
         );
     }
+}
+
+fn hourly(ui: &mut Ui, l: Lang, local: &proof::hourly::Local, show: &mut bool) {
+    use proof::hourly::Basis;
+    note(
+        ui,
+        &local.summary(l),
+        matches!(&local.basis, Basis::Unavailable),
+    );
+    text(ui, proof::hourly::advice(l));
+    let Basis::Station {
+        vs_template,
+        values,
+    } = &local.basis
+    else {
+        return;
+    };
+    let label = if *show {
+        l.t("Stundenklima ausblenden", "Nascondi clima orario")
+    } else {
+        l.t("Stundenklima vergleichen", "Confronta clima orario")
+    };
+    if row(ui, "kh-proof-climate", "FileSpreadsheet", label) {
+        *show = !*show;
+    }
+    if !*show {
+        return;
+    }
+    if let Some(profile) = &vs_template.profile {
+        text(ui, &profile.summary(l));
+    }
+    text(ui, l.t(
+        "Zwei lokale Rechnungen mit denselben Projekteingaben. Vorlage → Station · Differenz aus ungerundeten Werten.",
+        "Due calcoli locali con gli stessi dati del progetto. Modello → stazione · differenza sui valori non arrotondati.",
+    ));
+    let num = |v: Option<f64>| v.map(|x| l.num(x, 2)).unwrap_or_else(|| "–".into());
+    // Keep the summary short on narrow screens. The report also includes
+    // energy shares, PV surplus and the individual cost components.
+    for id in [
+        "primary",
+        "co2",
+        "global_cost",
+        "heat",
+        "cool",
+        "dehumidification",
+        "cool_total",
+        "pv_used",
+        "pv_export",
+    ] {
+        let Some(v) = values.get(id) else { continue };
+        let Some(m) = kh::metrics().iter().find(|m| m.id == id) else {
+            continue;
+        };
+        let value = format!(
+            "{} → {}   ·   {} {}",
+            num(v.template),
+            num(v.station),
+            v.change(l),
+            v.unit
+        );
+        if ui.available_width() < 520. {
+            heading(ui, m.label(l));
+            text(ui, &value);
+        } else {
+            pair(ui, m.label(l), value);
+        }
+    }
+    if let Some(profile) = &vs_template.profile {
+        text(
+            ui,
+            &format!(
+                "{} · SHA-256   {}",
+                profile.source.station, profile.source.sha256
+            ),
+        );
+    }
+    ui.separator();
 }
 
 fn labelled(item: &proof::Item, input: &Option<Input>, l: Lang) -> String {

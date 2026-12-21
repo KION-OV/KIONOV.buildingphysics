@@ -2,6 +2,7 @@
 
 ## In Entwicklung
 
+- Der XLSX-Vergleich zeigt die [Auswirkung des Stundenklimas](Buildingphysics-Rust/KlimaHaus.md#stundenklima-beim-export-vergleichen) auf den lokalen Jahresbedarf, den PV-Eigenverbrauch, die Emissionen und die Gesamtkosten. Im Bericht bleiben die verglichenen Eingaben und die lokale Gegenrechnung getrennt.
 - Die [Feldzuordnung vor dem Export](Buildingphysics-Rust/KlimaHaus.md#feldzuordnung-vor-dem-export) zeigt für Excel und Launcher die bekannten Zielzellen und offene Eingaben je Variante. Die App weist vor der Übergabe auf mögliche Kostenverluste hin und legt die Adressen als `XLSX-Zuordnung.csv` ab.
 - Die Suchleiste nutzt bei wenig Platz einen kürzeren Hinweis auf Deutsch und Italienisch.
 - Die 2D-Vorprüfung kennzeichnet einen Grenzwert als offen, wenn grobes und feines Netz zu unterschiedlichen Ergebnissen für die Einhaltung führen. Das gilt getrennt für die Mindesttemperatur und das Kriterium aus A.11. Die Ansicht, die CSV-Datei und der PDF-Bericht halten beide Fälle auseinander.

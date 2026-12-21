@@ -230,6 +230,113 @@ fn klimahaus_137_excel_draft_from_application() -> Result<()> {
 }
 
 #[test]
+#[ignore = "UI · compare the local R solar study with the 1.3.7 ESPORTA file"]
+fn klimahaus_137_export_weather() -> Result<()> {
+    use std::path::PathBuf;
+    let folder = PathBuf::from(std::env::var("KIONOV_KH_TEST_DIR")?);
+    let source = folder.join("R-Station.kionovbp");
+    let file = PathBuf::from(std::env::var("KIONOV_KH_TEST_XLSX")?);
+    let dir = PathBuf::from(std::env::var("KIONOV_KH_CLIMATE_PREVIEW")?);
+    std::fs::create_dir(&dir)?;
+    let study_pin = store::file_hash(&source)?;
+    let file_pin = store::file_hash(&file)?;
+    let mut study = Study::open(&source)?;
+    ensure!(study.project.sample && study.project.cases.len() == 2);
+    study.selected = 1;
+    study.lang = Lang::De;
+    let before = store::fingerprint(&study.project);
+    let mut q = Rig::new(study);
+    q.width = 1440;
+    q.height = 1100;
+    q.idle();
+    q.nav(Page::Climate)?;
+    kh_wait_for(&mut q, "ProCasaClima und XLSX", 150)?;
+    q.click_label("ProCasaClima und XLSX")?;
+    let title = "XLSX mit Projektstand vergleichen";
+    kh_wait_for(&mut q, title, 150)?;
+    reveal(&mut q, title)?;
+    q.click_label(title)?;
+    q.idle();
+    q.app.test_export_file(file.clone())?;
+    q.idle();
+    reveal(&mut q, "Export prüfen")?;
+    q.click_label("Export prüfen")?;
+    kh_wait_for(&mut q, "Alle verglichenen Felder", 180)?;
+    q.save(&dir, "Export-Klima")?;
+    let show = "Stundenklima vergleichen";
+    for key in ["1300", "Bolzano", "175,86", "XLSM", show] {
+        ensure!(
+            q.labels.iter().any(|(s, _)| s.contains(key)),
+            "Missing {key}"
+        );
+    }
+    reveal(&mut q, show)?;
+    q.click_label(show)?;
+    for (l, tag, w, h) in [
+        (Lang::De, "DE", 1440, 1100),
+        (Lang::It, "IT", 1440, 1100),
+        (Lang::De, "DE-klein", 660, 640),
+        (Lang::It, "IT-piccolo", 660, 640),
+    ] {
+        q.app.study.lang = l;
+        q.width = w;
+        q.height = h;
+        q.idle();
+        let hide = l.t("Stundenklima ausblenden", "Nascondi clima orario");
+        reveal(&mut q, hide)?;
+        q.save(&dir, &format!("Klima-{tag}"))?;
+        let mut visible = String::new();
+        let costs = l.t("Gesamtkosten", "Costi globali");
+        let cooling = l.t("Kühlung gesamt", "Raffrescamento totale");
+        let pv = l.t("PV-Eigenverbrauch", "Autoconsumo FV");
+        for _ in 0..10 {
+            for (s, _) in &q.labels {
+                visible.push_str(s);
+                visible.push(' ');
+            }
+            if visible.contains("da933632") {
+                break;
+            }
+            kh_scroll(&mut q, 420., 450., -155.);
+        }
+        for key in [
+            costs,
+            cooling,
+            pv,
+            "130599,75",
+            "130775,61",
+            "-3,72",
+            "175,86",
+            "da933632",
+        ] {
+            ensure!(visible.contains(key), "{tag} · {key}");
+        }
+        if w < 800 {
+            q.save(&dir, &format!("Klima-Details-{tag}"))?;
+        }
+        for _ in 0..8 {
+            if q.labels.iter().any(|(s, p)| s.trim() == hide && p.y > 335.) {
+                break;
+            }
+            kh_scroll(&mut q, 420., 450., 155.);
+        }
+        reveal(&mut q, hide)?;
+    }
+    q.save(&dir, "Klima-Prima")?;
+    q.click_label("Nascondi clima orario")?;
+    q.idle();
+    ensure!(
+        q.labels
+            .iter()
+            .any(|(s, _)| s.trim() == "Confronta clima orario")
+    );
+    ensure!(!q.labels.iter().any(|(s, _)| s.contains("130775,61")));
+    ensure!(store::fingerprint(&q.app.study.project) == before);
+    ensure!(store::file_hash(&source)? == study_pin && store::file_hash(&file)? == file_pin);
+    Ok(())
+}
+
+#[test]
 #[ignore = "UI · unlinked synthetic Nature A.11 study with the 1.3.7 station climate"]
 fn klimahaus_137_outgoing_preview() -> Result<()> {
     let source = std::path::PathBuf::from(std::env::var("KIONOV_KH_TEST_STUDY")?);

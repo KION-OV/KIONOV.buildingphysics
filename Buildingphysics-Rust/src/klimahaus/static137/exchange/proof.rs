@@ -1,6 +1,7 @@
 //! Read-only comparison before attaching an export to a submission phase.
 //! The same mapping, tolerances and layout checks are used by attach().
 use super::*;
+pub mod hourly;
 
 pub const SOLAR_AREA: &str = "Solaranlage - Impianti solari!J40";
 pub const RATE: &str = "Daten-Dati!D22";
@@ -88,6 +89,7 @@ pub struct Report {
     pub input_sha256: String,
     pub template_sha256: String,
     pub audit: Audit,
+    pub local_hourly: hourly::Local,
     pub rows: Vec<Item>,
 }
 impl Report {
@@ -127,10 +129,11 @@ impl Report {
         let mut bytes = vec![0xef, 0xbb, 0xbf];
         bytes.extend(csv.into_inner()?);
         let json = serde_json::to_vec_pretty(self)?;
-        std::fs::create_dir(dir).with_context(|| dir.display().to_string())?;
-        store::write(&dir.join("Exportvergleich.json"), &json)?;
-        store::write(&dir.join("Exportvergleich.csv"), &bytes)?;
-        Ok(())
+        crate::klimahaus::new_directory(dir, |tmp| {
+            store::write(&tmp.join("Exportvergleich.json"), &json)?;
+            store::write(&tmp.join("Exportvergleich.csv"), &bytes)?;
+            self.local_hourly.write(tmp)
+        })
     }
 }
 pub fn check(
@@ -152,6 +155,9 @@ pub fn check(
         report.audit.unmapped.len(),
         report.audit.errors.len()
     );
+    for l in [Lang::De, Lang::It] {
+        println!("{} · {}", report.local_hourly.summary(l), hourly::advice(l));
+    }
     Ok(())
 }
 /// Use the actual model version in both the CLI and the handover pane.
@@ -174,6 +180,7 @@ pub fn compare(t: &Template, s: &Study, variant: &str, path: &Path) -> Result<Re
         model_sha256: stamp(p, case, &settings),
         input_sha256: store::fingerprint(&fields),
         template_sha256: t.sha256.clone(),
+        local_hourly: hourly::Local::assess(t, &fields, settings.weather.as_ref())?,
         audit,
         rows,
     })
@@ -277,6 +284,58 @@ fn rows(t: &Template, a: &Audit, book: &Book, fields: &Fields) -> Result<Vec<Ite
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[ignore = "local 1.3.7 template, R solar studies and the original ESPORTA file"]
+    fn export_cannot_verify_the_hourly_climate() -> Result<()> {
+        let template = Template::load(None)?;
+        let folder = PathBuf::from(std::env::var("KIONOV_KH_TEST_DIR")?);
+        let xlsx = PathBuf::from(std::env::var("KIONOV_KH_TEST_XLSX")?);
+        let mut reports = Vec::new();
+        for kind in ["R-Vorlage", "R-Station"] {
+            let study = Study::open(&folder.join(format!("{kind}.kionovbp")))?;
+            let report = compare(&template, &study, "B", &xlsx)?;
+            assert!(report.audit.different.is_empty());
+            assert!(report.audit.unmapped.is_empty());
+            reports.push(serde_json::to_value(report)?);
+        }
+        let (a, b) = (&reports[0], &reports[1]);
+        assert_eq!(a["input_sha256"], b["input_sha256"]);
+        assert_eq!(a["audit"], b["audit"]);
+        assert_ne!(a["model_sha256"], b["model_sha256"]);
+        assert_eq!(a["local_hourly"]["basis"], "template");
+        assert_eq!(a["local_hourly"]["verified_by_xlsx"], false);
+        assert!(a["local_hourly"].get("values").is_none());
+        let weather = &b["local_hourly"];
+        assert_eq!(weather["basis"], "station");
+        assert_eq!(weather["verified_by_xlsx"], false);
+        assert_eq!(weather["vs_template"]["hours"], 8760);
+        assert_eq!(weather["vs_template"]["changed"], 8760);
+        assert_eq!(
+            weather["vs_template"]["profile"]["source"]["station"],
+            "Bolzano"
+        );
+        let costs = &weather["values"]["global_cost"];
+        assert!((costs["template"].as_f64().unwrap() - 130599.7476583).abs() < 1e-5);
+        assert!((costs["station"].as_f64().unwrap() - 130775.6097723).abs() < 1e-5);
+        assert!((costs["delta"].as_f64().unwrap() - 175.862114).abs() < 1e-5);
+        assert!(weather["values"]["primary"]["delta"].as_f64().unwrap() < -3.72);
+        assert_eq!(weather["values"]["heat"]["delta"], 0.);
+        assert_eq!(weather["values"].as_object().unwrap().len(), 18);
+        assert_eq!(weather["values"]["cool"]["delta"], 0.);
+        assert_eq!(weather["values"]["cool_total"]["delta"], -1.);
+        assert!(weather["values"]["pv_used"]["delta"].as_f64().unwrap() < -72.);
+        let study = Study::open(&folder.join("R-Station.kionovbp"))?;
+        let p = &study.project;
+        let case = &p.cases[1];
+        let cfg = Settings::for_case(p, case);
+        let fields = plan(&template, p, case, &cfg)?.fields;
+        let mut changed = cfg.weather.context("station")?;
+        changed.sha256 = "0".repeat(64);
+        let invalid = hourly::Local::assess(&template, &fields, Some(&changed))?;
+        assert!(matches!(invalid.basis, hourly::Basis::Unavailable));
+        Ok(())
+    }
+
     #[test]
     fn zero_false_and_text_are_not_an_empty_record() {
         assert_eq!(mismatch(&Value::Empty), Status::Missing);

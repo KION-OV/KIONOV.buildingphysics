@@ -161,6 +161,10 @@ impl Handover {
                 }
             }
             show_unmapped(ui, l, info);
+            if let Some(profile) = &run.result.weather {
+                text(ui, &profile.summary(l));
+            }
+            text(ui, kh::exchange::proof::hourly::advice(l));
             text(ui, l.t(
                 "Die Original-XLSM aufbewahren. XLSX-Zuordnung.csv im Berechnungsordner zeigt die Zielzellen. Der Dateivergleich prüft die tatsächlichen Werte und Typnamen.",
                 "Conservare il file XLSM originale. XLSX-Zuordnung.csv nella cartella del calcolo indica le celle di destinazione. Il confronto dei file verifica i valori e i nomi dei tipi esportati.",

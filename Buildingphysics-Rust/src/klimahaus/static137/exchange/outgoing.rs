@@ -27,7 +27,7 @@ pub struct Preview {
     efficient: bool,
 }
 
-fn filled(input: &Input) -> bool {
+pub(super) fn filled(input: &Input) -> bool {
     !matches!(input, Input::Blank) && !matches!(input, Input::Text(s) if s.is_empty())
 }
 
