@@ -4,7 +4,8 @@ use super::{Study, apply};
 use crate as bp;
 use crate::{model::Project, weather::Weather};
 use anyhow::{Context, Result, ensure};
-use chrono::{Datelike, TimeZone, Utc};
+#[cfg(test)]
+use chrono::{TimeZone, Utc};
 use std::path::PathBuf;
 
 // The CLI geometry example uses the same surfaces, slopes and stair opening.
@@ -67,16 +68,7 @@ impl HouseExample {
         {
             return None;
         }
-        let hours = &p.weather.hours;
-        let first = hours.first()?.time;
-        let year = first.year();
-        let start = Utc.with_ymd_and_hms(year, 1, 1, 1, 0, 0).single()?;
-        let end = Utc.with_ymd_and_hms(year + 1, 1, 1, 0, 0, 0).single()?;
-        (first == start
-            && hours.last()?.time == end
-            && hours.len() == (end - start).num_hours() as usize + 1
-            && p.weather.validate().is_ok())
-        .then_some(year)
+        p.weather.single_year()
     }
 
     pub fn ventilation_list() -> Option<PathBuf> {
@@ -86,6 +78,14 @@ impl HouseExample {
     /// The CLI may use the component example with an assigned weather year.
     /// Ignore prior results and keep all other project content immutable.
     pub fn from_study(self, input: Study) -> Result<Study> {
+        self.from_study_with_weather(input, None)
+    }
+
+    pub(crate) fn from_study_with_weather(
+        self,
+        input: Study,
+        year: Option<Weather>,
+    ) -> Result<Study> {
         let mut demo = components()?;
         let p = &input.project;
         if Self::weather_year(p).is_some() {
@@ -100,12 +100,15 @@ impl HouseExample {
             "Das unveränderte Bauteilbeispiel verwenden. / Usare l’esempio degli elementi originali."
         );
         demo.lang = input.lang;
-        self.prepare(demo)
+        self.with_weather(demo, year)
     }
 
     /// Start a fresh example for the UI, optionally reusing only the weather.
     pub(crate) fn detached(self, year: Option<Weather>) -> Result<Study> {
-        let mut demo = components()?;
+        self.with_weather(components()?, year)
+    }
+
+    fn with_weather(self, mut demo: Study, year: Option<Weather>) -> Result<Study> {
         if let Some(weather) = year {
             demo.project.weather = weather;
             demo.project.weather_site = demo.project.weather_key();

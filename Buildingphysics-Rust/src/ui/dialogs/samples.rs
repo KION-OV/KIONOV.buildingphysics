@@ -1,5 +1,6 @@
 //! Open a detached, reproducible Haus am Hof case from the project dialog.
 //! Building the annual records and reading the local product list are worker tasks.
+mod annual_weather;
 use super::*;
 use crate::klimahaus::static137::{HouseExample, review::mechanical::catalogue};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
@@ -13,6 +14,7 @@ pub(in crate::ui) struct HousePicker {
     pick_list: bool,
     group: usize,
     station: bool,
+    weather: annual_weather::YearPicker,
 }
 
 impl App {
@@ -119,16 +121,26 @@ impl App {
                 return Ok(());
             }
         } else {
+            let previous = picker.group;
             if chip(
                 ui,
                 &[
                     l.t("Beispiele", "Esempi"),
                     l.t("Planungsstudien", "Studi di progetto"),
+                    l.t("Wetterjahr", "Anno meteo"),
                 ],
                 &mut picker.group,
                 "kh-house-group",
             ) {
                 self.problem.clear();
+                picker.weather.reset_preview();
+                if picker.group == 2 {
+                    picker.weather.previous = previous;
+                    self.filename.clear();
+                }
+            }
+            if picker.group == 2 {
+                return picker.weather_ui(ui, l, &mut self.filename, &mut self.problem);
             }
             text(ui,l.t(
                 "Haus am Hof · Bozen · Zwei Varianten für vier Personen. Alle Studien öffnen als Kopie.",
@@ -264,7 +276,16 @@ impl App {
                 ui,
                 l.t("Separate Stundenrechnung", "Calcolo orario separato"),
             );
-            if let Some(year) = picker.year {
+            if let Some((year, _)) = &picker.weather.imported {
+                ui.checkbox(
+                    &mut picker.use_year,
+                    if l == Lang::De {
+                        format!("Wetterjahr {year} aus CSV verwenden")
+                    } else {
+                        format!("Usa l’anno meteo {year} dal CSV")
+                    },
+                );
+            } else if let Some(year) = picker.year {
                 ui.checkbox(
                     &mut picker.use_year,
                     if l == Lang::De {
@@ -276,8 +297,8 @@ impl App {
             }
             if !picker.use_year {
                 text(ui,l.t(
-                    "Der Wetterdatensatz umfasst 24 Stunden. Für den Jahresvergleich unter „Wetter und Klima“ ein vollständiges Jahr laden.",
-                    "I dati meteo coprono 24 ore. Per il confronto annuale caricare un anno completo in «Dati climatici»."
+                    "Das Beispiel umfasst 24 Stunden. Für den Jahresvergleich unter „Wetterjahr“ eine CSV auswählen.",
+                    "L’esempio copre 24 ore. Per il confronto annuale scegli un CSV in «Anno meteo»."
                 ));
             }
             if action(
@@ -297,7 +318,15 @@ impl App {
                 "{}",
                 l.t("Lauf zuerst beenden", "Terminare il calcolo")
             );
-            let weather = picker.use_year.then(|| self.study.project.weather.clone());
+            let weather = picker.use_year.then(|| {
+                picker
+                    .weather
+                    .imported
+                    .as_ref()
+                    .map(|(_, w)| w)
+                    .unwrap_or(&self.study.project.weather)
+                    .clone()
+            });
             let use_station = picker.group == 1 && picker.station;
             let (tx, rx) = mpsc::channel();
             let ctx = ui.ctx().clone();

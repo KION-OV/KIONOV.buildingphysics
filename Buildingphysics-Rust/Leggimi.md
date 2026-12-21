@@ -10,6 +10,8 @@ Da **CasaClima → Bilancio annuale → Freddo non coperto** puoi verificare [po
 
 In **Apri → Esempi CasaClima → Studi di progetto** trovi [Nature · FV, ventilazione e raffrescamento](KlimaHaus.md#nature-mit-mehr-zuluft-und-pv). Nel bilancio annuale scegli **Verifiche → Ricambio · unità 1 → Modifica portata**. Puoi provare un valore nella bozza e confermarlo con **Applica e verifica**. Nel bilancio annuale e nel PDF trovi insieme la [classe di calcolo e la classe invernale](KlimaHaus.md#gerätepunkt-und-winterklasse-vergleichen). La dicitura **A · Inverno B** indica che la classe invernale è B.
 
+In **Apri → Esempi CasaClima → Anno meteo** puoi verificare un CSV locale per Bolzano e scegliere un anno UTC completo. Apri quindi l’esempio desiderato. Il [calcolo orario separato](KlimaHaus.md#wetterjahr-für-das-stundenmodell-wählen) usa le 8.760 o 8.784 ore selezionate per entrambe le varianti. La stazione di ProCasaClima per il bilancio annuale si sceglie separatamente.
+
 Su Windows, in **CasaClima → Calcolo → Confronto Excel** puoi scegliere [Calcola copia Excel](KlimaHaus.md#excel-kopie-aus-der-app-prüfen) anche se hai avviato l’app da PowerShell 7. La verifica richiede Excel e ProCasaClima 1.3.7. Il calcolo della copia avviene con le macro disattivate.
 
 Dopo [IMPORTA con confronto originale](KlimaHaus.md#ergebnis-von-importa-lesen), la voce **Dati climatici orari** indica se ProCasaClima ha ricaricato la stazione. Dei 154 campi verificati puoi vedere quanti contengono valori, risultati vuoti o errori Excel. Apri **Celle interessate** per gli indirizzi. Controlla il progetto in Excel e salvalo nello stesso percorso. Scegli **Verifica importazione salvata** per confrontare i tre file senza selezionarli di nuovo.

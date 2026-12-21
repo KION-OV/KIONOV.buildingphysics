@@ -2,6 +2,7 @@
 
 ## In Entwicklung
 
+- Unter **Öffnen → KlimaHaus-Beispiele → [Wetterjahr](Buildingphysics-Rust/KlimaHaus.md#wetterjahr-für-das-stundenmodell-wählen)** ein vollständiges UTC-Jahr aus einer CSV für Bozen wählen. Das separate Stundenmodell rechnet beide Varianten auch für Schaltjahre. Windows und Linux unterstützen dafür `--kh-weather-year JAHR CSV`. Die ProCasaClima-Station der Jahresbilanz bleibt unabhängig wählbar.
 - **[ICC nach Produkt](Buildingphysics-Rust/KlimaHaus.md#icc-nach-produkt)** zeigt, welche Schichten und Öffnungen den Nature-Wert bestimmen. Herstellung und Ersatz sind getrennt ausgewiesen. PDF und CSV führen die Ergebnisse bis zur Mengenliste zurück. Die App prüft die Rechnung aus den Materialmengen gegen die Nature-Felder von ProCasaClima 1.3.7.
 
 - **[IMPORTA mit Originalabgleich](Buildingphysics-Rust/KlimaHaus.md#ergebnis-von-importa-lesen)** zeigt unter Windows, ob die Klimastation neu geladen wurde. Die App listet leere Ergebnisse und Excel-Fehler getrennt auf. **Gespeicherten Import prüfen** vergleicht die drei Dateien nach dem Speichern in Excel. Ändert sich die Klimareihe beim Ergänzen von Texten, versucht die App auch in diesem Fall, die eigenen Ergänzungen zurückzunehmen.

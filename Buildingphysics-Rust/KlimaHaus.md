@@ -44,6 +44,31 @@ Für eine neue lokale Kopie kann man die Bauteilstudie mit einem der fünf Schal
 
 Die Jahresbilanz in **Statik** verwendet den gewählten Klimastandort in der lokal lizenzierten ProCasaClima-Vorlage. Das separate Stundenmodell verteilt vier Personen rechnerisch gleichmäßig auf neun Zonen. Das mitgelieferte Wetter enthält nur einen Tag. Liegt im geöffneten Beispiel für Bozen ein bestätigtes vollständiges UTC-Wetterjahr vor, bietet der Dialog dessen Übernahme an. Die Auswahl lässt sich vor dem Projektwechsel abwählen. Die App prüft die lückenlose Stundenfolge vom 1. Januar um 01 Uhr bis zum folgenden 1. Januar um 00 Uhr, einschließlich Schaltjahren. Aus dem offenen Projekt übernimmt sie dabei nur das Wetter. Ein anderer Standort oder ein unterjähriger Datensatz ist als Quelle ausgeschlossen.
 
+### Wetterjahr für das Stundenmodell wählen
+
+Unter **Öffnen → KlimaHaus-Beispiele → Wetterjahr** eine lokale CSV für Bozen eintragen und **CSV prüfen** wählen. Windows bietet zusätzlich die Dateiauswahl an. Die App listet vollständige Kalenderjahre auf. Ein Klick auf das Jahr führt zur vorherigen Auswahl zurück. Dort steht bei **Separate Stundenrechnung**, aus welchem Jahr und welcher Quelle die Daten stammen. Die erste Auswahl lädt noch kein Beispiel. Erst mit dem Klick auf eine Studie entstehen die beiden neuen Varianten.
+
+* Die Datei verwendet das Format von [Bozen-24h.csv](fixtures/Bozen-24h.csv) mit Komma als Feldtrenner und Dezimalpunkt. Pflichtfelder sind `time_utc`, `temperature_c`, `rh_pct`, `rain_mm`, `wind_ms` und `wind_from_deg`. Für die solaren Gewinne zusätzlich `ghi_wm2`, `dni_wm2` und `dhi_wm2` gemeinsam angeben.
+* Jede Zeile benennt das Ende einer Stunde in UTC. Für 2024 reicht die Folge von `2024-01-01T01:00:00Z` bis einschließlich `2025-01-01T00:00:00Z`. Das ergibt 8.784 Stunden. Ein gewöhnliches Jahr hat 8.760 Stunden. Zusätzliche Stunden vor und nach einem Jahr sind erlaubt. Lücken, doppelte Stunden oder ungültige Messwerte machen die Serie unbrauchbar.
+* Die CSV enthält keinen Ortsnachweis. Prüfe selbst, ob der Datensatz für Bozen geeignet ist. Die Kopie enthält die gewählten Stunden, den Dateinamen und die SHA-256-Prüfsumme der ausgewählten, einheitlich ausgegebenen CSV-Zeilen einschließlich Kopfzeile. Der vollständige Pfad bleibt lokal.
+* Ein abgewähltes Jahr führt zum mitgelieferten Tag. Für ein bereits geöffnetes, passendes Beispiel kann man zum ursprünglich zugeordneten Wetterjahr zurückkehren. Die Stunden der ProCasaClima-Station werden separat in **Planungsstudien** gewählt.
+
+Die Option `--kh-weather-year JAHR CSV` gilt für genau ein KlimaHaus-Beispiel und wirkt auf beide Varianten. Folgende Aufrufe erzeugen den Entwurf mit Sonnenschutz. Die eigene Datei `Bozen.csv` muss das gewählte Jahr enthalten.
+
+```powershell
+.\KIONOV-buildingphysics.exe Beispiel\Bauteile.kionovbp --kh-design-example --kh-weather-year 2024 .\Bozen.csv --save .\Entwurf-2024.kionovbp --de
+```
+
+```sh
+sh Linux/Start.sh Beispiel/Bauteile.kionovbp --kh-design-example --kh-weather-year 2024 ./Bozen.csv --save ./Entwurf-2024.kionovbp --it
+```
+
+Für den [offiziellen Stationsdatensatz](#stundenklima-aus-procasaclima-verwenden) beim Speichern zusätzlich `--kh-station-hours` angeben. Die ProCasaClima-Station verwendet weiterhin ihre eigenen 8.760 Stunden, auch wenn das lokale Wetterjahr den 29. Februar enthält.
+
+Der [Offline-Test](tests/check_klimahaus_hourly_year.py) erzeugt seine eigene synthetische Serie. Er prüft beide Jahreslängen, die Februarstunden und die unveränderten statischen Eingaben. Ungültige Kombinationen dürfen keine Zieldatei hinterlassen. Mit `--generator` prüft er zusätzlich das kompilierte Beispiel `klimahaus_jahr` und die Prüfsumme der ausgegebenen CSV.
+
+### Annahmen für Nature und R
+
 In Nature und R ist A als öffentliches Gebäude und B als privat angesetzt. Die PV-Anlagen haben 3,00 bzw. 4,40 kWp. Die Geräte im separaten Lüftungsbeispiel stammen aus der [Geräteliste vom 05.11.2026](https://www.klimahaus.it/de/liste-wohnraumlueftungsgeraete--10-1179.html). Beim ersten Aufruf die lokale Datei wählen oder ihren Pfad eingeben. Die App prüft vor der Speicherung die SHA-256-Prüfsumme und verwendet ausschließlich die geprüften Zeilen 33 und 34 mit jeweils dem zweiten Betriebspunkt. Die Makros werden nicht ausgeführt. Die Prüfpunkte sind für eine andere Listenausgabe neu zuzuordnen.
 
 | Lüftung | A | B |
@@ -1864,8 +1889,10 @@ Unter Linux prüfen `--planning --planning-residential --planning-nature` gemein
 
 Immer neue Ausgabeziele verwenden. Der erste Aufruf erzeugt das synthetische Haus. Den zweiten Aufruf für abweichende Fachprüfungen in einer eigenen Kopie verwenden. Der dritte Aufruf exportiert die ursprünglichen Varianten mit den zugehörigen XLSM-Dateien. Die beiden Pfade in `$a` und `$b` vorher aus den jeweiligen Launcher-Projekten übernehmen.
 
+Das folgende Beispiel nutzt eine eigene stündliche [Wetterdatei für Bozen](#wetterjahr-für-das-stundenmodell-wählen). Ersetze den Pfad und das Jahr gemeinsam. Für die historische Gegenprobe mit 2022 kann der Zusatz `--kh-weather-year 2024 ./Bozen.csv` entfallen, wenn die lokale Bozner Zeitreihe in `Beispiel/Details12/Bozen.kionovbp` vorhanden ist. Diese Zeitreihe gehört nicht zum öffentlichen Download.
+
 ```powershell
-cargo run --release --example klimahaus_jahr -- ./Jahr
+cargo run --release --example klimahaus_jahr -- ./Jahr --kh-weather-year 2024 ./Bozen.csv
 $bp = "./KIONOV-buildingphysics.exe"
 $projekt = "./Jahr/Haus-am-Hof.kionovbp"
 & $bp $projekt --kh-settings Beispiel/KlimaHaus-Prueffaelle.json --save ./Fachtest.kionovbp

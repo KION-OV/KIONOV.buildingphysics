@@ -8,6 +8,7 @@ use chrono::{DateTime, Datelike, Duration, Timelike, Utc};
 use glam::DVec3;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+mod year;
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 pub struct Hour {

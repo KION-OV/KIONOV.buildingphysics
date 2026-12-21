@@ -3,6 +3,8 @@
 #[cfg(test)]
 mod roundtrip;
 #[cfg(test)]
+mod annual_weather;
+#[cfg(test)]
 mod contributions;
 #[cfg(test)]
 mod station;

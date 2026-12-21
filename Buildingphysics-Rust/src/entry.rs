@@ -174,6 +174,7 @@ pub fn start() -> Result<()> {
     let mut kh_back = None;
     let mut kh_template = None;
     let mut station_hours = false;
+    let mut hourly_year = None;
     let mut kh_import_check = None;
     let mut kh_export_check = None;
     let mut kh_photos=vec![];
@@ -282,6 +283,11 @@ pub fn start() -> Result<()> {
             }
             Some("--kh-template") => kh_template = Some(next()?),
             Some("--kh-station-hours") if !station_hours => station_hours = true,
+            Some("--kh-weather-year") if hourly_year.is_none() => {
+                let year = next()?.to_str().context("Jahr / Anno")?.parse::<i32>()
+                    .context("--kh-weather-year YYYY CSV")?;
+                hourly_year = Some((year, next()?));
+            }
             Some("--kh-pvgis") => {
                 let name = next()?.into_os_string().into_string().map_err(|_| anyhow::anyhow!("Variante"))?;
                 ensure!(kh_pvgis.insert(name,next()?).is_none(),"--kh-pvgis");
@@ -377,6 +383,8 @@ pub fn start() -> Result<()> {
         }
     }
     let detached = house.is_some();
+    ensure!(detached || hourly_year.is_none(),
+        "--kh-weather-year · KlimaHaus-Beispiel wählen / Scegliere un esempio CasaClima");
     ensure!(!station_hours || (path.is_some() && (kh_static.is_some() || save.is_some())
         && kh_work.is_none() && kh_back.is_none() && kh_import_check.is_none()
         && kh_export_check.is_none() && screen.is_none()),
@@ -495,7 +503,11 @@ pub fn start() -> Result<()> {
         ensure!(path.is_none()&&!bz,"Beispiel ohne Projektpfad / Esempio senza percorso");
         if balcony==3 {crate::engine::joint_hygro::installation_example()?} else if balcony==2 {crate::engine::joint_hygro::complete_example()?} else {crate::engine::joint_hygro::example(balcony==1)?}
     } else if let (Some(demo), Some(file)) = (house, &path) {
-        demo.from_study(Study::from_envelope(&crate::store::read(file, 512)?)?)?
+        let input = Study::from_envelope(&crate::store::read(file, 512)?)?;
+        let weather = hourly_year
+            .map(|(year, csv)| crate::weather::Weather::read_csv(&csv)?.select_year(year))
+            .transpose()?;
+        demo.from_study_with_weather(input, weather)?
     } else if let Some(file) = &path {
         Study::open(file)?
     } else {
