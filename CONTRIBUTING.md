@@ -1,5 +1,11 @@
 # An KIONOV.buildingphysics mitarbeiten
 
+## Öffentlicher Quellstand
+
+Die Entwicklung läuft in [KION-OV/KIONOV.buildingphysics](https://github.com/KION-OV/KIONOV.buildingphysics). Neue Zweige gehen von dessen aktuellem `main` aus. Für die gemeinsame 3D-Ansicht gilt die im Repository festgehaltene Version von [KIONOV.ansicht3d](https://github.com/KION-OV/ansicht3d). Änderungen am allgemeinen 3D-Kern bitte dort einreichen. So bleibt jede Anwendung eigenständig baubar.
+
+Wer direkt mit Schreibzugriff am Hauptrepository arbeitet, kann nach dem Push im Projektstamm `node Buildingphysics-Rust/tests/GitHub-Stand.cjs` ausführen. Die Prüfung benötigt Git, Node.js und die angemeldete GitHub CLI. Sie vergleicht Lese- und Schreibziel von `origin`, Sichtbarkeit, alle lokalen Zweigspitzen, Arbeitsbaum und Stash mit dem erwarteten Stand. Sie lädt keine Dateien hoch. Für Beiträge aus einem Fork genügt der normale Pull Request.
+
 Ein guter erster Beitrag ist ein reproduzierbarer Prüffall. Wenn sich zwei Rechenwege unterscheiden, beschreibe den Eingabestand, die Einheit, den erwarteten Wert und die fachlich begründete Toleranz. Bei Änderungen an der Oberfläche sind die Schritte vom Start der App bis zur betroffenen Ansicht hilfreich.
 
 ## Arbeitsumgebung

@@ -1,6 +1,6 @@
 # ENE-03 · Anschlüsse und Wärmebrücken
 
-Entwicklungsstand vom 13. Dezember 2026 mit [zugehörigem Plan-Branch](https://github.com/KION-OV/plan/tree/feature/ene-03-bauteilanschluesse). Keine fachliche Freigabe. Die mitgelieferten Berichte aus Alpha 6 dokumentieren den vorherigen Stand.
+Entwicklungsstand vom 13. Dezember 2026 mit [der zugehörigen PLAN-Analyse](https://github.com/KION-OV/KIONOV.plan/blob/main/Plan-Rust/src/analyse/ENE-03.md). Keine fachliche Freigabe. Die mitgelieferten Berichte aus Alpha 6 dokumentieren den vorherigen Stand.
 
 ## Einstieg
 
