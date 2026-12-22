@@ -1,5 +1,7 @@
 # KIONOV.buildingphysics
 
+[PLAN-Original und Berechnungsmodell in 3D vergleichen](Ansicht3D.md)
+
 [Downloads und Prüfsummen](../README.md#fertige-downloads) · [Lizenzen](../THIRD_PARTY_NOTICES.md) · [Mitentwickeln](../CONTRIBUTING.md) · [Italiano](Leggimi.md)
 
 Die folgenden Starter setzen eine gebaute Anwendung voraus. Die öffentlichen Pakete enthalten die Desktop-App, den eingebetteten Solver und die Beispiele. Für native Projekte von KIONOV.plan sind separate Programme nötig. Für die offizielle Übergabe benötigst du ProCasaClima und Excel unter Windows.
@@ -60,6 +62,10 @@ Lokale Rust-Anwendung für Bauphysik · **0.6.0-alpha.12** · Deutsch und Italie
 [Prüfbericht zu Oberfläche und Rechenverfahren](Abnahme-Alpha2.md)
 
 ## Windows und Linux
+
+Das Windows-Programm enthält das K mit blauem Thermometer als Ressource in 18 Größen aus `assets/Icon.ico`. Beide Fensterpfade verwenden die transparente 512-Pixel-Datei `assets/Icon.png`. Nach dem Build prüft `python tests/check_windows_icon.py KIONOV-buildingphysics.exe` die eingebetteten Bilder über den Windows-Ressourcenlader.
+
+Im entpackten Windows-Ordner erstellt `.\Verknuepfungen.ps1` in PowerShell die Einträge auf Desktop und im Startmenü für den aktuellen Benutzer. Mit `-Shortcut` lässt sich gezielt eine bestehende Projektverknüpfung zur selben EXE aktualisieren. Die Argumente bleiben erhalten.
 
 | System | Start | Download |
 | --- | --- | --- |

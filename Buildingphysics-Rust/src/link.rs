@@ -5,6 +5,9 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Link {
+    /// Nur für den gerade geprüften lokalen Stand. Keine zweite Geometrie in der Studiendatei.
+    #[serde(skip)]
+    pub(crate) ansicht: Option<raum::Original>,
     pub path: PathBuf,
     pub base: Project,
     pub revision: u64,
@@ -42,20 +45,25 @@ pub fn metadata(p: &Path) -> Option<(u64, std::time::SystemTime)> {
     let a = p.metadata().ok()?;
     Some((a.len(), a.modified().ok()?))
 }
-fn load(p: &Path) -> Result<(Project, u64)> {
+pub(crate) mod raum;
+fn load(p: &Path) -> Result<(Project, u64, Option<raum::Original>)> {
     local(p)?;
     ensure!(p.is_file(), "Plan fehlt / Piano assente");
     if exchange(p) {
-        return parse(&store::read(p, 256)?);
+        let (projekt, revision) = parse(&store::read(p, 256)?)?;
+        return Ok((projekt, revision, None));
     }
-    let ((bytes, projection), _) = checked_project(p, project_details)?;
+    let (((bytes, projection), ansicht), _) = checked_project(p, |tx, data, json, hash| {
+        let ansicht = raum::lesen(tx, &data, &json)?;
+        Ok((project_details(tx, data, json, hash)?, ansicht))
+    })?;
     let (mut project, revision) = parse(&bytes)?;
     if let Some(data) = projection {
         for case in &mut project.cases {
             case.model.cad_source = Some(data.clone());
         }
     }
-    Ok((project, revision))
+    Ok((project, revision, Some(ansicht)))
 }
 
 fn snapshot(p: &Path) -> Result<Vec<u8>> {
@@ -236,13 +244,14 @@ impl Study {
     pub fn from_cad(path: &Path) -> Result<Self> {
         let path = std::path::absolute(path)?;
         let stamp = metadata(&path);
-        let (p, revision) = load(&path)?;
+        let (p, revision, ansicht) = load(&path)?;
         ensure!(
             stamp == metadata(&path),
             "Plan wurde geändert / Piano modificato"
         );
         let mut study = Self::new(p.clone());
         study.link = Some(Link {
+            ansicht,
             path,
             revision,
             base: p,
@@ -271,16 +280,21 @@ impl Study {
         let path = link.path.clone();
         let stamp = metadata(&path);
         let applied = (|| {
-            let (new, revision) = load(&path)?;
+            let (new, revision, ansicht) = load(&path)?;
             ensure!(
                 metadata(&path) == stamp,
                 "Plan erneut geändert / Piano modificato"
             );
-            self.apply_plan(new, revision)
+            let geaendert = self.apply_plan(new, revision)?;
+            if let Some(l) = &mut self.link {
+                l.ansicht = ansicht;
+            }
+            Ok(geaendert)
         })();
         if let Some(l) = &mut self.link {
             l.stamp = stamp;
             l.issue = applied.as_ref().err().map(|e| format!("{e:#}"));
+            if applied.is_err() { l.ansicht = None; }
         }
         applied
     }

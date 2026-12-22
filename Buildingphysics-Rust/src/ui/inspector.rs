@@ -88,7 +88,7 @@ fn zone_select(app: &mut App, ui: &mut Ui) {
         .model
         .zones
         .iter()
-        .map(|z| format!("{} · {}", floor(l, z.floor), z.name))
+        .map(|z| format!("{} · {}", floor(l, &app.study.case().model.shell, z.floor), z.name))
         .collect::<Vec<_>>();
     if select(
         ui,
@@ -553,7 +553,7 @@ impl App {
         let wall = if let Pick::Wall(k) = current { k } else { wall };
         let wcode = format!("W-{wall:02}");
         let room = zone.name.clone();
-        let top = format!("{} · {}", floor(l, zone.floor), wcode);
+        let top = format!("{} · {}", floor(l, &m.shell, zone.floor), wcode);
         tag(ui, &top);
         let title = match current {
             Pick::Opening(id) => {
@@ -724,7 +724,7 @@ impl App {
                 ui,
                 "floors",
                 "",
-                &floors.iter().map(|i| floor(l, *i)).collect::<Vec<_>>(),
+                &floors.iter().map(|i| floor(l, &m.shell, *i)).collect::<Vec<_>>(),
                 &mut k,
             ) {
                 let idx = m.zones.iter().position(|a| a.floor == floors[k]).unwrap();

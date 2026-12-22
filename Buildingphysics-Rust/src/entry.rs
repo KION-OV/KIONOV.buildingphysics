@@ -59,6 +59,7 @@ fn native(
     probe: Option<PathBuf>,
     software: bool,
     view: Option<ReturnView>,
+    bildgroesse: Option<[f32; 2]>,
 ) -> Result<()> {
     #[cfg(target_os = "windows")]
     if software {
@@ -74,8 +75,11 @@ fn native(
         width: image.width() as u32,
         height: image.height() as u32,
     };
-    let width = if probe.is_some() { 1280. } else { 1440. };
-    let height = if probe.is_some() { 760. } else { 900. };
+    let [width, height] = bildgroesse.unwrap_or(if probe.is_some() {
+        [1280., 760.]
+    } else {
+        [1440., 900.]
+    });
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([width, height])
@@ -92,9 +96,10 @@ fn native(
         ..Default::default()
     };
     let target = probe.clone();
-    eframe::run_native(
+    ansicht3d::nativ::starten(
         "KIONOV.buildingphysics",
         opts,
+        software || std::env::args_os().any(|a| a == "--cpu"),
         Box::new(move |cc| {
             let mut app = App::for_start(&cc.egui_ctx, study, file, view);
             if probe.is_some() {
@@ -121,7 +126,9 @@ fn native(
     probe: Option<PathBuf>,
     _software: bool,
     view: Option<ReturnView>,
+    bildgroesse: Option<[f32; 2]>,
 ) -> Result<()> {
+    let _ = bildgroesse;
     #[cfg(target_os = "linux")]
     {
         crate::linux_window::run(study, file, probe, view)
@@ -139,6 +146,9 @@ pub fn failure(message: &str) {
     eprintln!("{message}");
 }
 pub fn start() -> Result<()> {
+    if std::env::args_os().any(|a| a == "--plan-3d") && std::env::args_os().any(|a| a == "--check") {
+        return crate::link::raum::abgleich();
+    }
  if std::env::args_os().nth(1).is_some_and(|s|s=="--expertise-check"||s=="--expertise-build"||s=="--expertise-collect"||s=="--expertise-export"){return crate::expertise::batch()}
     if let Some(flag) = std::env::args_os().nth(1)
         && let Some(mode)=roundtrip::Mode::from_flag(&flag) {
@@ -156,6 +166,8 @@ pub fn start() -> Result<()> {
     }
     let mut path = None;
     let mut screen = None;
+    let mut bildgroesse = None;
+    let plan_3d = std::env::args_os().any(|a| a == "--plan-3d");
     let mut software = false;
     let mut language = None;
     let mut batch = None;
@@ -343,7 +355,16 @@ pub fn start() -> Result<()> {
                 ensure!(!dir.exists(), "Neuen Testordner wählen / Nuova cartella");
                 return probe::run(&dir, a == "--probe-solver");
             }
-            Some("--native-probe") => {
+            Some("--size") if plan_3d => {
+                let wert = next()?;
+                let (w,h) = wert.to_str().and_then(|v| v.split_once('x')).context("--size 1280x720")?;
+                let (w,h) = (w.parse::<u32>()?, h.parse::<u32>()?);
+                ensure!(bildgroesse.is_none() && (660..=4096).contains(&w)
+                    && (540..=4096).contains(&h), "--size 1280x720");
+                bildgroesse = Some([w as f32, h as f32]);
+            }
+            Some("--native-probe" | "--capture") if a == "--native-probe" || plan_3d => {
+                ensure!(screen.is_none(), "Nur eine Aufnahme / Una sola immagine");
                 let png = next()?;
                 ensure!(!png.exists(), "Datei vorhanden / File esistente");
                 if let Some(d) = png.parent().filter(|d| !d.as_os_str().is_empty()) {
@@ -352,6 +373,7 @@ pub fn start() -> Result<()> {
                 screen = Some(png)
             }
             Some("--expertise" | "--components" | "--junctions" | "--moisture" | "--glaser" | "--klimahaus") => {}
+            Some("--plan-3d" | "--cpu") => {}
             Some("--software") => software = true,
             Some("--plan-bz") => bz = true,
             Some("--it") => language = Some(Lang::It),
@@ -484,7 +506,12 @@ pub fn start() -> Result<()> {
         return Ok(());
     }
     if bz {
-        #[cfg(feature = "native")]
+        #[cfg(not(target_os = "windows"))]
+        ensure!(
+            path.is_some(),
+            "Bitte hinter --plan-bz den Pfad zur .kplan- oder .bp-plan.json-Datei angeben. / Dopo --plan-bz indicare il percorso del file .kplan o .bp-plan.json."
+        );
+        #[cfg(all(feature = "native", target_os = "windows"))]
         if path.is_none() {
             path = rfd::FileDialog::new()
                 .set_title("KIONOV.plan · Analyse / Analisi")
@@ -718,7 +745,7 @@ pub fn start() -> Result<()> {
             && p.extension()
                 .is_some_and(|s| s.eq_ignore_ascii_case("kionovbp"))
     });
-    native(s, path, screen, software, None)
+    native(s, path, screen, software, None, bildgroesse)
 }
 pub fn launch() -> std::process::ExitCode {
     std::panic::set_hook(Box::new(|err| failure(&err.to_string())));

@@ -2,8 +2,13 @@
 //! Its own lock file keeps the solver independent of GUI dependency changes.
 use std::{env, fs, path::PathBuf, process::Command};
 
+mod windows_icon;
+
 fn main() {
     let dir = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    if env::var("CARGO_CFG_TARGET_OS").unwrap() == "windows" {
+        windows_icon::embed(&dir);
+    }
     let target = env::var("TARGET").unwrap();
     // A second Cargo build below OUT_DIR can exceed the MinGW path limit,
     // including for native Windows builds. Keep its artifacts in a sibling

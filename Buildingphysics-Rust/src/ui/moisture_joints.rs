@@ -297,7 +297,7 @@ impl App {
             pair(
                 ui,
                 l.t("Geschoss", "Piano"),
-                super::pages::floor(l, q.line.floor),
+                super::pages::floor(l, &c.model.shell, q.line.floor),
             );
             pair(ui, l.t("Länge", "Lunghezza"), n(l, q.line.metres, 2, "m"));
             if !q.bearings.is_empty() {

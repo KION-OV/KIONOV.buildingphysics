@@ -13,11 +13,22 @@ pub(super) fn n(l: Lang, q: f64, d: usize, u: &str) -> String {
 pub(super) fn opt(l: Lang, q: Option<f64>, d: usize, u: &str) -> String {
     q.map(|v| n(l, v, d, u)).unwrap_or_else(|| "–".into())
 }
-pub(super) fn floor(l: Lang, i: usize) -> String {
-    match i {
-        0 => l.t("Erdgeschoss", "Piano terra").into(),
-        1 => l.t("Obergeschoss", "Primo piano").into(),
-        _ => format!("{} {i}", l.t("Geschoss", "Piano")),
+pub(super) fn floor(l: Lang, shell: &crate::library::joints::Shell, i: usize) -> String {
+    let g = shell.ground;
+    let (standard, name) = match i.cmp(&g) {
+        std::cmp::Ordering::Less => (
+            format!("{}. UG", g - i),
+            format!("{} {}", l.t("Untergeschoss", "Interrato"), g - i),
+        ),
+        std::cmp::Ordering::Equal => ("EG".to_owned(), l.t("Erdgeschoss", "Piano terra").to_owned()),
+        std::cmp::Ordering::Greater => (
+            format!("{}. OG", i - g),
+            format!("{} {}", l.t("Obergeschoss", "Piano"), i - g),
+        ),
+    };
+    match shell.levels.get(i).map(|v| v.name.trim()) {
+        Some(label) if !label.is_empty() && label != standard => label.to_owned(),
+        _ => name,
     }
 }
 pub(super) fn band(ui: &Ui, r: &mut Rect, id: &str, labels: &[&str], idx: &mut usize) {
@@ -334,7 +345,7 @@ impl App {
     fn building_view(&mut self, ui: &mut Ui, r: Rect) {
         let l = self.lang();
         let draw = r.with_max_y(r.bottom() - 59.);
-        if let Some(pick) = building::draw(ui, draw, &self.study, &mut self.view) {
+        if let Some(pick) = building::modell(ui, draw, &self.study, &mut self.view) {
             self.view.choose(&mut self.study, pick)
         }
         let bottom = r.bottom() - 42.;
@@ -391,7 +402,7 @@ impl App {
                     l.t("Fenster", "finestre")
                 )
             } else {
-                floor(l, self.view.floor)
+                floor(l, &m.shell, self.view.floor)
             };
             let x = tab.right() + 14.;
             if space > 192. {
@@ -667,7 +678,7 @@ impl App {
             .map(|z| {
                 vec![
                     z.name.clone(),
-                    floor(l, z.floor),
+                    floor(l, &self.study.case().model.shell, z.floor),
                     n(l, z.area, 2, "m²"),
                     n(l, z.height, 2, "m"),
                     n(l, z.volume, 1, "m³"),

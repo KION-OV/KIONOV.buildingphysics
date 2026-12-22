@@ -111,6 +111,30 @@ pub fn png(bytes: &[u8]) -> ColorImage {
         _ => unreachable!(),
     }
 }
+/// Beim Start kann egui zunächst nur 2048 Pixel melden. Die Bilddatei
+/// und das Seitenverhältnis bleiben erhalten. Nur die Textur wird angepasst.
+pub(super) fn fensterbild(c: &Context, bytes: &[u8]) -> ColorImage {
+    let bild = png(bytes);
+    let limit = c.input(|i| i.max_texture_side).max(1);
+    let [w, h] = bild.size;
+    let seite = w.max(h);
+    if seite <= limit {
+        return bild;
+    }
+    let mass = |n: usize| ((n * limit + seite / 2) / seite).max(1) as u32;
+    let rgba = bild.pixels.iter().flat_map(|p| p.to_array()).collect();
+    let daten = image::RgbaImage::from_raw(w as u32, h as u32, rgba).expect("RGBA");
+    let klein = image::imageops::resize(
+        &daten,
+        mass(w),
+        mass(h),
+        image::imageops::FilterType::Triangle,
+    );
+    ColorImage::from_rgba_premultiplied(
+        [klein.width() as usize, klein.height() as usize],
+        klein.as_raw(),
+    )
+}
 pub fn stroke(p: &Painter, a: Pos2, b: Pos2, w: f32, col: Color32) {
     p.line_segment([a, b], Stroke::new(w, col));
 }

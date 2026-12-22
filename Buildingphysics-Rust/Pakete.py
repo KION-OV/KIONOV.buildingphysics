@@ -55,7 +55,7 @@ def manual(windows, italian):
     if italian:
         start = (
             "Estrai l’intera cartella su un disco locale. Apri **Avvia-IT.cmd**. "
-            "In caso di problemi con OpenGL usa **Grafik-ohne-OpenGL.cmd** e seleziona IT."
+            "In caso di problemi con OpenGL usa **Grafik-ohne-OpenGL.cmd** e seleziona IT. Per aggiungere i collegamenti al desktop e al menu Start esegui `.\\Verknuepfungen.ps1` in PowerShell."
             if windows else
             "Estrai la cartella su un disco locale. Esegui `sh Start.sh --it` in una sessione X11 o Xwayland. "
             "Per aprire direttamente l’esempio con i risultati usa `sh Esempio.sh`."
@@ -90,7 +90,7 @@ Apri **Igrotermia.cmd** o **sh Igrotermia.sh** e scegli «Avvia simulazione». I
 """.encode()
     start = (
         "Den gesamten Ordner lokal entpacken. **KIONOV-buildingphysics.exe** öffnet die App. "
-        "**Beispiel-Start.cmd** öffnet das vorbereitete Projekt. Bei Problemen mit OpenGL **Grafik-ohne-OpenGL.cmd** wählen."
+        "**Beispiel-Start.cmd** öffnet das vorbereitete Projekt. Bei Problemen mit OpenGL **Grafik-ohne-OpenGL.cmd** wählen. In PowerShell legt `.\\Verknuepfungen.ps1` die Einträge auf dem Desktop und im Startmenü an."
         if windows else
         "Den Ordner lokal entpacken und in einer X11- oder Xwayland-Sitzung `sh Start.sh` ausführen. "
         "Mit `sh Beispiel.sh` öffnet sich das vorbereitete Projekt. Die portable Ausgabe zeichnet auf der CPU."
@@ -194,7 +194,7 @@ def files_for(windows, *, public=False):
         files["Bibliothek/"+item]=(ROOT.parent/"Bibliothek"/item).read_bytes()
     files.update({"README.md": manual(windows, False), "Leggimi.md": manual(windows, True)})
     if windows:
-        for path in ("KlimaHaus.cmd", "KlimaHaus.ps1", "KlimaHaus-Excel.ps1", "KlimaHaus-Statik.ps1", "KlimaHaus-Projekt.ps1", "Bauteile.cmd","Elementi.cmd","Anschluesse.cmd","Nodi.cmd","Hygrothermik.cmd","Igrotermia.cmd","Anschlussfeuchte.cmd","Umidita-nodi.cmd","Fenster-Sockel.cmd","Finestre-Basamento.cmd","Balkon.cmd","Balcone.cmd","Alle-Anschluesse.cmd","Tutti-nodi.cmd","Einbaudetails.cmd","Dettagli-posa.cmd", "KIONOV-buildingphysics.exe", "Beispiel-Start.cmd", "Plan-Suedtirol.cmd", "Grafik-ohne-OpenGL.cmd", "Avvia-IT.cmd"):
+        for path in ("Verknuepfungen.ps1", "KlimaHaus.cmd", "KlimaHaus.ps1", "KlimaHaus-Excel.ps1", "KlimaHaus-Statik.ps1", "KlimaHaus-Projekt.ps1", "Bauteile.cmd","Elementi.cmd","Anschluesse.cmd","Nodi.cmd","Hygrothermik.cmd","Igrotermia.cmd","Anschlussfeuchte.cmd","Umidita-nodi.cmd","Fenster-Sockel.cmd","Finestre-Basamento.cmd","Balkon.cmd","Balcone.cmd","Alle-Anschluesse.cmd","Tutti-nodi.cmd","Einbaudetails.cmd","Dettagli-posa.cmd", "KIONOV-buildingphysics.exe", "Beispiel-Start.cmd", "Plan-Suedtirol.cmd", "Grafik-ohne-OpenGL.cmd", "Avvia-IT.cmd"):
             files[path] = read(path)
         if not public:
             for path in ("Plan-und-Bauphysik.cmd", "Beispiel/Plan/Bauteile.kplan", "KIONOV-PlanReader.exe"):

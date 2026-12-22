@@ -14,6 +14,7 @@ use winit::{
     dpi::LogicalSize,
     event::WindowEvent,
     event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
+    platform::windows::WindowAttributesExtWindows,
     raw_window_handle::{HasWindowHandle, RawWindowHandle},
     window::{Icon, Window, WindowId},
 };
@@ -91,6 +92,7 @@ impl Presenter {
             (1440., 900.)
         };
         let attrs = Window::default_attributes()
+            .with_taskbar_icon(Some(icon.clone()))
             .with_window_icon(Some(icon))
             .with_title("KIONOV.buildingphysics")
             .with_inner_size(LogicalSize::new(w, h))

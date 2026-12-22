@@ -255,12 +255,12 @@ impl App {
         let expertise = std::env::args_os().any(|a| a=="--expertise") || !study.dossiers.is_empty() && !std::env::args_os().any(|a|a.to_string_lossy().starts_with("--") && a!="--it" && a!="--de");
         let logo = ctx.load_texture(
             "KIONOV",
-            png(include_bytes!("../../assets/Logo.png")),
+            fensterbild(ctx, include_bytes!("../../assets/Logo.png")),
             TextureOptions::LINEAR,
         );
         let icon = ctx.load_texture(
             "Sign",
-            png(include_bytes!("../../assets/Icon.png")),
+            fensterbild(ctx, include_bytes!("../../assets/Icon.png")),
             TextureOptions::LINEAR,
         );
         let site_edit = study.project.site.clone();

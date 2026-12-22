@@ -12,7 +12,16 @@ pub enum Pick {
     Room(usize),
     Roof,
 }
+mod raum;
+pub(super) fn modell(ui:&mut Ui,r:Rect,s:&Study,view:&mut View)->Option<Pick>{
+    if view.tab==0 {
+        raum::zeichnen(ui,r,s,view)
+    }else{
+        draw(ui,r,s,view)
+    }
+}
 pub struct View {
+    raum: raum::Raum,
     pub yaw: f64,
     pub elevation: f64,
     pub zoom: f32,
@@ -23,6 +32,7 @@ pub struct View {
 impl View {
     pub fn new(s: &Study) -> Self {
         Self {
+            raum: raum::Raum::neu(s),
             yaw: 0.54,
             elevation: 0.43,
             zoom: 1.,
@@ -32,6 +42,7 @@ impl View {
         }
     }
     pub fn fit(&mut self) {
+        self.raum.fit();
         self.yaw = 0.54;
         self.elevation = 0.43;
         self.zoom = 1.

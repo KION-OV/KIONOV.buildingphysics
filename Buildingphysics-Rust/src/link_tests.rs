@@ -7,6 +7,7 @@ fn fixture() -> Study {
     let p = Project::from_plan(HOF.as_bytes()).unwrap();
     let mut s = Study::new(p.clone());
     s.link = Some(Link {
+        ansicht: None,
         path: "test.kplan".into(),
         base: p,
         revision: 1,

@@ -251,6 +251,7 @@ pub(super) fn open(args: impl Iterator<Item = OsString>, mode: Mode) -> Result<(
         command.capture,
         command.software,
         Some(command.view),
+        None,
     )
 }
 

@@ -1,5 +1,7 @@
 # KIONOV.buildingphysics
 
+[PLAN-Original und Berechnungsmodell in 3D vergleichen](Buildingphysics-Rust/Ansicht3D.md)
+
 **Bauphysik für Windows und Linux** · [Deutsch](Buildingphysics-Rust/README.md) · [Italiano](Buildingphysics-Rust/Leggimi.md) · [Releases](https://github.com/KION-OV/KIONOV.buildingphysics/releases) · [Mitentwickeln](CONTRIBUTING.md)
 
 Wie ändern sich Wärmeverluste, Feuchte und Energiebedarf, wenn ein Fenster anders eingebaut wird? Mit KIONOV.buildingphysics kannst du am selben Gebäude mehrere Entwürfe untersuchen. Ausgangsvariante A bleibt als Vergleich erhalten. In Variante B änderst du zum Beispiel den Wandaufbau, die Lage des Fensters oder die Anlagentechnik.

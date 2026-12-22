@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
-members = [".","Rechenblatt"]
+members = ["Rechenblatt"]
+exclude = ["module/ansicht3d"]
 default-members = ["."]
 
 [package]
@@ -14,9 +15,10 @@ default-run = "kionov-buildingphysics"
 
 [features]
 default = ["native"]
-native = ["dep:eframe", "dep:egui-winit", "dep:winit", "windows-sys/Win32_Graphics_Gdi"]
+native = ["ansicht3d/nativ", "dep:eframe", "dep:egui-winit", "dep:winit", "windows-sys/Win32_Graphics_Gdi"]
 
 [dependencies]
+ansicht3d = { package = "kionov-ansicht3d", path = "module/ansicht3d", version = "=0.2.1", features = ["plan"] }
 kionov-rechenblatt = {path = "Rechenblatt"}
 anyhow = "1"
 serde = {version = "1", features = ["derive"]}
