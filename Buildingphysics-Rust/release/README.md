@@ -88,6 +88,12 @@ python3 -B tests/paket_linux.py Pakete/KIONOV.buildingphysics-0.6.0-Linux-x86_64
 
 Die Tests entpacken die Archive in getrennte Verzeichnisse, prüfen die Dateien, rechnen Beispiele nach und kontrollieren den Solver. Öffne zusätzlich die App auf beiden Systemen. Prüfe den Sprachwechsel, die Hilfe und die KlimaHaus-Ansicht und vergleiche die Galerie mit den aktuellen Bildschirmaufnahmen.
 
+### Fenster unter Grat prüfen
+
+Für den optionalen Test auf dem Grat-Systemabbild braucht der Windows-Testrechner zusätzlich `pycdlib` und `Pillow`. Das Programm selbst benötigt diese Python-Pakete nicht. Mit `python -B tests/test_grat_frames.py` lassen sich die Bildprüfungen ohne laufende virtuelle Maschine testen.
+
+Bei `Linux/Offline-Test.py --grat` wartet der Test auf zwei aufeinanderfolgende Ansichten mit der Navigation und den Arbeitsflächenfarben aus [style.rs](../src/ui/style.rs). Danach liest er beide PNG-Dateien, prüft die Farbflächen und vergleicht die Pixel im Anwendungsfenster. Eine leere Ansicht, eine andere PNG-Komprimierung oder eine Bewegung in der Systemleiste genügt nicht für den Sprachnachweis. Kontrolliere die sichtbaren Beschriftungen in `Grat.png` und `Italiano.png` zusätzlich.
+
 ## 4. Quellarchiv und Prüfsummen erzeugen
 
 ```sh

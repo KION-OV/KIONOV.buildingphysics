@@ -1508,6 +1508,8 @@ def run(folder, win, grat=False, package=False, climate=False, package_dir=None,
     if compact_work:
         record["ntfs_compression"]=True
     if grat:
+        from grat_frames import compare_desktops
+
         record["grat_iso"] = image_sha
         record["grat_iso_name"] = image.name
         record["kind"] = "Read-only Grat userspace, headless Wayland, isolated Arch kernel"
@@ -2680,16 +2682,14 @@ modprobe virtio_console"""+script.split("modprobe virtio_console",1)[1]
     if grat:
         if digest(image)!=record["grat_iso"] or "BP-GRAT-DESKTOP-OK" not in body:
             raise RuntimeError("Missing or changed Grat test environment")
+        compare_desktops(out/"Grat.png", out/"Italiano.png")
         for label,png in [("grat","Grat.png"),("italiano","Italiano.png")]:
             proof=out/png
-            assert proof.stat().st_size>120000 and proof.read_bytes()[:8]==b"\x89PNG\r\n\x1a\n"
             if body.count("BP-GRAT-FRAME ") < (4 if package else 2):
                 raise RuntimeError("Rendered frame confirmation missing")
             record[png]=digest(proof)
             if "BP-GRAT-IMAGE bp."+label+" "+record[png] not in body:
                 raise RuntimeError("Different screenshot: "+png)
-        if record["Grat.png"]==record["Italiano.png"]:
-            raise RuntimeError("Screens are identical")
     if grat_return:
         check_grat_return(out,record,body)
     if planning_only:
@@ -2904,7 +2904,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("folder")
     parser.add_argument("windows")
-    parser.add_argument("--grat", action="store_true",help="Test against the verified local Grat system image, read-only")
+    parser.add_argument("--grat", action="store_true",help="Test against the verified local Grat system image, read-only (requires Pillow)")
     parser.add_argument("--package", action="store_true",help="Check both component starters and plan revisions inside an isolated Grat session")
     parser.add_argument("--package-dir", type=Path, help="Use Pakete.py --output from a separate build")
     parser.add_argument("--klimahaus",action="store_true",help="Render the portable Haus am Hof annual comparison")
