@@ -61,6 +61,12 @@ pub(super) fn poll<T>(ui: &Ui, job: &mut Option<Job<T>>) -> Option<Result<T, Str
     )
 }
 
+struct Export {
+    project: String,
+    dir: PathBuf,
+    manifest: Option<String>,
+}
+
 #[derive(Default)]
 pub(super) struct State {
     #[cfg(not(windows))]
@@ -95,9 +101,13 @@ pub(super) struct State {
     handover: handover::Handover,
     workbook: workbook::View,
     files: handover::ReturnFiles,
-    exporting: Option<Job<PathBuf>>,
+    exporting: Option<Job<Export>>,
+    checking_index: Option<Job<PathBuf>>,
+    reveal_export: bool,
+    #[cfg(test)]
+    opened_index: Option<PathBuf>,
     omit_references: bool,
-    last: Option<PathBuf>,
+    last: Option<Export>,
     export_error: Option<String>,
 }
 struct Answer {
@@ -273,13 +283,50 @@ impl App {
         if s.page == 37 && s.job.is_none() {
             return;
         }
-        if let Some(res) = poll(ui, &mut s.exporting) {
+        if let Some(res) = poll(ui, &mut s.checking_index) {
             match res {
-                Ok(dir) => {
-                    open_dir(&dir);
-                    s.last = Some(dir);
+                Ok(file)
+                    if s.exporting.is_none()
+                        && s.last.as_ref().is_some_and(|x| {
+                            Some(x.dir.as_path()) == file.parent()
+                                && x.project == store::fingerprint(&self.study.project)
+                        }) =>
+                {
+                    #[cfg(not(test))]
+                    {
+                        s.export_error = super::drawings::open_location(&file).err();
+                    }
+                    #[cfg(test)]
+                    {
+                        s.opened_index = Some(file);
+                    }
+                }
+                Ok(_) => {
+                    s.export_error = Some(
+                        self.study
+                            .lang
+                            .t(
+                                "Projekt seit der Ausgabe geändert. Projektmappe neu erstellen.",
+                                "Progetto modificato dopo l’esportazione. Ricreare il dossier.",
+                            )
+                            .into(),
+                    );
                 }
                 Err(e) => s.export_error = Some(e),
+            }
+        }
+        if let Some(res) = poll(ui, &mut s.exporting) {
+            match res {
+                Ok(export) => {
+                    #[cfg(not(test))]
+                    open_dir(&export.dir);
+                    s.reveal_export = true;
+                    s.last = Some(export);
+                }
+                Err(e) => {
+                    s.reveal_export = true;
+                    s.export_error = Some(e);
+                }
             }
         }
         let p = &self.study.project;
@@ -1279,6 +1326,62 @@ impl App {
         } else {
             text(ui, l.t("Berechnung läuft …", "Calcolo in corso …"));
         }
+        // Keep the result and file checks in reach on long inspectors.
+        if std::mem::take(&mut s.reveal_export) {
+            ui.scroll_to_cursor(Some(egui::Align::Min));
+        }
+        if let Some(e) = &s.export_error {
+            note(ui, e, true);
+        }
+        if let Some(export) = &s.last {
+            if let Some(digest) = &export.manifest {
+                if s.checking_index.is_some() {
+                    text(
+                        ui,
+                        l.t(
+                            "Projektmappe wird geprüft …",
+                            "Verifica del dossier in corso …",
+                        ),
+                    );
+                } else if s.exporting.is_none()
+                    && row(
+                        ui,
+                        "kh-137-index",
+                        "ClipboardList",
+                        l.t("Prüfstand öffnen", "Apri riepilogo"),
+                    )
+                {
+                    if export.project != store::fingerprint(&self.study.project) {
+                        s.export_error = Some(
+                            l.t(
+                                "Projekt seit der Ausgabe geändert. Projektmappe neu erstellen.",
+                                "Progetto modificato dopo l’esportazione. Ricreare il dossier.",
+                            )
+                            .into(),
+                        );
+                    } else {
+                        let path = export.dir.clone();
+                        let pin = digest.clone();
+                        s.export_error = None;
+                        match work(move || kh::dossier::checked_index(&path, &pin)) {
+                            Ok(task) => {
+                                s.checking_index = Some(task);
+                                ui.ctx().request_repaint();
+                            }
+                            Err(e) => s.export_error = Some(e),
+                        }
+                    }
+                }
+            }
+            if row(
+                ui,
+                "kh-137-dir",
+                "Folder",
+                l.t("Ausgabe öffnen", "Apri risultati"),
+            ) {
+                open_dir(&export.dir);
+            }
+        }
         if let Some(run) = &s.ready {
             let a = &run.result;
             let site_label = if input_page.is_some() {
@@ -1530,8 +1633,8 @@ impl App {
                 if let Some(path) = s
                     .last
                     .as_ref()
-                    .map(|dir| {
-                        dir.join("Belege")
+                    .map(|export| {
+                        export.dir.join("Belege")
                             .join(format!("V{:02}", self.study.selected + 1))
                             .join("Ansuchen")
                     })
@@ -1860,12 +1963,14 @@ impl App {
                             } else {
                                 sources.paths()?
                             };
-                            if dossier {
+                            let manifest = if dossier {
                                 kh::dossier::export(&study, &t, &dir, l, &refs)?;
+                                Some(kh::dossier::manifest_digest(&dir)?)
                             } else {
                                 kh::export_checked(&study, &t, &dir, l, &refs)?;
-                            }
-                            Ok(dir)
+                                None
+                            };
+                            Ok(Export { dir, manifest, project: store::fingerprint(&study.project) })
                         }) {
                             Ok(task) => {
                                 s.exporting = Some(task);
@@ -1877,19 +1982,7 @@ impl App {
                 } else {
                     text(ui, l.t("Export läuft …", "Esportazione in corso …"));
                 }
-                if let Some(e) = &s.export_error {
-                    note(ui, e, true);
-                }
-                if let Some(dir) = &s.last {
-                    if row(
-                        ui,
-                        "kh-137-dir",
-                        "Folder",
-                        l.t("Ausgabe öffnen", "Apri risultati"),
-                    ) {
-                        open_dir(dir);
-                    }
-                }
+
             }
         }
         if application {
@@ -1956,6 +2049,22 @@ fn open_dir(p: &std::path::Path) {
 
 #[cfg(test)]
 impl App {
+    pub(crate) fn test_dossier_dir(&self) -> Option<&std::path::Path> {
+        self.climate
+            .local
+            .last
+            .as_ref()
+            .map(|export| export.dir.as_path())
+    }
+
+    pub(crate) fn test_dossier_opened(&mut self) -> bool {
+        self.climate.local.opened_index.take().is_some()
+    }
+
+    pub(crate) fn test_dossier_error(&self) -> Option<&str> {
+        self.climate.local.export_error.as_deref()
+    }
+
     pub(crate) fn test_import_view(&mut self, path: PathBuf) -> anyhow::Result<()> {
         let state = &mut self.climate.local;
         let run = state.ready.as_ref().unwrap();

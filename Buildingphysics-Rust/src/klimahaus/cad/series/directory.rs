@@ -1,6 +1,7 @@
 //! Offline directory for the drawing set. All links point to files generated
 //! here. User-supplied names are displayed as text only.
 use super::*;
+use crate::klimahaus::offline::{esc, write_assets};
 use std::fmt::Write as _;
 
 const HEADER: &str = r#"<!doctype html>
@@ -39,29 +40,8 @@ section:first-of-type{break-before:auto}.scroll,section{overflow:visible}td,th{w
 <body id="top"><header><div><img src="Verzeichnis/Logo.png" alt="KIONOV">.buildingphysics</div></header>
 <main>"#;
 
-fn esc(s: &str) -> String {
-    s.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-}
-
 pub(super) fn render(root: &Path, label: &str, sheets: &[Sheet], l: Lang) -> Result<String> {
-    let dir = root.join("Verzeichnis");
-    fs::create_dir(&dir)?;
-    macro_rules! copy {
-        ($name:literal) => {
-            store::write(
-                &dir.join($name),
-                include_bytes!(concat!("../../../../assets/", $name)),
-            )?
-        };
-    }
-    copy!("Logo.png");
-    copy!("Inter-Regular.ttf");
-    copy!("Inter-Lizenz.txt");
-    copy!("Montserrat-SemiBold.ttf");
-    copy!("Montserrat-Lizenz.txt");
+    write_assets(root)?;
     let title = l.t("Planverzeichnis", "Elenco tavole");
     let mut html = HEADER
         .replace("LANG", l.t("de", "it"))

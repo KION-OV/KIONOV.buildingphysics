@@ -79,13 +79,14 @@ def assumptions(base, calc, study, verify_pdf):
     zones = table(base / "Methodenzonen.csv")
     header = table(base / "Methodenvergleich.csv")[0]
     keys = ["area", "volume", "people", "vent_heat", "vent_cool", "vent_max",
-            "person_hours", "internal"]
+            "person_hours", "internal", "bridges"]
     assert [r[1] for r in rows] == keys
     counts = [z for z in zones if z[3] == "1"]
     controls = calc["review"].get("production", {}).get("inputs", {})
     data = {k.split("!")[-1]: v for k, v in controls.items() if k.startswith("Objektdaten -")}
     static = [data.get("F10"), data.get("F12"), data.get("F13"),
-              calc["values"].get("hv_heat"), calc["values"].get("hv_cool"), None, None, None]
+              calc["values"].get("hv_heat"), calc["values"].get("hv_cool"), None, None, None,
+              calc["values"].get("bridges")]
     inactive = ", ".join(str(m["month"]) for m in calc.get("usage", {}).get("months", [])
                          if m["complete"] and (m["count"] == 0 or m["factor"] == 0))
     stamp = rows[0][-1]
@@ -99,11 +100,14 @@ def assumptions(base, calc, study, verify_pdf):
         assert int(row[7]) == len(counts) and int(row[8]) == len(zones)
         assert row[11] == ("year" if header[2] else "inputs") and row[12] == inactive
         assert row[13:] == [calc["input_sha256"], calc["model_sha256"], stamp]
+    bridge = rows[-1]
+    assert bridge[3:5] == ["W/K", "Qh · J15"]
     if verify_pdf:
         import fitz
         with fitz.open(base / "Berechnung.pdf") as book:
             pages = [p.get_text() for p in book if "Methodenansaetze.csv" in p.get_text()]
             assert len(pages) == 1 and "Methodenzonen.csv" in pages[0]
+            assert "Qh · J15" in pages[0] and ("Wärmebrücken" in pages[0] or "Ponti termici" in pages[0])
             assert "Nutzung und Lüftung im Vergleich" in pages[0] or "Confronto di uso e ventilazione" in pages[0]
     case = None
     if study:
@@ -161,8 +165,17 @@ def assumptions(base, calc, study, verify_pdf):
     if counts:
         expected = [area, volume, max(persons), base_h, base_h,
                     base_h + max(max_vent), sum(persons), sum(power) / 1000]
-        for x, v in zip(rows, expected, strict=True):
+        for x, v in zip(rows[:-1], expected, strict=True):
             assert close(number(x[6]), v, 1e-5 if study else 0.002), (x[1], x[6], v)
+        if case and not case.get("bridges", {}).get("active"):
+            f = case["fabric"]
+            if not f["edge_auto"] or f["psi"] == 0:
+                # The hourly solver uses the project input, independent of
+                # the fallback that the static review may apply to each joint.
+                value = f["psi"] * f["psi_length"] + f["chi"]
+                assert close(number(bridge[6]), value, 1e-5)
+                if isinstance(static[-1], (int, float)) and abs(value - static[-1]) >= .01 and verify_pdf:
+                    assert "W/K" in pages[0] and ("ψ" in pages[0] or "Ψ" in pages[0])
         print("BP-METHOD-INPUTS", header[0], len(counts), max(persons), round(base_h, 3), inactive)
     else:
         assert all(not row[6] for row in rows)

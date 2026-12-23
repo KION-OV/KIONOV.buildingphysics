@@ -337,7 +337,25 @@ function Invoke-ProjectExport($Command,[string]$Macro) {
 function Get-ProjectCell([string]$key) {
     if ($key -cnotmatch '^[^!\[\]?:*\\/]{1,31}![A-Z]{1,3}[1-9][0-9]{0,6}$') { throw 'Adresse / Indirizzo' }
     $name,$cell=$key.Split('!')
-    return $book.Worksheets.Item([string]$name).Range($cell)
+    # Excel may briefly return no Worksheet or Range during a large
+    # preflight. Retry the lookup only, never a write or an Office command.
+    for ($attempt=0;$attempt -lt 3;$attempt++) {
+        if ($attempt) {
+            Start-Sleep -Milliseconds 120
+            if (!$excel.Ready -or $book.FullName -ine $target.FullName -or
+                $excel.ActiveWorkbook.FullName -ine $target.FullName) {break}
+        }
+        try {
+            $tab=$book.Worksheets.Item([string]$name)
+            if ($null -ne $tab) {
+                $range=$tab.Range($cell)
+                if ($null -ne $range) {return $range}
+            }
+        } catch {
+            throw "Excel - Zelle / Cella $key - $($_.Exception.Message)"
+        }
+    }
+    throw "Excel - Zelle nicht erreichbar / Cella non disponibile - $key"
 }
 function Test-SameValue($actual,$wanted,[double]$tol) {
     if ($null -eq $wanted) {return ($null -eq $actual -or ($actual -is [string] -and $actual.Length -eq 0))}
@@ -693,7 +711,7 @@ function Test-ImportStationReload($Expected,$Before,$Cells) {
     }
     return !$original
 }
-function Confirm-ImportStation($Before) {
+function Confirm-ImportStation($Before,$Slab=$null) {
     Assert-TextSession
     Assert-ImportSource
     Assert-ProjectCalculationSession
@@ -718,7 +736,7 @@ function Confirm-ImportStation($Before) {
         $current.Value2=[double]$changes[$heightKey]
         Invoke-ProjectCalculation
         Assert-TextSession
-        [void](Confirm-ImportInputs $false)
+        [void](Confirm-ImportInputs $false $Slab)
     }
     Assert-KlimaHausStationHours $hours $range
     Assert-ImportSource
@@ -728,6 +746,7 @@ function Confirm-ImportStation($Before) {
 }
 function Invoke-ProjectImport {
     Assert-ImportSource
+    $slab=if ($textImport) {Read-ImportSlab}
     $buttons=@(foreach($b in $sheet.Shapes) {
         $label=try{$b.TextFrame.Characters().Text}catch{""}
         if ($label -match '^\s*IMPORTA\s*$' -and $b.OnAction -ceq "'$($book.Name)'!Import_Click") {$b.OnAction}
@@ -751,16 +770,21 @@ function Invoke-ProjectImport {
         throw 'Abbruch oder anderes Projekt. Import in Excel pruefen. / Operazione annullata o progetto diverso. Controllare in Excel.'
     }
     Assert-ImportSource
-    $verifiedCount=Confirm-ImportInputs $false
+    $verifiedCount=Confirm-ImportInputs $false $slab
     if ($textImport) {
-        if ($null -ne $hours) {$mode=Confirm-ImportStation $beforeStation}
-        Complete-ImportTexts $hours
+        if ($null -ne $hours) {$mode=Confirm-ImportStation $beforeStation $slab}
+        Complete-ImportTexts $hours $slab
         if ($null -ne $hours) {Write-Output "IMPORTA-CLIMA 8760 $mode"}
     }
     Write-Output "IMPORTA - $verifiedCount Eingaben geprueft / dati verificati"
 }
-function Confirm-ImportInputs([bool]$after) {
+function Confirm-ImportInputs([bool]$after,$Slab=$null) {
     $textCount=0
+    $slabCount=0
+    if ($null -ne $Slab) {
+        $done=Test-ImportSlabComplete $Slab
+        if (!$textImport -or ($after -and !$done)) {throw 'F2'}
+    }
     $read=0
     $wrong=0
     $first=''
@@ -772,6 +796,16 @@ function Confirm-ImportInputs([bool]$after) {
         foreach($item in $group.Value.cells) {
             $key="$($group.Name)!$($item[0])"
             $have=$values.GetValue([int]$item[1],[int]$item[2])
+            if ($null -ne $Slab -and $Slab.Fields.Contains($key)) {
+                $slabCount++
+                $wanted=if ($done) {$Slab.Fields[$key]} elseif ($key -cmatch '!(G6|G7)$') {[double]2}
+                if ($null -eq $wanted -and $null -ne $have -or !(Test-SameValue $have $wanted 0)) {throw "F2 - $key"}
+                if ($changes.Contains($key)) {
+                    $verified.Add($key,$true)
+                    $read++
+                }
+                continue
+            }
             if (!$changes.Contains($key)) {
                 if ($textImport) {
                     if ($texts.Contains($key)) {
@@ -797,11 +831,12 @@ function Confirm-ImportInputs([bool]$after) {
         throw "IMPORTA - $wrong Abweichungen / differenze - $first. In Excel pruefen / Verificare in Excel"
     }
     if ($textImport -and $textCount -ne $texts.Count) {throw 'P6 / C12 / F12'}
+    if ($null -ne $Slab -and $slabCount -ne $Slab.Fields.Count) {throw 'F2'}
     return $read
 }
 # ImportMitText is a separate, explicit action for an untouched launcher
-# copy. All editable cells and the 154 original results must agree before
-# filling any text. The macro, the original and the disk file stay untouched.
+# copy. Verify every editable cell and all 154 readings at each stage.
+# The macro, the original and the disk file stay untouched.
 function Assert-TextSession {
     if (!$textImport -or $book.ReadOnly -or !$book.VBASigned -or $book.AutoSaveOn -or
         $book.FullName -ine $target.FullName -or $excel.ActiveWorkbook.FullName -ine $target.FullName -or
@@ -876,10 +911,81 @@ function Test-ImportText([string]$key,[string]$wanted) {
     if ($value -isnot [string] -or $value -cne $wanted -or $used -ne 1) {throw "Belegt / Occupato $key"}
     return $true
 }
-function Assert-ImportResults {
+# Restore only the first slab row observed in both 17-sheet round trips.
+# G6/G7 and M14 are absent from ESPORTA. K14/L14 must be present in the
+# XLSX and exactly match the separately checked original. IMPORTA can
+# leave them blank. Neither operation may guess a value or overwrite edits.
+function Read-ImportSlab {
+    $section=$inputDoc.Texte.PSObject.Properties['slab']
+    if ($null -eq $section) {return}
+    $s=$section.Value
+    $p='calc boden-terr(det)!'
+    if ($s -isnot [pscustomobject] -or $s.values -isnot [pscustomobject] -or
+        $s.Zahlen64 -isnot [pscustomobject] -or $s.before -isnot [pscustomobject] -or
+        $changes[$p+'B14'] -isnot [string] -or [string]::IsNullOrWhiteSpace($changes[$p+'B14'])) {throw 'F2 - B14'}
+    foreach ($a in 'C14','D14') {
+        if ($changes[$p+$a] -isnot [double] -or !($changes[$p+$a] -gt 0)) {throw "F2 - $a"}
+    }
+    $values=[ordered]@{}
+    $numeric=0
+    foreach ($pair in $s.values.PSObject.Properties) {
+        $key=$pair.Name
+        if (!$key.StartsWith($p,[StringComparison]::Ordinal)) {throw "F2 - $key"}
+        $addr=$key.Substring($p.Length)
+        $v=$pair.Value
+        if ($addr -ceq 'M14') {
+            if ($v -isnot [string] -or [string]::IsNullOrWhiteSpace($v) -or $v.Length -gt 2048 -or
+                $v -match '^\s*[=+@''-]|[\x00-\x1f]' -or $changes.Contains($key)) {throw 'F2 - M14'}
+        } else {
+            if ($addr -cnotin 'G6','G7','K14','L14' -or
+                ($v -isnot [double] -and $v -isnot [decimal] -and $v -isnot [int] -and $v -isnot [long])) {throw "F2 - $key"}
+            $v=Get-KlimaHausPlanNumber $s $key $v
+            $numeric++
+            if ($addr -cin 'K14','L14') {
+                if ($changes[$key] -isnot [double] -or $changes[$key] -ne $v -or
+                    ($addr -ceq 'L14' -and $v -le 0)) {throw "F2 - XLSX - $addr"}
+            } elseif ($changes.Contains($key) -or $v -le 0 -or $v -eq 2) {throw "F2 - $key"}
+        }
+        $values.Add($key,$v)
+    }
+    if (!$values.Contains($p+'K14') -or !$values.Contains($p+'L14') -or
+        @($s.Zahlen64.PSObject.Properties).Count -ne $numeric) {throw 'F2 - K14 / L14'}
+    $final=$inputDoc.Texte.results
+    if (@($s.before.PSObject.Properties).Count -ne @($final.PSObject.Properties).Count) {throw 'F2 - 154'}
+    foreach ($pair in $s.before.PSObject.Properties) {
+        $r=$final.PSObject.Properties[$pair.Name]
+        if ($null -eq $r -or $r.Name -cne $pair.Name -or $null -eq $pair.Value) {throw 'F2 - 154'}
+    }
+    return [pscustomobject]@{Fields=$values;Before=$s.before}
+}
+function Test-ImportSlabCell([string]$key,$wanted) {
+    $cell=Get-ProjectCell $key
+    $addr=$key.Split('!')[1]
+    $label=$addr -ceq 'M14'
+    $shape=if ($label) {'M14:N14'} else {$addr}
+    if ($cell.HasFormula -ne $false -or $cell.Locked -ne $false -or $cell.MergeCells -ne $label -or
+        $cell.MergeArea.Address().Replace('$','') -cne $shape) {throw "F2 - Zelle / Cella $key"}
+    $v=$cell.Value2
+    $used=$excel.WorksheetFunction.CountA($cell.MergeArea)
+    if ($used -eq 1 -and (($label -and $v -is [string] -and $v -ceq $wanted) -or
+        (!$label -and $v -is [double] -and $v -eq $wanted))) {return $true}
+    if ($addr -cin 'G6','G7') {
+        if ($v -is [double] -and $v -eq 2 -and $used -eq 1) {return $false}
+    } elseif ($null -eq $v -and $used -eq 0) {return $false}
+    throw "F2 - Belegt / Occupato $key"
+}
+function Test-ImportSlabComplete($Slab) {
+    $done=0
+    foreach ($key in $Slab.Fields.Keys) {
+        if (Test-ImportSlabCell $key $Slab.Fields[$key]) {$done++}
+    }
+    if ($done -ne 0 -and $done -ne $Slab.Fields.Count) {throw 'F2 - Teilweise belegt / Dati parziali'}
+    return $done -gt 0
+}
+function Assert-ImportResults($Results=$inputDoc.Texte.results) {
     $count=0
     Write-TransferProgress results 0 154
-    foreach ($result in $inputDoc.Texte.results.PSObject.Properties) {
+    foreach ($result in $Results.PSObject.Properties) {
         $key=$result.Name
         $cell=Get-ProjectCell $key
         if ($null -eq $result.Value -or $cell.HasFormula -ne $true -or
@@ -899,13 +1005,28 @@ function Assert-ImportResults {
     }
     if ($count -ne 154) {throw 'Kennwerte / Risultati'}
 }
-function Complete-ImportTexts($ExpectedHours=$null) {
+function Complete-ImportTexts($ExpectedHours=$null,$Slab=$null) {
     Assert-TextSession
-    Assert-ImportResults
+    $fillSlab=$null -ne $Slab -and !(Test-ImportSlabComplete $Slab)
+    if ($fillSlab) {Assert-ImportResults $Slab.Before} else {Assert-ImportResults}
     foreach ($key in $texts.Keys) { [void](Test-ImportText $key $texts[$key]) }
     Assert-ImportSource
     $edited=[Collections.Generic.List[string]]::new()
+    $repaired=[Collections.Generic.List[string]]::new()
     try {
+        if ($fillSlab) {
+            foreach ($key in $Slab.Fields.Keys) {
+                Assert-TextSession
+                $v=$Slab.Fields[$key]
+                if (Test-ImportSlabCell $key $v) {throw "F2 - $key"}
+                $cell=Get-ProjectCell $key
+                $repaired.Add($key)
+                # Windows PowerShell may wrap pipeline results in a PSObject.
+                # Marshal an explicit string or double before Excel receives it.
+                Set-ProjectValue $cell $v $key
+                if (!(Test-ImportSlabCell $key $v)) {throw "F2 - $key"}
+            }
+        }
         $i=0
         Write-TransferProgress fill 0 $texts.Count
         foreach ($key in $texts.Keys) {
@@ -922,9 +1043,10 @@ function Complete-ImportTexts($ExpectedHours=$null) {
             Write-TransferProgress fill $i $texts.Count
         }
         Write-TransferProgress calculate 0 0
+        if ($fillSlab) {Invoke-ProjectCalculation}
         for ($i=0; $i -lt 100 -and $excel.CalculationState -ne 0; $i++) {Start-Sleep -Milliseconds 250}
         Assert-TextSession
-        [void](Confirm-ImportInputs $true)
+        [void](Confirm-ImportInputs $true $Slab)
         Assert-ImportResults
         # A late change in the hourly series invalidates the text operation
         # too. Keep this final check inside the same rollback boundary.
@@ -933,6 +1055,7 @@ function Complete-ImportTexts($ExpectedHours=$null) {
         }
         Assert-TextSession
         Assert-ImportSource
+        if ($null -ne $Slab) {Write-Output "IMPORTA-SLAB $($Slab.Fields.Count) $($repaired.Count) 154"}
         Write-Output "IMPORTA-TEXT $($texts.Count) $($edited.Count) 154"
     } catch {
         $failure=$_
@@ -946,6 +1069,19 @@ function Complete-ImportTexts($ExpectedHours=$null) {
                     $cell=Get-ProjectCell $key
                     [void]$cell.MergeArea.ClearContents()
                     if (Test-ImportText $key $texts[$key]) {throw 'Text'}
+                }
+            } catch {$unreverted=$true}
+        }
+        for ($i=$repaired.Count-1;$i -ge 0;$i--) {
+            Write-TransferProgress rollback ($repaired.Count-1-$i) $repaired.Count
+            try {
+                Assert-TextSession
+                $key=$repaired[$i]
+                if (Test-ImportSlabCell $key $Slab.Fields[$key]) {
+                    $cell=Get-ProjectCell $key
+                    if ($key -cmatch '!(G6|G7)$') {$cell.Value2=[double]2}
+                    else {[void]$cell.MergeArea.ClearContents()}
+                    if (Test-ImportSlabCell $key $Slab.Fields[$key]) {throw 'F2'}
                 }
             } catch {$unreverted=$true}
         }

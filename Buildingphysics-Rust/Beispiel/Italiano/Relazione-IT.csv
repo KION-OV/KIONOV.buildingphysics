@@ -1,24 +1,24 @@
 ﻿Grandezza;Unità;A;Selezione B;Δ;Paese;Versione;Approvazione
-Area apertura F-21;m²;3,00;3,30;0,30;IT;0.6.0-alpha.12;Aperta
-Parete opaca di facciata;m²;22,80;22,50;-0,30;IT;0.6.0-alpha.12;Aperta
-Perimetro delle finestre;m;101,60;102,00;0,40;IT;0.6.0-alpha.12;Aperta
-Parete esterna U;W/(m²K);0,7394;0,7394;0,0000;IT;0.6.0-alpha.12;Aperta
-Trasmissione H;W/K;236,39;227,75;-8,65;IT;0.6.0-alpha.12;Aperta
-ψ;W/(mK);0,10702;0,05241;-0,05461;IT;0.6.0-alpha.12;Aperta
-χ;W/K;0,00580;0,00451;-0,00129;IT;0.6.0-alpha.12;Aperta
-Superficie interna min.;°C;6,63;3,83;-2,80;IT;0.6.0-alpha.12;Aperta
-Acqua per superficie esterna;kg/m²;2,32692;2,31996;-0,00695;IT;0.6.0-alpha.12;Aperta
-Umidità finale max.;%;99,93;99,93;0,00;IT;0.6.0-alpha.12;Aperta
-Riscaldamento;kWh;72,68;71,57;-1,11;IT;0.6.0-alpha.12;Aperta
-Raffrescamento;kWh;0,00;0,00;0,00;IT;0.6.0-alpha.12;Aperta
-Picco termico;kW;3,61;3,51;-0,10;IT;0.6.0-alpha.12;Aperta
-Surriscaldamento;ore-zona;0;0;0;IT;0.6.0-alpha.12;Aperta
-Operante max.;°C;19,77;19,78;0,01;IT;0.6.0-alpha.12;Aperta
-CO₂ max.;ppm;1724;1724;0;IT;0.6.0-alpha.12;Aperta
-Luce naturale · media;lx;1268;864;-404;IT;0.6.0-alpha.12;Aperta
-T₃₀ · 500 Hz;s;0,665;0,406;-0,260;IT;0.6.0-alpha.12;Aperta
-Rumore aereo · 500 Hz;dB;43,07;49,28;6,21;IT;0.6.0-alpha.12;Aperta
-Calpestio · 500 Hz;dB;69,18;59,20;-9,99;IT;0.6.0-alpha.12;Aperta
-Rumore degli impianti · 500 Hz;dB;64,63;52,86;-11,77;IT;0.6.0-alpha.12;Aperta
-Rumore esterno · 500 Hz;dB;31,61;25,96;-5,65;IT;0.6.0-alpha.12;Aperta
-Prestazioni delle finestre · 500 Hz;dB;29,00;33,00;4,00;IT;0.6.0-alpha.12;Aperta
+Area apertura F-21;m²;3,00;3,30;0,30;IT;0.6.0;Aperta
+Parete opaca di facciata;m²;22,80;22,50;-0,30;IT;0.6.0;Aperta
+Perimetro delle finestre;m;101,60;102,00;0,40;IT;0.6.0;Aperta
+Parete esterna U;W/(m²K);0,7394;0,7394;0,0000;IT;0.6.0;Aperta
+Trasmissione H;W/K;236,39;227,75;-8,65;IT;0.6.0;Aperta
+ψ;W/(mK);0,10702;0,05241;-0,05461;IT;0.6.0;Aperta
+χ;W/K;0,00580;0,00451;-0,00129;IT;0.6.0;Aperta
+Superficie interna min.;°C;6,63;3,83;-2,80;IT;0.6.0;Aperta
+Acqua per superficie esterna;kg/m²;2,32692;2,31996;-0,00695;IT;0.6.0;Aperta
+Umidità finale max.;%;99,93;99,93;0,00;IT;0.6.0;Aperta
+Riscaldamento;kWh;72,68;71,57;-1,11;IT;0.6.0;Aperta
+Raffrescamento;kWh;0,00;0,00;0,00;IT;0.6.0;Aperta
+Picco termico;kW;3,61;3,51;-0,10;IT;0.6.0;Aperta
+Surriscaldamento;ore-zona;0;0;0;IT;0.6.0;Aperta
+Operante max.;°C;19,77;19,78;0,01;IT;0.6.0;Aperta
+CO₂ max.;ppm;1724;1724;0;IT;0.6.0;Aperta
+Luce naturale · media;lx;1268;864;-404;IT;0.6.0;Aperta
+T₃₀ · 500 Hz;s;0,665;0,406;-0,260;IT;0.6.0;Aperta
+Rumore aereo · 500 Hz;dB;43,07;49,28;6,21;IT;0.6.0;Aperta
+Calpestio · 500 Hz;dB;69,18;59,20;-9,99;IT;0.6.0;Aperta
+Rumore degli impianti · 500 Hz;dB;64,63;52,86;-11,77;IT;0.6.0;Aperta
+Rumore esterno · 500 Hz;dB;31,61;25,96;-5,65;IT;0.6.0;Aperta
+Prestazioni delle finestre · 500 Hz;dB;29,00;33,00;4,00;IT;0.6.0;Aperta

@@ -64,6 +64,18 @@ impl Layout {
             ),
         };
         if valid == Self::Excel {
+            // These are literal record identifiers. Check them before using
+            // the first slab row or the number of parking spaces.
+            for (sheet, cell, marker) in [
+                (ground::SHEET, "A3", ground::SHEET),
+                (REGULATION, "A13", review::mobility::SHEET),
+                (REGULATION, "B13", "Numero posti auto"),
+            ] {
+                ensure!(
+                    read(sheet, cell)? == Value::from(marker),
+                    "Excel 1.3.7 · {sheet}!{cell} · {marker}"
+                );
+            }
             // Column A is the exporter’s block identifier, not a worksheet
             // reference. Reject shifted or mixed blocks before reading values.
             for (rows, label) in [
@@ -109,6 +121,9 @@ impl Layout {
         Ok(valid)
     }
     pub(super) fn destination(self, key: &str) -> Option<(&'static str, String)> {
+        if let Some((sheet, cell)) = self.slab_or_parking(key) {
+            return Some((sheet, cell.to_owned()));
+        }
         // In the 16-sheet format C97 is the electric heating switch. The
         // district qualification and renewable factor have no proven slot.
         // Leave the unobserved auxiliary field H197 unmapped as well.
@@ -132,6 +147,33 @@ impl Layout {
                 .map(|i| (COSTS, format!("B{i}")));
         }
         super::destination(key)
+    }
+
+    // Verified against two ESPORTA files. The 16-sheet format, G6/G7,
+    // the M14 label and later rows have no verified counterpart here.
+    pub(super) fn slab_or_parking(self, key: &str) -> Option<(&'static str, &'static str)> {
+        if self != Self::Excel {
+            return None;
+        }
+        let (page, addr) = key.rsplit_once('!')?;
+        if page == review::mobility::SHEET && addr == "C5" {
+            return Some((REGULATION, "C13"));
+        }
+        if page != ground::SHEET {
+            return None;
+        }
+        let slot = match addr {
+            "B14" => "B3",
+            "C14" => "C3",
+            "D14" => "D3",
+            "E14" => "E3",
+            "F14" => "F3",
+            "G14" => "G3",
+            "K14" => "K3",
+            "L14" => "L3",
+            _ => return None,
+        };
+        Some((ground::SHEET, slot))
     }
 }
 // The workbook's currency format causes ESPORTA to round some, but
@@ -364,6 +406,52 @@ mod tests {
             proof::RATE,
         ] {
             assert!(!rounded(id, 206.007, 206.01), "{id}");
+        }
+    }
+
+    #[test]
+    fn excel_raft_and_parking_slots_do_not_extend_to_other_rows_or_the_launcher() {
+        let slots = [
+            ("B14", "B3"),
+            ("C14", "C3"),
+            ("D14", "D3"),
+            ("E14", "E3"),
+            ("F14", "F3"),
+            ("G14", "G3"),
+            ("K14", "K3"),
+            ("L14", "L3"),
+        ];
+        let mut keys = BTreeSet::new();
+        for (src, dest) in slots {
+            let key = format!("{}!{src}", ground::SHEET);
+            assert_eq!(
+                Layout::Excel.destination(&key),
+                Some((ground::SHEET, dest.into()))
+            );
+            assert!(keys.insert(dest));
+            assert!(Layout::Launcher.destination(&key).is_none());
+        }
+        let spaces = format!("{}!C5", review::mobility::SHEET);
+        assert_eq!(
+            Layout::Excel.destination(&spaces),
+            Some((REGULATION, "C13".into()))
+        );
+        assert!(Layout::Launcher.destination(&spaces).is_none());
+        for layout in [Layout::Excel, Layout::Launcher] {
+            for addr in [
+                "G6", "G7", "M14", "A14", "B13", "H14", "B15", "L21", "G19", "M20",
+            ] {
+                assert!(
+                    layout
+                        .destination(&format!("{}!{addr}", ground::SHEET))
+                        .is_none()
+                );
+            }
+            assert!(
+                layout
+                    .destination(&format!("{}!C6", review::mobility::SHEET))
+                    .is_none()
+            );
         }
     }
 

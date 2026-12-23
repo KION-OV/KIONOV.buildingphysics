@@ -17,6 +17,15 @@ pub mod validation;
 
 pub type Point = [f64; 2];
 
+/// Length in the bounded section grid or its direction triangle. Use the same
+/// binary64 operations on every target. System hypot implementations can
+/// differ by one ulp, changing the film conductance and the CG stopping step.
+/// The grid is limited to ±100 m and RoofPlane rejects extreme gradients.
+#[inline]
+pub(crate) fn section_length(dx: f64, dy: f64) -> f64 {
+    (dx * dx + dy * dy).sqrt()
+}
+
 /// Replacement material below the diagonal from a to b of a rectangle.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

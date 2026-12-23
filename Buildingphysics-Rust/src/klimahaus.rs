@@ -16,6 +16,7 @@ pub mod views;
 pub mod aid;
 pub mod cad;
 pub mod nature;
+mod offline;
 pub mod phase;
 pub(crate) mod annotations;
 pub(crate) mod assemblies;

@@ -1,6 +1,7 @@
 //! Windows-only hand-off to the operator's open, blank 1.3.7 project.
 //! The official picker stays visible. The optional original comparison
-//! can reload the station and fill missing labels. No trust or save action.
+//! can reload the station and restore verified labels and missing F2 inputs.
+//! No trust or save action.
 use super::super::super::super::{bridge_command, excel};
 use super::*;
 use anyhow::{Context, ensure};
@@ -59,10 +60,17 @@ impl TextReview {
                 ui,
                 "kh-text-enable",
                 "FileSpreadsheet",
-                l.t(
-                    "Klimastation und Texte mit dem Original abgleichen",
-                    "Confronta stazione e testi con l’originale",
-                ),
+                if r.slab_bridge {
+                    l.t(
+                        "Bodenplatte, Klima und Texte abgleichen",
+                        "Confronta pavimento, clima e testi",
+                    )
+                } else {
+                    l.t(
+                        "Klimastation und Texte mit dem Original abgleichen",
+                        "Confronta stazione e testi con l’originale",
+                    )
+                },
             ) {
                 self.enabled = true;
                 ui.ctx().request_repaint();
@@ -137,6 +145,33 @@ impl TextReview {
         } else {
             template_climate(ui, l);
         }
+        if let Some(slab) = &plan.slab {
+            heading(ui, l.t("Bodenplatte F2", "Pavimento F2"));
+            text(ui, l.t(
+                "IMPORTA kann diese Felder auf Vorlagenwerten belassen. KIONOV prüft vor der Ergänzung 154 Zwischenwerte und vergleicht danach alle 154 Ergebnisse mit dem Original.",
+                "IMPORTA può lasciare questi campi ai valori del modello. KIONOV controlla 154 valori intermedi prima dell’integrazione e poi confronta tutti i 154 risultati con l’originale.",
+            ));
+            for (key, v) in &slab.values {
+                let addr = key.rsplit('!').next().unwrap_or(key);
+                let label = match addr {
+                    "G6" => l.t("Leitfähigkeit · W/(m·K)", "Conduttività · W/(m·K)"),
+                    "G7" => l.t("Wärmekapazität · MJ/(m³·K)", "Capacità termica · MJ/(m³·K)"),
+                    "K14" => l.t("ψ-Wert", "Valore ψ"),
+                    "L14" => l.t("Brückenlänge · m", "Lunghezza ponte · m"),
+                    _ => l.t("Bezeichnung", "Denominazione"),
+                };
+                let source = if matches!(addr, "K14" | "L14") {
+                    "XLSX + XLSM"
+                } else {
+                    "XLSM"
+                };
+                pair(
+                    ui,
+                    &format!("{addr} · {label}"),
+                    format!("{} · {source}", v.display()),
+                );
+            }
+        }
         if plan.available() < 154 {
             heading(
                 ui,
@@ -145,8 +180,8 @@ impl TextReview {
             show_results(ui, l, plan);
         }
         text(ui, l.t(
-            "KIONOV prüft alle Eingaben und 154 Ergebnisfelder. Leere Ergebnisse und Excel-Fehler müssen mit dem Original übereinstimmen. Ergänzt werden nur fehlende Bauteilnamen und leere Originaltexte.",
-            "KIONOV verifica tutti i dati e 154 campi di risultato. I valori vuoti e gli errori Excel devono coincidere con l’originale. Vengono completati solo i nomi mancanti delle strutture e i testi vuoti dell’originale.",
+            "KIONOV ergänzt nur die hier gezeigten fehlenden Eingaben und prüft alle Eingabefelder. Alle 154 Ergebnisfelder einschließlich Leerwerten und Excel-Fehlern müssen mit dem Original übereinstimmen.",
+            "KIONOV completa soltanto i dati mancanti indicati qui e verifica tutti i campi di input. Tutti i 154 risultati, compresi i valori vuoti e gli errori Excel, devono coincidere con l’originale.",
         ));
         ui.collapsing(l.t("Textfelder anzeigen", "Mostra campi di testo"), |ui| {
             for (k, v) in &plan.labels {
@@ -169,11 +204,12 @@ enum Climate {
 #[derive(Default)]
 pub(super) struct Receipt {
     added: usize,
+    slab_added: usize,
     climate: Option<Climate>,
 }
 
 impl Receipt {
-    fn parse(log: &[u8], required: usize, weather: bool) -> anyhow::Result<Self> {
+    fn parse(log: &[u8], required: usize, weather: bool, slab: usize) -> anyhow::Result<Self> {
         let s = std::str::from_utf8(log)?;
         let mut lines = s
             .lines()
@@ -200,7 +236,18 @@ impl Receipt {
             (true, Some("IMPORTA-CLIMA 8760 RELOADED"), None) => Some(Climate::Reloaded),
             _ => anyhow::bail!("IMPORTA · Klima / Clima · 8760"),
         };
-        Ok(Self { added, climate })
+        let mut lines = s.lines().filter(|s| s.starts_with("IMPORTA-SLAB"));
+        let slab_added = match (slab, lines.next(), lines.next()) {
+            (0, None, None) => 0,
+            (2..=5, Some(line), None) if line == format!("IMPORTA-SLAB {slab} 0 154") => 0,
+            (2..=5, Some(line), None) if line == format!("IMPORTA-SLAB {slab} {slab} 154") => slab,
+            _ => anyhow::bail!("IMPORTA · F2 · 154"),
+        };
+        Ok(Self {
+            added,
+            climate,
+            slab_added,
+        })
     }
 
     pub(super) fn show(&self, ui: &mut Ui, l: Lang, original: Option<&Original>) {
@@ -233,6 +280,13 @@ impl Receipt {
                 l.t("Ergänzte Texte", "Testi integrati"),
                 self.added.to_string(),
             );
+            if let Some(slab) = &plan.slab {
+                pair(
+                    ui,
+                    l.t("Ergänzte F2-Felder", "Campi F2 integrati"),
+                    format!("{} / {}", self.slab_added, slab.values.len()),
+                );
+            }
             heading(
                 ui,
                 l.t(
@@ -420,6 +474,7 @@ pub(super) fn run(
                 &log,
                 o.plan.labels.len() + o.plan.empty.len(),
                 o.plan.weather.is_some(),
+                o.plan.slab.as_ref().map_or(0, |s| s.values.len()),
             );
         }
         Ok(Receipt::default())
@@ -485,6 +540,7 @@ mod tests {
                 log,
                 plan.labels.len() + plan.empty.len(),
                 plan.weather.is_some(),
+                plan.slab.as_ref().map_or(0, |s| s.values.len()),
             )?;
             review.texts.ready = Some(Original {
                 file: original,
@@ -521,39 +577,87 @@ mod tests {
     #[test]
     #[ignore = "interactive IMPORTA, only in a freshly registered synthetic recipient"]
     fn operator_import_design_export() -> anyhow::Result<()> {
-        let variant = std::env::var("KIONOV_KH_DESIGN_VARIANT")?;
+        import_sample("DESIGN", "Entwurf", "Empfang")
+    }
+
+    #[test]
+    #[ignore = "interactive IMPORTA, only in a freshly registered synthetic F2 recipient"]
+    fn operator_import_f2_export() -> anyhow::Result<()> {
+        import_sample("F2", "F2 Probe", "F2 Import")
+    }
+
+    fn import_sample(id: &str, sender: &str, recipient: &str) -> anyhow::Result<()> {
+        let key = |suffix: &str| format!("KIONOV_KH_{id}_{suffix}");
+        let variant = std::env::var(key("VARIANT"))?;
         ensure!(matches!(variant.as_str(), "A" | "B"), "A / B");
-        let target = PathBuf::from(std::env::var_os("KIONOV_KH_DESIGN_RECIPIENT").context("XLSM")?);
-        let xlsx = PathBuf::from(std::env::var_os("KIONOV_KH_DESIGN_EXPORT").context("XLSX")?);
-        let pin = std::env::var("KIONOV_KH_DESIGN_SHA256")?;
+        let target = PathBuf::from(std::env::var_os(key("RECIPIENT")).context("XLSM")?);
+        let xlsx = PathBuf::from(std::env::var_os(key("EXPORT")).context("XLSX")?);
+        let pin = std::env::var(key("SHA256"))?;
         let t = Template::load(None)?;
         let r = route::check(&t, &xlsx)?;
         ensure!(
             r.excel_import
-                && r.project == format!("KIONOV Hof Entwurf {variant}")
+                && r.project == format!("KIONOV Hof {sender} {variant}")
                 && r.export_sha256 == pin
                 && xlsx.file_name().and_then(|s| s.to_str())
                     == Some(format!("{}_EXPORT.xlsx", r.project).as_str())
                 && target.file_name().and_then(|s| s.to_str())
-                    == Some(format!("KIONOV Hof Empfang {variant}.xlsm").as_str())
+                    == Some(format!("KIONOV Hof {recipient} {variant}.xlsm").as_str())
                 && store::file_hash(&target)? == t.sha256,
-            "Entwurf · ESPORTA / IMPORTA"
+            "{sender} · ESPORTA / IMPORTA"
         );
-        // Preserve the macro result without any optional text completions.
-        let receipt = run(&t, &xlsx, &pin, &target, None, excel::Progress::default())?;
-        assert_eq!(receipt.added, 0);
-        assert!(receipt.climate.is_none());
-        println!("BP-DESIGN-IMPORTA-{variant} {} {} OK", r.direct, r.decoded);
+        let original = if id == "F2" {
+            let file =
+                PathBuf::from(std::env::var_os(key(&format!("SOURCE_{variant}"))).context("F2")?);
+            let plan = texts::prepare(&t, &xlsx, &file, &pin)?;
+            ensure!(
+                r.slab_bridge && plan.slab.as_ref().is_some_and(|s| s.values.len() == 5),
+                "F2"
+            );
+            Some(Original { file, plan })
+        } else {
+            None
+        };
+        let receipt = run(
+            &t,
+            &xlsx,
+            &pin,
+            &target,
+            original.as_ref(),
+            excel::Progress::default(),
+        )?;
+        if id == "F2" {
+            assert_eq!(receipt.slab_added, 5);
+            assert_eq!(receipt.added, if variant == "A" { 7 } else { 8 });
+            assert_eq!(receipt.climate, Some(Climate::Reloaded));
+        } else {
+            assert_eq!(receipt.added, 0);
+            assert!(receipt.climate.is_none());
+        }
+        println!("BP-{id}-IMPORTA-{variant} {} {} OK", r.direct, r.decoded);
         Ok(())
     }
 
     #[test]
     fn text_import_requires_a_complete_excel_report() {
-        let receipt = |log: &str, weather| Receipt::parse(log.as_bytes(), 7, weather);
+        let receipt = |log: &str, weather| Receipt::parse(log.as_bytes(), 7, weather, 0);
         let text = "IMPORTA-TEXT 7 6 154\r\n";
         let result = receipt(text, false).unwrap();
         assert_eq!(result.added, 6);
         assert!(result.climate.is_none());
+        let slab = |log: &str| Receipt::parse(format!("{text}{log}").as_bytes(), 7, false, 5);
+        assert_eq!(slab("IMPORTA-SLAB 5 5 154").unwrap().slab_added, 5);
+        assert_eq!(slab("IMPORTA-SLAB 5 0 154").unwrap().slab_added, 0);
+        for extra in [
+            "",
+            "IMPORTA-SLAB 5 4 154",
+            "IMPORTA-SLAB 4 4 154",
+            "IMPORTA-SLAB 5 5 153",
+            "IMPORTA-SLAB 5 5 154\nIMPORTA-SLAB 5 5 154",
+        ] {
+            assert!(slab(extra).is_err());
+        }
+        assert!(receipt(&format!("{text}IMPORTA-SLAB 5 5 154"), false).is_err());
         for x in [
             "",
             "IMPORTA-TEXT 7 6 153",

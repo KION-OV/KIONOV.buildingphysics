@@ -3,5 +3,11 @@
 /Linux/target/
 /Lokal/
 /Testlaeufe/
+/KIONOV-PlanReader.exe.sha256
+/KIONOV-PlanWriter.exe.sha256
+/Linux/KIONOV-PlanReader
+/Linux/KIONOV-PlanReader.sha256
+/Linux/KIONOV-PlanWriter
+/Linux/KIONOV-PlanWriter.sha256
 *.tmp
 debug.log

@@ -215,6 +215,13 @@
     "link": "https://www.klimahaus.it/de/liste-wohnraumlueftungsgeraete--10-1179.html",
     "files": [
       {
+        "url": "https://www.klimahaus.it/smartedit/documents/inhalte/_Inhalte_Downloads/_published/2026-12-22_vmc-list-casaclima_sito_1.xlsm",
+        "bytes": 18346419,
+        "sha256": "df7f4e6ac2e005a703910633d18ab9695df07fcd5af9b3caa461d36ba630ab24"
+      }
+    ],
+    "previous": [
+      {
         "url": "https://www.klimahaus.it/smartedit/documents/inhalte/_Inhalte_Downloads/_published/20261105_vmc-list-casaclima_sito_1.xlsm",
         "bytes": 18098143,
         "sha256": "580c2562257315c70ab311d89058f4706353a3ca00e6b53166e3d78e20297911"

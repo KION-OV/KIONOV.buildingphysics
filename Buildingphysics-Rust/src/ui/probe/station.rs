@@ -1,6 +1,136 @@
 //! Exercise the annual station selection on the real climate page.
 use super::*;
 
+/// Use the actual export and open controls. Only the OS file launch is
+/// intercepted. Modify a freshly generated file in the isolated test home.
+#[test]
+#[ignore = "UI · unlinked synthetic Nature A.11 study and local 1.3.7 template"]
+fn klimahaus_137_dossier_index() -> Result<()> {
+    use std::{fs, path::PathBuf, time::Instant};
+    let file = PathBuf::from(std::env::var("KIONOV_KH_TEST_STUDY")?);
+    let initial = store::file_hash(&file)?;
+    let dir = PathBuf::from(std::env::var("KIONOV_KH_TEST_DIR")?);
+    let home = PathBuf::from(std::env::var("KIONOV_BP_HOME")?);
+    ensure!(home.is_absolute() && home == store::local());
+    fs::create_dir(&dir)?;
+    for (l, tag, w, h) in [(Lang::De, "DE", 1440, 900), (Lang::It, "IT", 720, 660)] {
+        let mut study = Study::open(&file)?;
+        ensure!(study.project.sample);
+        study.lang = l;
+        let before = store::fingerprint(&study.project);
+        let mut q = Rig::new(study);
+        q.width = w;
+        q.height = h;
+        q.idle();
+        q.nav(Page::Climate)?;
+        kh_wait_for(&mut q, l.t("Rechenklasse", "Classe di calcolo"), 150)?;
+        if w < 900 {
+            q.click_label(l.t("Eigenschaften", "Proprietà"))?;
+        }
+        let show = l.t("Prüfstand öffnen", "Apri riepilogo");
+        let make = l.t("Projektmappe mit Belegen", "Dossier con allegati");
+        let visible = |q: &Rig, label: &str| {
+            q.labels.iter().any(|(s, at)| {
+                s.trim() == label
+                    && at.x > 0.
+                    && at.x < w as f32
+                    // Row center in the inspector, below the 60 px app bar.
+                    && at.y > 80.
+                    && at.y < h as f32 - 124.
+            })
+        };
+        // Export is in the property inspector, not the annual results table.
+        for _ in 0..28 {
+            q.idle();
+            if visible(&q, make) {
+                break;
+            }
+            kh_scroll(&mut q, w as f32 - 160., h as f32 - 175., -140.);
+        }
+        q.save(&dir, &format!("Export-{tag}"))?;
+        ensure!(
+            visible(&q, make),
+            "{tag} · {make} · {:?}",
+            q.labels
+                .iter()
+                .filter(|(s, _)| s.trim() == make)
+                .collect::<Vec<_>>()
+        );
+        ensure!(!q.labels.iter().any(|(s, _)| s.trim() == show));
+        q.click_label(make)?;
+        let start = Instant::now();
+        while q.app.test_dossier_dir().is_none() {
+            ensure!(
+                q.app.test_dossier_error().is_none(),
+                "{tag} · {:?}",
+                q.app.test_dossier_error()
+            );
+            ensure!(start.elapsed().as_secs() < 300, "{tag} · {make}");
+            std::thread::sleep(std::time::Duration::from_millis(150));
+            q.idle();
+        }
+        let base = q.app.test_dossier_dir().unwrap().to_path_buf();
+        ensure!(base.parent() == Some(home.join("KlimaHaus").as_path()));
+        ensure!(
+            base.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("Dossier-")
+        );
+        for _ in 0..30 {
+            q.idle();
+        }
+        q.save(&dir, &format!("Pruefstand-{tag}"))?;
+        ensure!(
+            visible(&q, show),
+            "{tag} · {show} · {:?}",
+            q.labels
+                .iter()
+                .filter(|(s, _)| s.trim() == show)
+                .collect::<Vec<_>>()
+        );
+        let index = base.join("Pruefstand.html");
+        ensure!(
+            fs::read_to_string(&index)?.contains(l.t("Variantenvergleich", "Confronto varianti"))
+        );
+        q.click_label(show)?;
+        let start = Instant::now();
+        while !q.app.test_dossier_opened() {
+            ensure!(
+                q.app.test_dossier_error().is_none(),
+                "{tag} · {:?}",
+                q.app.test_dossier_error()
+            );
+            ensure!(start.elapsed().as_secs() < 60, "{tag} · {show}");
+            q.idle();
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        q.idle();
+        q.idle();
+        fs::write(&index, b"changed")?;
+        q.click_label(show)?;
+        let start = Instant::now();
+        while q.app.test_dossier_error().is_none() {
+            ensure!(start.elapsed().as_secs() < 60, "{tag} · integrity");
+            q.idle();
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        ensure!(
+            q.app
+                .test_dossier_error()
+                .unwrap()
+                .contains("Pruefstand.html")
+        );
+        ensure!(!q.app.test_dossier_opened());
+        q.idle();
+        q.save(&dir, &format!("Geaendert-{tag}"))?;
+        ensure!(store::fingerprint(&q.app.study.project) == before);
+        ensure!(store::file_hash(&file)? == initial);
+        println!("BP-DOSSIER-UI {tag} {w} {h} OK");
+    }
+    Ok(())
+}
+
 pub(super) fn reveal(q: &mut Rig, label: &str) -> Result<()> {
     for _ in 0..14 {
         q.idle();

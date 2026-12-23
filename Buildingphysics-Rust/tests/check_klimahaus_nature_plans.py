@@ -48,16 +48,24 @@ def sheet(root, page, data):
     assert ink == expected, (code, ink ^ expected)
 
 
-def check(folder, dop=False):
-    base = folder / "Plaene/V02"
-    result = folder / "Berechnung/V02"
+def check(folder, dop=False, details=False):
+    if not details:
+        assert not (folder / "Plaene/V01/Nature").exists()
+    if details:
+        assert not dop
+        variant(folder, "V01", False, True)
+    variant(folder, "V02", dop, details)
+
+
+def variant(folder, code, dop, details):
+    base = folder / "Plaene" / code
+    result = folder / "Berechnung" / code
     root = base / "Nature"
-    assert not (folder / "Plaene/V01/Nature").exists()
     data = read(root / "Nature.json")
     assert [s["code"] for s in data] == ["KH-15-0", "KH-15-1", "KH-16-0", "KH-16-1", "KH-17-0"]
     with fitz.open(base / "KlimaHaus.pdf") as doc:
-        assert len(doc) == 22
-        for index, value in enumerate(data, 17):
+        assert len(doc) == (37 if details else 22)
+        for index, value in enumerate(data, 25 if details else 17):
             sheet(root, doc[index], value)
         if dop:
             assert "TEST-DOP-23" in doc[17].get_text()
@@ -70,7 +78,19 @@ def check(folder, dop=False):
         assert areas[key]["zone"] == soil[zone]
         assert abs(num(area) - areas[key]["area_m2"]) < 0.000501
     unit, = report["flows"]
-    assert unit["outcome"] == "failed"
+    assert unit["outcome"] == ("met" if details and code == "V02" else "failed")
+    if details:
+        expected = 160.0 if code == "V01" else 176.0
+        assert math.isclose(unit["volume_m3"], 439.6031)
+        assert math.isclose(unit["demand_m3h"], 0.4 * unit["volume_m3"])
+        assert unit["design_m3h"] == expected
+        assert unit["devices"] == {"1": expected}
+        assert math.isclose(unit["air_change"], expected / unit["volume_m3"])
+        states = {c["id"]: c["outcome"] for c in report["checks"]}
+        assert states["nature-light-3"] == states["nature-light-u1"] == "met"
+        assert states["nature-light-report"] == states["nature-vent-report"] == "document"
+        assert states["nature-radon-zone"] == states["nature-radon-contact"] == "met"
+        assert states["nature-radon-project"] == "document"
     rooms = []
     for plan in data[2:4]:
         (key, names, vol, demand, design), = plan["rows"]
@@ -108,4 +128,4 @@ def check(folder, dop=False):
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]), "--dop" in sys.argv)
+    check(Path(sys.argv[1]), "--dop" in sys.argv, "--details" in sys.argv)

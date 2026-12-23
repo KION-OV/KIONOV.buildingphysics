@@ -20,6 +20,63 @@ fn bild(ctx: &Context, s: &mut Study, v: &mut View, events: Vec<Event>) {
 }
 
 #[test]
+fn erste_ansicht_zeigt_die_gewaehlte_aussenoeffnung() {
+    let ctx = Context::default();
+    let mut study = Study::sample();
+    let mut view = View::new(&study);
+    view.choose(&mut study, Pick::Opening(21));
+    let before = serde_json::to_vec(&study.project).unwrap();
+    bild(&ctx, &mut study, &mut view, vec![]);
+    let a = &mut view.raum.bild.as_mut().unwrap().ansicht;
+    let (b, r) = a.viewer.bildstand(a.sichtbar()).unwrap();
+    let model = &study.case().model;
+    let (face, opening) = model.opening(21).unwrap();
+    let mid = (opening.a.v() + opening.b.v()) * 0.5;
+    let z = model.zones[face.from].z + opening.sill + opening.height * 0.5;
+    let pixel = b
+        .cam
+        .screen(ansicht3d::welt(
+            [mid.x, mid.y, z],
+            a.sichtbar().szene().mitte,
+        ))
+        .to_vec2()
+        / b.ss as f32;
+    assert!(r.contains(r.min + pixel));
+    let hit = a.sichtbar().kennung(b.hit(pixel)).unwrap();
+    assert_eq!(hit.gruppe, "opening/21");
+    a.viewer.blick.yaw = 0.36;
+    a.viewer.blick.pitch = 0.12;
+    study.lang = Lang::It;
+    bild(&ctx, &mut study, &mut view, vec![]);
+    let a = &view.raum.bild.as_ref().unwrap().ansicht;
+    assert_eq!(a.viewer.blick.yaw, 0.36);
+    assert_eq!(a.viewer.blick.pitch, 0.12);
+    assert_eq!(a.viewer.gruppe.as_deref(), Some("opening/21"));
+    assert_eq!(serde_json::to_vec(&study.project).unwrap(), before);
+}
+
+#[test]
+fn aussenblick_nutzt_die_tatsaechliche_fassade() {
+    let study = Study::sample();
+    assert!(aussenblick(&study, Pick::Room(0)).is_none());
+    assert!(aussenblick(&study, Pick::Opening(u32::MAX)).is_none());
+    let mut count = 0;
+    for (face, opening) in study.case().model.openings() {
+        let view = aussenblick(&study, Pick::Opening(opening.id));
+        if face.outside() {
+            let (yaw, _) = view.unwrap();
+            let (s, c) = (yaw as f64).sin_cos();
+            let n = face.outward.v().normalize();
+            assert!(-s * n.x - c * n.y > 0.8);
+            count += 1;
+        } else {
+            assert!(view.is_none());
+        }
+    }
+    assert!(count > 5);
+}
+
+#[test]
 fn variante_und_fensterbezug_bleiben_in_der_bauphysik() {
     let ctx = Context::default();
     let mut s = Study::new(Project::new_room("Synthetische Messung", 7.5, 4.2, 2.9).unwrap());

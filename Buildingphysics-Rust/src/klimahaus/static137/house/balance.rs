@@ -2,7 +2,7 @@
 //! All product factors are hypothetical. Nothing here records evidence.
 use super::super::{
     GENERAL, Input, OBJECT, Preset, VERSION,
-    review::{Target, water},
+    review::{Target, air, daylight, radon, water},
 };
 use super::Study;
 use anyhow::{Context, Result, ensure};
@@ -174,11 +174,48 @@ pub(super) fn install_details(study: &mut Study) -> Result<()> {
     study.project.name =
         "Haus am Hof · Sockel und Einbau A.11 / Casa al maso · Zoccolo e posa A.11".into();
     for c in &mut study.project.cases {
+        let room = c
+            .model
+            .zones
+            .iter()
+            .find(|z| z.id == "room/0/3-4-5-6-7-8-10-12/1")
+            .context("Wohnen und Essen / Soggiorno e pranzo")?;
         let cfg = c.kh_static.as_mut().context("KlimaHaus")?;
         cfg.fields.insert(
             format!("{GENERAL}!E13"),
             Input::Text(format!("KIONOV Hof Detail A11 {}", c.name)),
         );
+        // A single dwelling in the detached Bozen example. Keep the actual
+        // flow in each design, even when it fails the minimum air change.
+        let a = &mut cfg.audit;
+        let device = a.mechanical.devices.get(&1).context("V1")?;
+        let flow = device.gross_flow.context("Luftmenge / Portata")?;
+        ensure!(
+            cfg.example
+                && a.indoor.empty()
+                && a.light_rooms.is_empty()
+                && a.radon.empty()
+                && a.measures.get("apartments") == Some(&1.)
+                && device.zones.len() == 9
+                && c.model.zones.iter().all(|z| device.zones.contains(&z.id)),
+            "Beispielwohnung / Alloggio di esempio"
+        );
+        a.light_rooms
+            .insert(room.id.clone(), daylight::Choice::default());
+        a.indoor.units.push(air::Unit {
+            id: 1,
+            name: "Wohnen / Abitazione".into(),
+            route: air::Route::Mechanical,
+            zones: device.zones.clone(),
+            supply: [(1, flow)].into_iter().collect(),
+            ..Default::default()
+        });
+        a.radon.municipality = Some(8);
+        a.radon.contact = Some(radon::at_ground(&c.model));
+        a.validate()?;
+        cfg.notes.push_str(&format!(
+            " Eine Wohnung in Bozen. Hauptwohnraum 0.03, V1 versorgt neun Räume mit insgesamt {flow} m³/h. / Un alloggio a Bolzano. Soggiorno 0.03, V1 serve nove locali con {flow} m³/h complessivi."
+        ));
         let profiles = &mut cfg.audit.joints.installation;
         ensure!(
             profiles
@@ -288,6 +325,22 @@ mod tests {
             let mut original = prior.clone();
             let src = original.kh_static.as_mut().unwrap();
             assert!(src.audit.joints.rafts.is_empty());
+            assert!(src.audit.indoor.empty() && src.audit.light_rooms.is_empty());
+            let units = &cfg.audit.indoor.units;
+            assert_eq!(units.len(), 1);
+            assert_eq!(units[0].zones.len(), 9);
+            assert_eq!(units[0].supply[&1], if b { 176. } else { 160. });
+            assert!(!units[0].complete && units[0].rooms.is_empty());
+            let light = &cfg.audit.light_rooms;
+            assert_eq!(light.len(), 1);
+            let room = &light["room/0/3-4-5-6-7-8-10-12/1"];
+            assert_eq!(room.usage, daylight::Use::Living);
+            assert!(room.glazing.is_empty() && !room.simulate && room.external_mean.is_none());
+            assert_eq!(cfg.audit.radon.municipality, Some(8));
+            assert_eq!(cfg.audit.radon.contact, Some(true));
+            src.audit.indoor = cfg.audit.indoor.clone();
+            src.audit.light_rooms = light.clone();
+            src.audit.radon = cfg.audit.radon.clone();
             src.audit.joints = joints.clone();
             src.types.insert(floor.into(), 11);
             src.notes = cfg.notes.clone();

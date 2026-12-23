@@ -1591,7 +1591,7 @@ dependencies = [
 
 [[package]]
 name = "kionov-buildingphysics"
-version = "0.6.0-alpha.12"
+version = "0.6.0"
 dependencies = [
  "ab_glyph",
  "ab_glyph_rasterizer",

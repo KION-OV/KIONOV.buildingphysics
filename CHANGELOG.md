@@ -1,7 +1,13 @@
 # Änderungen
 
-## In Entwicklung
+## 0.6.0
 
+- **[Prüfstand](Buildingphysics-Rust/KlimaHaus.md#projektmappe-pläne-und-belege)** · Jede neue Projektmappe enthält eine lokale HTML-Übersicht. Sie führt von den Varianten zu Jahreswerten, Excel-Abgleich, Kosten, Wärmebrücken, Nachweisen und Plänen. Die App prüft die Dateien vor dem Öffnen.
+- **[Bodenplatte F2 und Mobilität](Buildingphysics-Rust/KlimaHaus.md#bodenplatte-f2-und-mobilität-prüfen)** · Die App liest die bestätigten Felder der ersten Bodenplatte und die Stellplätze im Excel-Export mit 17 Blättern. Mit dem Original prüft sie vor und nach der Ergänzung 154 Ergebnisfelder je Variante. Der Windows-Test mit ProCasaClima 1.3.7 umfasst zwei neue Zielprojekte. Alle 308 Kennwerte und beide Stundenreihen blieben nach der Korrektur erhalten.
+- **[Neubau und Sanierung](Buildingphysics-Rust/KlimaHaus.md#rechenbeispiele-und-prüfgrenzen)** · Am selben Gebäude lassen sich Nature, KlimaHaus R und die Kosten über 30 Jahre vergleichen. Die Nature-Blätter der F2-Studie verknüpfen die Fenster des Wohnraums und die Lüftung beider Geschosse mit dem Modell. Die Ansätze in App, PDF und CSV weisen die wirksamen Wärmebrücken der Statik und die Werte des Stundenmodells getrennt aus. Die Lüftungsstudie erkennt die beiden geprüften Gerätelisten vom 22.12. und 05.11.2026.
+- **[Windows und Linux](Buildingphysics-Rust/KlimaHaus.md#projektmappe-pläne-und-belege)** · Beide Programme berechnen die Kantenlängen im geneigten Dachquerschnitt mit demselben Rechenweg. Der neue Vergleich zweier Projektmappen prüft auch die genaue Zahl der FEM-Iterationen.
+- **[Bearbeitung in KIONOV.plan](Buildingphysics-Rust/KlimaHaus.md#plan-komponenten-bauen)** · Die optionalen Komponenten für Windows und Linux verwenden den öffentlichen PLAN-Quellstand. Ein Prüffall übernimmt Änderungen an Fenstern, Türen und einem Raum auf zwei Geschossen und weist veraltete oder vertauschte Arbeitskopien zurück. Die gemeinsame 3D-Ansicht zeigt Original und Berechnungsmodell.
+- **[3D-Ansicht](Buildingphysics-Rust/Ansicht3D.md)** · Beim Öffnen des Berechnungsmodells blickst du auf die Fassade der gewählten Außenöffnung. Mit **F-21 zeigen** holst du das Beispiel nach dem Drehen oder Vergrößern wieder ins Bild.
 - Der XLSX-Vergleich zeigt die [Auswirkung des Stundenklimas](Buildingphysics-Rust/KlimaHaus.md#stundenklima-beim-export-vergleichen) auf den lokalen Jahresbedarf, den PV-Eigenverbrauch, die Emissionen und die Gesamtkosten. Im Bericht bleiben die verglichenen Eingaben und die lokale Gegenrechnung getrennt.
 - Die [Feldzuordnung vor dem Export](Buildingphysics-Rust/KlimaHaus.md#feldzuordnung-vor-dem-export) zeigt für Excel und Launcher die bekannten Zielzellen und offene Eingaben je Variante. Die App weist vor der Übergabe auf mögliche Kostenverluste hin und legt die Adressen als `XLSX-Zuordnung.csv` ab.
 - Die Suchleiste nutzt bei wenig Platz einen kürzeren Hinweis auf Deutsch und Italienisch.

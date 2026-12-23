@@ -19,11 +19,16 @@ HEAT = "Heizanlagen - Riscaldamento!"
 PV = "Solaranlage - Impianti solari!"
 USE = "Objektdaten - dati dell'oggetto!"
 RATE = "Daten-Dati!D22"
+GROUND = "calc boden-terr(det)!"
+SPACES = "Mobilität - Mobilità!C5"
 # Sample addresses where a shift, gap or different meaning would be consequential.
 SLOTS = {
     "Allg. Daten - dati generali!E13": ("Daten!C2", "Daten!C2"),
     USE + "J6": ("Daten!E42", ""),
     USE + "G18": ("Daten!C53", "Daten!C53"),
+    SPACES: ("Dati gen_DLH6!C13", ""),
+    **{GROUND + c + "14": (GROUND + c + "3", "") for c in "BCDEFGKL"},
+    **{GROUND + addr: ("", "") for addr in ("G6", "G7", "M14")},
     PV + "J40": (PV + "C19", PV + "C19"),
     "Daten-Dati!D20": ("Costi-Benefici!B24", "Costi-Benefici!B24"),
     RATE: ("Costi-Benefici!B26", ""),
@@ -131,18 +136,15 @@ def check(source, nature_details=False, report=None, xlsx=None):
         total = Counter(slots[k][0] for k in filled)
         counts.append(tuple(total[k] for k in ("direct", "code", "unmapped")))
         if nature_details:
-            expected = {"B14", "C14", "D14", "G6", "G7", "K14", "L14", "M14"}
-            if variant == "B":
-                expected.update(["E14", "F14", "G14"])
-            missing = {"calc boden-terr(det)!" + a for a in expected}
-            missing.add("Mobilität - Mobilità!C5")
+            missing = {GROUND + a for a in ("G6", "G7", "M14")}
             if name == "launcher":
-                missing.add(RATE)
+                missing.update((RATE, SPACES))
+                missing.update(GROUND + c + "14" for c in ("BCDKL" if variant == "A" else "BCDEFGKL"))
             assert {k for k in filled if slots[k][0] == "unmapped"} == missing
     if nature_details:
         assert (len(filled), len(costs), *counts) == {
-            "A": (1025, 107, (1011, 5, 9), (1010, 5, 10)),
-            "B": (1257, 111, (1239, 6, 12), (1238, 6, 13)),
+            "A": (1025, 107, (1017, 5, 3), (1010, 5, 10)),
+            "B": (1257, 111, (1248, 6, 3), (1238, 6, 13)),
         }[variant]
     print("BP-OUTGOING", variant, len(filled), len(costs), *counts, "OK")
 

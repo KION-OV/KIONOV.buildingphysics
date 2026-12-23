@@ -249,9 +249,9 @@ fn indexed(hash: &str) -> bool {
         serde_json::from_slice(include_bytes!("../../../../../KlimaHaus-Quellen.json"))
             .expect("Source index");
     index.iter().filter(|v| v["id"] == "1179").any(|v| {
-        v["files"]
-            .as_array()
-            .into_iter()
+        ["files", "previous"]
+            .iter()
+            .filter_map(|&key| v[key].as_array())
             .flatten()
             .any(|f| f["sha256"] == hash)
     })
@@ -260,11 +260,11 @@ impl Catalogue {
     pub fn register(path: &Path) -> Result<Self> {
         Self::register_checked(path, None)
     }
-    pub(crate) fn register_checked(path: &Path, required: Option<&str>) -> Result<Self> {
+    pub(crate) fn register_checked(path: &Path, required: Option<&[&str]>) -> Result<Self> {
         let bytes = store::read(path, 64)?;
         let sha = store::hash(&bytes);
         ensure!(
-            required.is_none_or(|pin| pin == sha),
+            required.is_none_or(|pins| pins.contains(&sha.as_str())),
             "Die Geräteliste passt nicht zum Beispiel. / Elenco VMC non compatibile con l’esempio."
         );
         let list = Self::parse(&bytes)?;
@@ -306,6 +306,16 @@ impl Sources {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn both_checked_ventilation_lists_stay_traceable() {
+        assert!(indexed(
+            "df7f4e6ac2e005a703910633d18ab9695df07fcd5af9b3caa461d36ba630ab24"
+        ));
+        assert!(indexed(
+            "580c2562257315c70ab311d89058f4706353a3ca00e6b53166e3d78e20297911"
+        ));
+        assert!(!indexed(&"0".repeat(64)));
+    }
     #[test]
     fn ambiguous_values_are_not_repeated() {
         assert_eq!(

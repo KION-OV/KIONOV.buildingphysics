@@ -5,7 +5,10 @@ from pathlib import Path
 import json
 import math
 
-TABLE = "580c2562257315c70ab311d89058f4706353a3ca00e6b53166e3d78e20297911"
+FIRST_ROW = {
+    "580c2562257315c70ab311d89058f4706353a3ca00e6b53166e3d78e20297911": 33,
+    "df7f4e6ac2e005a703910633d18ab9695df07fcd5af9b3caa461d36ba630ab24": 35,
+}
 OBJECT = "Objektdaten - dati dell'oggetto!"
 
 
@@ -18,7 +21,10 @@ def ventilation(audit, use, zones, i):
     unit, = audit["indoor"]["units"]
     device = audit["mechanical"]["devices"]["1"]
     point = device["point"]
-    assert point["sha256"] == TABLE and point["row"] == 33 + i and point["position"] == 2
+    assert point["row"] == FIRST_ROW[point["sha256"]] + i and point["position"] == 2
+    assert point["title"].endswith(["LG 350 F", "LG 450 V"][i])
+    assert point["specific"] == [.16, .22][i]
+    assert point.get("latent") == [69, None][i]
     assert point["flow"] == point["reference"] == device["gross_flow"] == flow
     assert point["maximum"] == maximum and point["recovery"] == recovery
     assert math.isclose(flow / maximum, .7)

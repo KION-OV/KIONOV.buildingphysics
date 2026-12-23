@@ -11,13 +11,19 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 FALLBACK = Path(__file__).resolve().parent / "third-party"
 NOTICE = re.compile(r"(?:unlicense|licen[sc]e|copying|copyright|notice|ofl|ufl|apache)(?:[-_ .\d].*)?", re.I)
-EGUI = {"epaint_default_fonts", "epaint", "emath", "ecolor", "eframe", "egui", "egui-winit", "egui_glow"}
+EGUI = {"epaint_default_fonts", "epaint", "emath", "ecolor", "eframe", "egui", "egui-winit", "egui_glow", "egui-wgpu"}
 # A few crates omit the workspace license. Only use the reviewed upstream
 # versions. A new version needs its own review, even for the same SPDX name.
 EXTERNAL = {
     ("alloc-stdlib", "0.2.4"): "alloc-stdlib",
     ("clipboard-win", "5.5.0"): "clipboard-win",
     ("gl_generator", "0.14.0"): "gl-rs",
+    ("gpu-alloc", "0.6.2"): "gpu-alloc",
+    ("gpu-alloc-types", "0.3.1"): "gpu-alloc",
+    ("gpu-descriptor", "0.3.2"): "gpu-descriptor",
+    ("gpu-descriptor-types", "0.2.0"): "gpu-descriptor",
+    ("hexf-parse", "0.2.1"): "hexf-parse",
+    ("naga", "24.0.0"): "naga",
     ("khronos_api", "3.1.0"): "gl-rs",
     ("i_key_sort", "0.12.0"): "i_key_sort",
     ("i_overlay", "9.3.0"): "i_overlay",
@@ -83,6 +89,13 @@ def notices(package, expected_hash):
     if key in EXTERNAL:
         name = EXTERNAL[key] + ".txt"
         texts["upstream/" + name] = (FALLBACK / name).read_text(encoding="utf-8")
+    if key in {("codespan-reporting", "0.11.1"), ("spirv", "0.3.0+sdk-1.3.268.0")}:
+        # Both upstream repositories use the same unmodified Apache 2.0
+        # text as Bibliothek. Keep a single reviewed copy in the tree.
+        apache = (ROOT.parent / "Bibliothek/LICENSE").read_bytes().replace(b"\r\n", b"\n")
+        if sha256(apache).hexdigest() != "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4":
+            raise ValueError(f"Unexpected Apache 2.0 text for {stem}")
+        texts["upstream/LICENSE"] = apache.decode("utf-8")
     if key[0] == "epaint_default_fonts":
         texts["fonts/credits"] = (
             "Noto Emoji Regular – Copyright 2013 Google Inc. All Rights Reserved. SIL OFL 1.1.\n"

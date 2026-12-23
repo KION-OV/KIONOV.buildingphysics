@@ -4,6 +4,8 @@
 
 Copyright © 2026 KIONOV. Für den eigenen Code, die eigene Dokumentation und die eigenen synthetischen Beispiele dieses Projekts gilt die [GNU Affero General Public License, Version 3](LICENSE) (`AGPL-3.0-only`). Das schließt die Desktop-App, Solver 64, das Rechenblatt und die Werkzeuge zum Erstellen der Programme ein.
 
+Die mitgelieferte [3D-Ansicht](Buildingphysics-Rust/module/ansicht3d) steht ebenfalls unter [AGPL-3.0-only](Buildingphysics-Rust/module/ansicht3d/LICENSE). Die ausgelieferten Programme enthalten denselben vollständigen Lizenztext unter `LICENSE`.
+
 Die gemeinsame Bibliothek unter [Bibliothek](Bibliothek) einschließlich des eigenen Beispielkatalogs steht unter der [Apache License 2.0](Bibliothek/LICENSE). Sie kann unabhängig von der Desktop-App verwendet werden.
 
 Für fremde Bestandteile, auch für in Beispiele übernommene Daten, gelten die nachstehenden Bedingungen. Die enthaltenen Lizenztexte sind maßgeblich. Das Programm wird ohne Gewähr im Umfang der anwendbaren Lizenzen bereitgestellt.
@@ -46,7 +48,13 @@ Einzelne Pakete verweisen auf eine Lizenz im übergeordneten Projekt. Für diese
 | --- | --- |
 | alloc-stdlib 0.2.4 | [Lizenztext](https://github.com/dropbox/rust-alloc-no-stdlib/blob/ae42d22078b98549e987d2f03d12df7b984fde47/LICENSE) |
 | clipboard-win 5.5.0 | [Lizenztext](https://github.com/DoumanAsh/clipboard-win/blob/a71229f8eab05000491982a0e6b4b3e66b3e0c6c/LICENSE) |
-| egui und zugehörige Crates 0.31.1 | [Lizenztext](https://github.com/emilk/egui/blob/1669e52a7ccfc3489c1b0999b9ed48894a0b3887/LICENSE-MIT) |
+| codespan-reporting 0.11.1 | [Lizenztext](https://github.com/brendanzab/codespan/blob/fd389a13f5bb6d625b71e2e4694b26e127f393f9/LICENSE) |
+| egui, egui-wgpu und zugehörige Crates 0.31.1 | [Lizenztext](https://github.com/emilk/egui/blob/1669e52a7ccfc3489c1b0999b9ed48894a0b3887/LICENSE-MIT) |
+| gpu-alloc 0.6.2 und gpu-alloc-types 0.3.1 | [Hinweis](https://github.com/zakarumych/gpu-alloc/blob/61020bdcb4eb04fca6bbf748aeb9570e859236e0/COPYING) · [MIT](https://github.com/zakarumych/gpu-alloc/blob/61020bdcb4eb04fca6bbf748aeb9570e859236e0/license/MIT) · [Types](https://github.com/zakarumych/gpu-alloc/blob/7ddd1fe576fcfc503347eb97e476a47581479f22/license/MIT) |
+| gpu-descriptor 0.3.2 und gpu-descriptor-types 0.2.0 | [Hinweis](https://github.com/zakarumych/gpu-descriptor/blob/bb28b4e55b742e0ea3e7a0968e7ee6287ba0e06a/COPYING) · [MIT](https://github.com/zakarumych/gpu-descriptor/blob/bb28b4e55b742e0ea3e7a0968e7ee6287ba0e06a/license/MIT) · [Types](https://github.com/zakarumych/gpu-descriptor/blob/9f2fb9546591322e7b77ee1e79385e01effd85e4/license/MIT) |
+| hexf-parse 0.2.1 | [Lizenzangabe](https://github.com/lifthrasiir/hexf/blob/4225763d744183d720f575ae96d04161b4d08ea0/parse/Cargo.toml) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode.en) |
+| naga 24.0.0 | [Lizenztext](https://github.com/gfx-rs/wgpu/blob/dc1e50e08cd4a5c8d6c3e8a180e93535d40bec4a/LICENSE.MIT) |
+| spirv 0.3.0+sdk-1.3.268.0 | [Lizenztext](https://github.com/gfx-rs/rspirv/blob/e91a5debc10c395b36db7721dfff6326d697a1e2/LICENSE) |
 | i_key_sort 0.12.0 | [Lizenztext](https://github.com/iShape-Rust/iKeySort/blob/688424e09b7758d04e62e350160d164c7384f54b/LICENSE) |
 | i_overlay 9.3.0 | [Lizenztext](https://github.com/iShape-Rust/iOverlay/blob/5fc87dfa69706b65dadb3779c2a78cedd1ce762b/LICENSE-MIT) |
 | profiling 1.0.18 | [Lizenztext](https://github.com/aclysma/profiling/blob/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-MIT) |

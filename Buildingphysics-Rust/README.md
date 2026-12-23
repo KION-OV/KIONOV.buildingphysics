@@ -8,7 +8,7 @@ Die folgenden Starter setzen eine gebaute Anwendung voraus. Die öffentlichen Pa
 
 [KlimaHaus unter Windows und Linux](KlimaHaus.md) · **Auswertung → KlimaHaus → Statik** öffnet die lokale Berechnung für ProCasaClima 1.3.7. [Haus am Hof öffnen](KlimaHaus.cmd), die [Seehöhe und die Höhendifferenz](KlimaHaus.md#bezugshöhe-und-seehöhe) prüfen, Varianten vergleichen und unter **Pläne** vom Grundriss zum Anschlussdetail wechseln. PDF, DXF und bearbeitbare Ansichten für KIONOV.plan stehen direkt dort zur Verfügung. Unter **Vergleich → Ansätze** lassen sich die statische Nutzung und die täglichen Raumprofile der Stundenrechnung gegenüberstellen. Eine [gespeicherte XLSM](KlimaHaus.md#gespeicherte-xlsm-nachrechnen) lässt sich auf beiden Systemen ohne Excel und ohne Zuordnung zu einer Variante nachrechnen. Das registrierte Excel-Projekt dient dem offiziellen Export unter Windows. [XLSX mit Projektstand vergleichen](KlimaHaus.md#xlsx-vor-der-zuordnung-prüfen) prüft den Export unter Windows und Linux, bevor er dem Antrag oder Endstand zugeordnet wird. Die [Probe nach dem Rückimport](KlimaHaus.md#fernwärme-und-direktstrom-nach-dem-import) zeigt auch, wie sich verlorene Angaben zu Fernwärme und öffentlicher Nutzung auf die Rechnung auswirken.
 
-**Entwicklungsstand nach Alpha 12** · Unter **KlimaHaus → Statik → Rückimport prüfen** lassen sich [zwei Rückimporte vergleichen](KlimaHaus.md#zwei-rückimporte-vergleichen). Bei fehlenden Kosten oder geänderten Kennwerten zeigen die Eingaben, wie sich ein Wert zwischen Original, exportierter XLSX und importiertem Projekt verändert.
+**0.6.0** · In der [Projektmappe](KlimaHaus.md#projektmappe-pläne-und-belege) führt **Prüfstand öffnen** vom Variantenvergleich zur Berechnung, zu den Plänen und zu offenen Nachweisen. Der [Abgleich für Bodenplatte F2 und Mobilität](KlimaHaus.md#bodenplatte-f2-und-mobilität-prüfen) prüft in Excel und KIONOV denselben Projektstand. Unter **KlimaHaus → Statik → Rückimport prüfen** lassen sich [zwei Rückimporte vergleichen](KlimaHaus.md#zwei-rückimporte-vergleichen). Bei fehlenden Kosten oder geänderten Kennwerten zeigen die Eingaben, wie sich ein Wert zwischen Original, exportierter XLSX und importiertem Projekt verändert.
 
 Über **KlimaHaus → Jahresbilanz → Ungedeckter Kühlbedarf** kannst du [Leistung und Stunden im Monatsmodell nachprüfen](KlimaHaus.md#monatliche-kühlleistung-nachprüfen). Die Rechenprobe bei einer elektrischen Kältemaschine lässt den Entwurf unverändert.
 
@@ -53,9 +53,9 @@ Unter **KlimaHaus → Pläne → Flächen** zeigen die [Volumenblätter](KlimaHa
 
 [Fachprüfung und Plan-Anbindung](Fachpruefung-Alpha3.md) · [Südtirol](Suedtirol-IT-BZ.md) · [Plan-Import für Südtirol](Plan-Suedtirol.cmd)
 
-Lokale Rust-Anwendung für Bauphysik · **0.6.0-alpha.12** · Deutsch und Italienisch
+Lokale Rust-Anwendung für Bauphysik · **0.6.0** · Deutsch und Italienisch
 
-[Windows herunterladen](https://github.com/KION-OV/KIONOV.buildingphysics/releases/download/v0.6.0-alpha.12/KIONOV.buildingphysics-0.6.0-alpha.12-Windows-x86_64.zip) · [Windows ohne OpenGL](Grafik-ohne-OpenGL.cmd) · [Linux](Linux/Start.sh) · [Italiano](Leggimi.md) · [Aktuelle Ansichten](Einblick.html)
+[Windows herunterladen](https://github.com/KION-OV/KIONOV.buildingphysics/releases/download/v0.6.0/KIONOV.buildingphysics-0.6.0-Windows-x86_64.zip) · [Windows ohne OpenGL](Grafik-ohne-OpenGL.cmd) · [Linux](Linux/Start.sh) · [Italiano](Leggimi.md) · [Aktuelle Ansichten](Einblick.html)
 
 **Direkt in das gerechnete Beispiel** · [Beispiel-Start.cmd](Beispiel-Start.cmd) öffnet Haus am Hof mit beiden Hygro3D-Ergebnissen. In der Variante B die **Hygrothermik** wählen. Über die räumliche Ansicht oder einen Schnitt lassen sich Temperatur und Feuchte am gewählten Zeitpunkt ablesen.
 
@@ -69,8 +69,8 @@ Im entpackten Windows-Ordner erstellt `.\Verknuepfungen.ps1` in PowerShell die E
 
 | System | Start | Download |
 | --- | --- | --- |
-| Windows x86-64 | `KIONOV-buildingphysics.exe` oder [Beispiel](Beispiel-Start.cmd) | [Windows-ZIP](https://github.com/KION-OV/KIONOV.buildingphysics/releases/download/v0.6.0-alpha.12/KIONOV.buildingphysics-0.6.0-alpha.12-Windows-x86_64.zip) |
-| Linux x86-64 mit X11 oder Xwayland | Im entpackten Paket `sh Start.sh` oder `sh Beispiel.sh` | [Linux-Archiv](https://github.com/KION-OV/KIONOV.buildingphysics/releases/download/v0.6.0-alpha.12/KIONOV.buildingphysics-0.6.0-alpha.12-Linux-x86_64.tar.gz) |
+| Windows x86-64 | `KIONOV-buildingphysics.exe` oder [Beispiel](Beispiel-Start.cmd) | [Windows-ZIP](https://github.com/KION-OV/KIONOV.buildingphysics/releases/download/v0.6.0/KIONOV.buildingphysics-0.6.0-Windows-x86_64.zip) |
+| Linux x86-64 mit X11 oder Xwayland | Im entpackten Paket `sh Start.sh` oder `sh Beispiel.sh` | [Linux-Archiv](https://github.com/KION-OV/KIONOV.buildingphysics/releases/download/v0.6.0/KIONOV.buildingphysics-0.6.0-Linux-x86_64.tar.gz) |
 
 Die Pakete sind für lokale Tests vorgesehen. Jeweils vollständig in einen beschreibbaren Ordner entpacken. Eine Installation ist dafür nicht nötig. Beide enthalten das Beispiel und die zweisprachigen Ansichten. Solver 64 ist in beiden Anwendungen enthalten. Aus dem Quellordner unter Linux zuerst `chmod +x Linux/KIONOV-buildingphysics` und dann `sh Linux/Start.sh` ausführen. Für die portable Fassung muss ein lokaler X11-Socket erreichbar sein. Die Tests mit dem Grat-Abbild fanden in einer eigenen Sitzung statt.
 

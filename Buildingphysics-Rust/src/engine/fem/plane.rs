@@ -41,7 +41,7 @@ impl RoofPlane {
                 && gradient.is_finite(),
             "{msg}"
         );
-        let cos = 1. / gradient.hypot(1.);
+        let cos = 1. / section_length(gradient, 1.);
         let sin = gradient * cos;
         // Keep even the short side of each arm beyond its requested cut.
         let wall_height_m = wall_reach + wall_m * gradient.max(0.);

@@ -1,10 +1,10 @@
 # KIONOV.buildingphysics
 
-[Download](https://github.com/KION-OV/KIONOV.buildingphysics/releases/tag/v0.6.0-alpha.12) · [Codici SHA-256](https://github.com/KION-OV/KIONOV.buildingphysics/releases/download/v0.6.0-alpha.12/SHA256SUMS) · [Licenze](../THIRD_PARTY_NOTICES.md) · [Deutsch](README.md)
+[Download](https://github.com/KION-OV/KIONOV.buildingphysics/releases/tag/v0.6.0) · [Codici SHA-256](https://github.com/KION-OV/KIONOV.buildingphysics/releases/download/v0.6.0/SHA256SUMS) · [Licenze](../THIRD_PARTY_NOTICES.md) · [Deutsch](README.md)
 
 Verifica il codice SHA-256 dell’archivio prima di estrarlo. I pacchetti pubblici includono l’applicazione, il solutore e gli esempi. Per i progetti nativi di KIONOV.plan occorrono programmi separati. Per l’esportazione ufficiale servono ProCasaClima ed Excel su Windows. Questa versione preliminare non è certificata.
 
-**Sviluppo successivo alla versione Alpha 12** · In **CasaClima → Calcolo → Verifica reimportazione** seleziona l’originale, il file XLSX e il progetto reimportato di A. Scegli [Confronta due importazioni](KlimaHaus.md#zwei-rückimporte-vergleichen) e aggiungi i file di B. Se hai importato due volte lo stesso file, attiva **Usa originale e XLSX di A**. In **Dati** puoi cercare una cella come `D20` e vedere come è cambiata la durata del calcolo economico. **Verifica solo A** e **Verifica solo B** aprono il dettaglio di ciascuna importazione. Con Esc torni al confronto. Lo studio resta invariato.
+**0.6.0** · Nel [dossier](KlimaHaus.md#projektmappe-pläne-und-belege) usa **Apri riepilogo** per confrontare le varianti, consultare le tavole e verificare quali documenti mancano. Per il pavimento F2, conserva sia il progetto XLSM originale sia l’esportazione XLSX. In KIONOV su Windows usa **Confronta pavimento, clima e testi** per verificare i campi e le 8.760 ore della stazione. Dopo il salvataggio [controlla la reimportazione](KlimaHaus.md#bodenplatte-f2-und-mobilität-prüfen) su Windows o Linux. In **CasaClima → Calcolo → Verifica reimportazione** seleziona l’originale, il file XLSX e il progetto reimportato di A. Scegli [Confronta due importazioni](KlimaHaus.md#zwei-rückimporte-vergleichen) e aggiungi i file di B. Se hai importato due volte lo stesso file, attiva **Usa originale e XLSX di A**. In **Dati** puoi cercare una cella come `D20` e vedere come è cambiata la durata del calcolo economico. **Verifica solo A** e **Verifica solo B** aprono il dettaglio di ciascuna importazione. Con Esc torni al confronto. Lo studio resta invariato.
 
 Da **CasaClima → Bilancio annuale → Freddo non coperto** puoi verificare [potenza e ore di calcolo del mese](KlimaHaus.md#monatliche-kühlleistung-nachprüfen). Per un refrigeratore elettrico la prova sulla cella J42 lascia invariati i dati del progetto.
 
@@ -49,11 +49,11 @@ Con **Elementi → Apri libreria** scegli pareti, solai, coperture, pavimenti a 
 
 Esporta il modello in formato JSON da Analisi. Su Windows apri il comando indicato e scegli il file. Su Linux usa `sh Plan-Suedtirol.sh Analisi.json --it`. Conferma il comune, le coordinate e l’orientamento. Verifica le trasmittanze importate e completa materiali, clima, orari e dati acustici. Salva il progetto con un nuovo nome. Lo studio segue automaticamente le revisioni salvate nei file .kplan con il lettore installato e nei file .bp-plan.json su entrambe le piattaforme. L’esportazione JSON ordinaria resta una copia statica.
 
-Applicazione locale in Rust · **0.6.0-alpha.12** · [Deutsch](README.md) · [Anteprima](Einblick.html)
+Applicazione locale in Rust · **0.6.0** · [Deutsch](README.md) · [Anteprima](Einblick.html)
 
 ## Avvio
 
-Per iniziare scarica il pacchetto per [Windows x86-64](https://github.com/KION-OV/KIONOV.buildingphysics/releases/download/v0.6.0-alpha.12/KIONOV.buildingphysics-0.6.0-alpha.12-Windows-x86_64.zip) oppure per [Linux x86-64](https://github.com/KION-OV/KIONOV.buildingphysics/releases/download/v0.6.0-alpha.12/KIONOV.buildingphysics-0.6.0-alpha.12-Linux-x86_64.tar.gz). Estrai l’intera cartella prima di avviare l’applicazione. Su Linux, nello stesso percorso del programma, `sh Esempio.sh` apre direttamente il progetto calcolato. Su Windows avvia **Avvia-IT.cmd** e apri il file [Haus-am-Hof-IT.kionovbp](Beispiel/Haus-am-Hof-IT.kionovbp) con **Ctrl+O**.
+Per iniziare scarica il pacchetto per [Windows x86-64](https://github.com/KION-OV/KIONOV.buildingphysics/releases/download/v0.6.0/KIONOV.buildingphysics-0.6.0-Windows-x86_64.zip) oppure per [Linux x86-64](https://github.com/KION-OV/KIONOV.buildingphysics/releases/download/v0.6.0/KIONOV.buildingphysics-0.6.0-Linux-x86_64.tar.gz). Estrai l’intera cartella prima di avviare l’applicazione. Su Linux, nello stesso percorso del programma, `sh Esempio.sh` apre direttamente il progetto calcolato. Su Windows avvia **Avvia-IT.cmd** e apri il file [Haus-am-Hof-IT.kionovbp](Beispiel/Haus-am-Hof-IT.kionovbp) con **Ctrl+O**.
 
 Nell’[anteprima locale](Einblick.html) seleziona **IT** per vedere 59 immagini dell’interfaccia italiana, incluse [pianta](Einblick.html#KH-Grundriss), [sezione](Einblick.html#KH-Schnitt) e [facciata](Einblick.html#KH-Fassade). Per modificare i dati apri l’applicazione Rust.
 

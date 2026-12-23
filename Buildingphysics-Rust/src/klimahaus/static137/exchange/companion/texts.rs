@@ -1,7 +1,7 @@
-//! Optional step after the official IMPORTA macro. The empty strings
-//! cannot be inferred from an absent export record. Use only a verified
-//! original and a complete reconstruction with no extra input values.
+//! Optional step after the official IMPORTA macro. Verify all readings
+//! against the original before preparing the known text and slab repairs.
 use super::*;
+mod slab;
 
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct ImportTexts {
@@ -10,6 +10,8 @@ pub(crate) struct ImportTexts {
     pub project: String,
     pub labels: BTreeMap<String, String>,
     pub empty: BTreeSet<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slab: Option<slab::Slab>,
     pub results: BTreeMap<String, Input>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub errors: BTreeMap<String, String>,
@@ -41,10 +43,6 @@ pub(crate) fn prepare(
     );
     export_errors(&export)?;
     let (original_sha256, inputs, saved) = project(t, &export, original)?;
-    ensure!(
-        inputs.supplements().is_empty(),
-        "XLSX unvollständig. Original und Export vergleichen. / XLSX incompleto. Confrontare originale ed esportazione."
-    );
     let mut labels = BTreeMap::new();
     for x in inputs.source.iter().filter(|x| x.origin == Provider::Type) {
         let sheet = x.xlsm.strip_suffix("!P6").context("P6")?;
@@ -111,6 +109,7 @@ pub(crate) fn prepare(
             _ => bail!("Ergebnis / Risultato · {name}"),
         }
     }
+    let slab = slab::prepare(t, &inputs, &labels, &empty, &results, &errors)?;
     ensure!(
         results.len() + errors.len() == 154
             && store::file_hash(original)? == original_sha256
@@ -124,6 +123,7 @@ pub(crate) fn prepare(
         project: export.project,
         labels,
         empty,
+        slab,
         results,
         errors,
         weather: inputs.weather,
@@ -201,6 +201,61 @@ mod tests {
             out.sync_all()?;
         }
         assert!(prepare(&t, &path, &file("RETURN")?, &pin).is_err());
+        Ok(())
+    }
+
+    #[test]
+    #[ignore = "local 1.3.7 ESPORTA, original and uncorrected IMPORTA for both F2 examples"]
+    fn slab_before_and_after_import() -> Result<()> {
+        let t = Template::load(None)?;
+        let get = |kind: &str, v: &str| -> Result<PathBuf> {
+            Ok(std::env::var_os(format!("KIONOV_KH_F2_{kind}_{v}"))
+                .context("F2")?
+                .into())
+        };
+        for (v, other, count, conductivity, capacity) in
+            [("A", "B", 5, 1.713, 1.947), ("B", "A", 6, 2.327, 2.183)]
+        {
+            let path = get("EXPORT", v)?;
+            let original = get("SOURCE", v)?;
+            let received = get("RAW", v)?;
+            let pin = store::file_hash(&path)?;
+            let plan = prepare(&t, &path, &original, &pin)?;
+            let data = serde_json::to_value(&plan)?;
+            assert_eq!(plan.project, format!("KIONOV Hof F2 Probe {v}"));
+            assert_eq!(plan.labels.len(), count);
+            assert_eq!(plan.empty.len(), 2);
+            assert_eq!(plan.available(), 154);
+            assert_eq!(data["weather"]["source"]["station"], "Bolzano");
+            let slab = &data["slab"];
+            let values = slab["values"].as_object().context("F2")?;
+            assert_eq!(values.len(), 5);
+            let actual = Book::open(&received)?;
+            let expected = Book::open(&original)?;
+            for (addr, value, raw) in [
+                ("G6", Input::Number(conductivity), Input::Number(2.)),
+                ("G7", Input::Number(capacity), Input::Number(2.)),
+                ("K14", Input::Number(1.), Input::Blank),
+                ("L14", Input::Number(38.9), Input::Blank),
+                ("M14", Input::Text("BP 14".into()), Input::Blank),
+            ] {
+                let key = format!("{}!{addr}", ground::SHEET);
+                assert_eq!(values[&key], serde_json::to_value(&value)?);
+                assert_eq!(
+                    expected.stored(expected.key(ground::SHEET, addr)?),
+                    value.value()
+                );
+                assert_eq!(actual.stored(actual.key(ground::SHEET, addr)?), raw.value());
+            }
+            drop(expected);
+            drop(actual);
+            let before = slab["before"].as_object().context("F2")?;
+            assert_eq!(before.len(), 154);
+            assert!(plan.results.iter().all(|(k, _)| before.contains_key(k)));
+            assert_ne!(slab["before"], data["results"]);
+            assert!(prepare(&t, &path, &get("SOURCE", other)?, &pin).is_err());
+            assert!(prepare(&t, &path, &received, &pin).is_err());
+        }
         Ok(())
     }
 

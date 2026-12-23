@@ -71,12 +71,48 @@ def previous_worksheet(args, name, source, raw, expected, target):
     print("BP-PREVIOUS-PLAN", name, len(before), len(after) - len(before))
 
 
+def calculation_results(path):
+    records = json.loads(path.read_bytes())["data"]["records"]
+    return [{key: value for key, value in rec.items() if key not in {"id", "elapsed_ms"}}
+            for rec in records]
+
+
+def native_return(args, name, source, edit, target, report, cases, args_calc):
+    """Run the same two-floor edit through the public Plan kernel."""
+    folder = (target / "Revision" / "KIONOV.plan").resolve()
+    folder.mkdir(parents=True)
+    vector = folder / "KH-02-0.json"
+    vector.write_bytes(edit.read_bytes())
+    subprocess.run([args.writer.resolve(), "--kh-write", folder], check=True, timeout=180)
+    native = vector.with_suffix(".kplan")
+    digest = hashlib.sha256(native.read_bytes()).hexdigest()
+    binary = args.binary.resolve()
+    output = target / "Vorschau-Plan.json"
+    subprocess.run([binary, source, "--kh-plan-preview", name, native, output], check=True, timeout=180)
+    assert json.loads(output.read_bytes()) == {**report, "sha256": digest}
+    result = target / "Modell-Plan.kionovbp"
+    subprocess.run([binary, source, "--kh-plan-return", name, native, "--save", result, *args_calc],
+                   check=True, timeout=180)
+    assert study(result) == cases
+    assert calculation_results(result) == calculation_results(target / "Modell.kionovbp")
+    for reason, base, variant in (("stale", result, name),
+                                  ("variant", source, "B" if name == "A" else "A")):
+        rejected = target / (reason + ".json")
+        status = subprocess.run([binary, base, "--kh-plan-preview", variant, native, rejected],
+                                capture_output=True, timeout=180)
+        assert status.returncode != 0 and not rejected.exists(), reason
+    assert vector.read_bytes() == edit.read_bytes()
+    assert hashlib.sha256(native.read_bytes()).hexdigest() == digest
+    print("BP-NATIVE-EDIT", name, "same changes, stale and crossed inputs rejected")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("binary", type=Path)
     parser.add_argument("example", type=Path)
     parser.add_argument("dest", type=Path)
     parser.add_argument("--calculate", action="store_true")
+    parser.add_argument("--writer", type=Path, help="Also test edited .kplan via PlanWriter and the installed PlanReader")
     parser.add_argument("--previous", type=Path, help="Pre-chain executable to verify legacy item numbers")
     args = parser.parse_args()
     base = args.dest
@@ -115,6 +151,8 @@ def main():
         assert abs(openings[20][0]["area"] - 1.625) < 1e-7
         assert openings[21][1] == 4 and openings[22][1] == 3
         assert m["zones"][0]["name"].endswith("Studio " + name)
+        if args.writer:
+            native_return(args, name, source, edit, target, v, cases, args_calc)
         assert (target / "KIONOV.plan" / "KH-02-0.json").read_bytes() == raw
         assert hashlib.sha256(edit.read_bytes()).hexdigest() == digest
         assert args.example.read_bytes() == initial

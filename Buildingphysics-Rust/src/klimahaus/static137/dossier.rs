@@ -6,6 +6,7 @@ use serde_json::{Value as Json, json};
 use std::fs;
 
 mod areas;
+mod overview;
 
 const MANIFEST: &str = "Pruefsummen.json";
 const STATUS: &str = "Pruefstand.json";
@@ -85,6 +86,31 @@ pub fn verify(root: &Path) -> Result<usize> {
     }
     Ok(actual.len())
 }
+/// Keep the manifest digest from the precise export shown in the UI.
+/// Even replacing both the index and its list of checksums invalidates it.
+pub(crate) fn manifest_digest(root: &Path) -> Result<String> {
+    let path = root.join(MANIFEST);
+    ensure!(
+        real(root)?.is_dir() && real(&path)?.is_file(),
+        "Projektmappe / Dossier"
+    );
+    store::file_hash(&path)
+}
+
+pub(crate) fn checked_index(root: &Path, digest: &str) -> Result<PathBuf> {
+    let path = root.join(overview::FILE);
+    ensure!(
+        manifest_digest(root)? == digest && real(&path)?.is_file(),
+        "Projektmappe geändert / Dossier modificato"
+    );
+    verify(root)?;
+    ensure!(
+        manifest_digest(root)? == digest,
+        "Projektmappe geändert / Dossier modificato"
+    );
+    Ok(path)
+}
+
 fn freeze(root: &Path) -> Result<()> {
     let list = inventory(root)?;
     fs::write(root.join(MANIFEST), serde_json::to_vec_pretty(&list)?)?;
@@ -312,6 +338,7 @@ pub fn export(
             serde_json::to_vec_pretty(&proof)?,
         )?;
         let mut variants = Vec::new();
+        let mut page = overview::Overview::default();
         for (i, c) in s.project.cases.iter().enumerate() {
             let key = format!("V{:02}", i + 1);
             let sub = tmp.join("Berechnung").join(&key);
@@ -339,6 +366,7 @@ pub fn export(
             )?;
             let (input, area_check) = areas::write(s, c, &tmp, &key, &r, l)?;
             let assigned = copy_documents(t, &tmp, &key, &caption, &settings, &r, &input, l)?;
+            let mut comparison = None;
             let mut cmp = Json::Null;
             if reference.contains_key(&c.name) {
                 let a: Comparison = serde_json::from_slice(&store::read(
@@ -355,7 +383,17 @@ pub fn export(
                     "structure":a.structure.as_ref(),
                     "precision":a.precision.as_ref().map(|p|json!({"inputs":p.inputs.len(),"windows_decimal":p.windows_decimal,
                         "control_agrees":a.control_agrees(),"control":p.control.as_ref().map(|v|&v.total)}))});
+                comparison = Some(a);
             }
+            page.add(overview::Variant {
+                root: &tmp,
+                study: s,
+                ordinal: i,
+                result: &r,
+                source: comparison.as_ref(),
+                fem: fem.as_ref(),
+                l,
+            })?;
             variants.push(json!({"folder":key,"name":c.name,"areas":area_check,"example":r.example,"model_sha256":r.model_sha256,"input_sha256":r.input_sha256,
                 "review_scope":r.review.scope,"issues":r.issues,"errors":r.errors,"review":r.review.checks,"comparison":cmp,"fem":fem,"attachments":assigned}));
         }
@@ -364,6 +402,7 @@ pub fn export(
             "note":l.t("Arbeitsstand. Zuordnung, fachliche Nachweise und offizieller Export sind separat zu prüfen. Die Prüfsummen belegen die Konsistenz der Dateien innerhalb dieser Mappe.",
                 "Bozza. Verificare separatamente gli allegati, le prove tecniche e l'esportazione ufficiale. Le impronte verificano la coerenza dei file nella cartella.")});
         fs::write(tmp.join(STATUS), serde_json::to_vec_pretty(&status)?)?;
+        page.save(&tmp, &s.project.name, l)?;
         freeze(&tmp)?;
         ensure!(!dir.exists(), "Neuer Ordner / Nuova cartella");
         fs::rename(&tmp, dir)?;
@@ -378,6 +417,27 @@ pub fn export(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn index_is_bound_to_the_initial_export() -> Result<()> {
+        let dir = std::env::temp_dir().join(format!("kh-{}", store::unique()));
+        fs::create_dir(&dir)?;
+        fs::write(dir.join(STATUS), b"{}")?;
+        freeze(&dir)?;
+        let legacy = manifest_digest(&dir)?;
+        assert!(checked_index(&dir, &legacy).is_err());
+        let index = dir.join(overview::FILE);
+        fs::write(&index, b"example")?;
+        freeze(&dir)?;
+        let original = manifest_digest(&dir)?;
+        assert_eq!(checked_index(&dir, &original)?, index);
+        fs::write(&index, b"replaced")?;
+        assert!(checked_index(&dir, &original).is_err());
+        freeze(&dir)?;
+        assert!(checked_index(&dir, &original).is_err());
+        fs::remove_dir_all(dir)?;
+        Ok(())
+    }
+
     #[test]
     fn detect_changes() -> Result<()> {
         let dir = std::env::temp_dir().join(format!("kh-{}", store::unique()));

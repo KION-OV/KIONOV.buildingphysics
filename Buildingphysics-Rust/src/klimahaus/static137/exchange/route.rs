@@ -20,6 +20,8 @@ pub struct Inspection {
     pub public_use: Option<bool>,
     pub errors: BTreeMap<String, String>,
     pub excel_import: bool,
+    /// ESPORTA can contain the bridge pair that IMPORTA then drops.
+    pub slab_bridge: bool,
     approved: bool,
     // Use these only for a read-back from the newly populated workbook.
     // They never supply values to the macro or to a project.
@@ -45,6 +47,12 @@ impl Layout {
 
 impl Inspection {
     pub fn guide(&self, l: Lang) -> &'static str {
+        if self.slab_bridge {
+            return l.t(
+                "Bodenplatte F2 · IMPORTA kann ψ-Wert und Länge der Wärmebrücke verlieren. In Excel ein leeres Launcher-Projekt öffnen. Für den Abgleich die Originalmappe zur XLSX wählen.",
+                "Pavimento F2 · IMPORTA può perdere il valore ψ e la lunghezza del ponte termico. Aprire in Excel un progetto vuoto creato dal launcher. Per il confronto scegliere il progetto originale dell’XLSX.",
+            );
+        }
         self.layout.import_guide(l)
     }
     pub fn summary(&self, l: Lang) -> String {
@@ -157,6 +165,10 @@ pub(super) fn read(
         public_use,
         errors,
         excel_import,
+        slab_bridge: excel_import
+            && ["K14", "L14"]
+                .iter()
+                .any(|a| direct.contains_key(&format!("{}!{a}", ground::SHEET))),
         approved: false,
         #[cfg(windows)]
         expected: direct,

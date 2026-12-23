@@ -403,7 +403,11 @@ pub fn run(t: &Template, xlsx: &Path, source: &Source, out: &Path, l: Lang) -> R
         allowed: inputs.allowed,
         supplied: inputs.supplied,
         decoded: inputs.decoded,
-        added: file.supplements.len(),
+        added: inputs
+            .source
+            .iter()
+            .filter(|x| x.origin == Provider::Companion)
+            .count(),
         different_from_template: inputs.fields.len(),
         formulas: file.formulas,
         errors,

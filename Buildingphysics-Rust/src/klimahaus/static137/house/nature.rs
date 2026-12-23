@@ -12,12 +12,16 @@ use bp::{
 };
 use std::path::Path;
 
-// The two points below have only been checked against this product list.
-// A new release must be mapped and verified before its rows can be used.
-const LIST: &str = "580c2562257315c70ab311d89058f4706353a3ca00e6b53166e3d78e20297911";
+// New entries in the agency's list can move the same product. Bind the
+// two checked operating points to each file, newest first for new examples.
+const DECEMBER: &str = "df7f4e6ac2e005a703910633d18ab9695df07fcd5af9b3caa461d36ba630ab24";
+const NOVEMBER: &str = "580c2562257315c70ab311d89058f4706353a3ca00e6b53166e3d78e20297911";
+const LISTS: [&str; 2] = [DECEMBER, NOVEMBER];
 pub(super) fn registered() -> Option<std::path::PathBuf> {
-    let path = mechanical::catalogue::file(LIST).ok()?;
-    path.is_file().then_some(path)
+    LISTS
+        .iter()
+        .filter_map(|hash| mechanical::catalogue::file(hash).ok())
+        .find(|p| p.is_file())
 }
 
 fn modules(b: bool) -> solar::Survey {
@@ -131,13 +135,19 @@ fn settings(renovation: bool) -> Result<Preset> {
 /// Use only rows where the reference is also a real laboratory operating point.
 /// The floor area and volume are derived from the heated rooms in each variant.
 pub(super) fn select_air(s: &mut Study, path: &Path) -> Result<()> {
-    let list = mechanical::Catalogue::register_checked(path, Some(LIST))?;
+    let list = mechanical::Catalogue::register_checked(path, Some(&LISTS))?;
+    let hash = list.points.first().context("VMC")?.sha256.as_str();
+    let first = match hash {
+        DECEMBER => 35,
+        NOVEMBER => 33,
+        _ => anyhow::bail!("Geräteliste / Elenco VMC"),
+    };
     for (i, c) in s.project.cases.iter_mut().enumerate() {
         let b = i == 1;
-        let (row, flow, efficiency, reference) = if b {
-            (34, 315., 91., 450.)
+        let (row, model, flow, efficiency, reference, spi, latent) = if b {
+            (first + 1, "LG 450 V", 315., 91., 450., 0.22, None)
         } else {
-            (33, 245., 81., 350.)
+            (first, "LG 350 F", 245., 81., 350., 0.16, Some(69.))
         };
         let p = list
             .points
@@ -145,7 +155,10 @@ pub(super) fn select_air(s: &mut Study, path: &Path) -> Result<()> {
             .find(|p| p.row == row && p.position == 2 && p.kind == mechanical::Kind::Central)
             .context("Betriebspunkt / Punto di prova")?;
         ensure!(
-            p.sha256 == LIST
+            p.sha256 == hash
+                && p.title.ends_with(model)
+                && p.specific == spi
+                && p.latent == latent
                 && p.flow == Some(flow)
                 && p.maximum == Some(reference)
                 && p.reference == flow
