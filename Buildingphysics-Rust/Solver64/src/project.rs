@@ -199,6 +199,25 @@ pub struct Climate {
     pub hours: usize,
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct VariableFoil {
+    /// pair[0] is the side with weight first_weight, independent of mesh order.
+    pub pair: [usize; 2],
+    pub first_weight: f64,
+    /// Relative humidity fraction and equivalent air thickness in metres.
+    pub sd: Vec<[f64; 2]>,
+}
+
+impl VariableFoil {
+    pub fn resistance(&self, first: f64, second: f64) -> f64 {
+        let rh = (self.first_weight * first + (1. - self.first_weight) * second).clamp(0., 1.);
+        let i = self.sd.partition_point(|p| p[0] < rh).max(1);
+        let [x, y] = self.sd[i - 1];
+        let [u, v] = self.sd[i];
+        (y + (rh - x) / (u - x) * (v - y)) / crate::material::DELTA_AIR
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Contact {
     pub pair: [usize; 2],
     pub thermal: f64,
@@ -421,6 +440,11 @@ pub struct Project {
     pub refinement_axes:[bool;3],
     #[serde(default)]
     pub contacts: Vec<Contact>,
+    #[serde(default, skip_serializing_if="Vec::is_empty")]
+    pub variable_foils: Vec<VariableFoil>,
+    /// Comparison mode for dry exchange laws specified at the boundary cell centre.
+    #[serde(default, skip_serializing_if="std::ops::Not::not")]
+    pub cell_exchange: bool,
     pub version: u32,
     pub name: String,
     pub is_3d: bool,
@@ -465,6 +489,8 @@ impl Project {
             storage_trace:false,
             refinement_axes:all_directions(),
             contacts: vec![],
+            variable_foils: vec![],
+            cell_exchange: false,
             version: 2,
             name: "Ziegelwand · unterbrochene Innendämmung".into(),
             is_3d: true,
@@ -535,7 +561,7 @@ impl Project {
     }
     pub fn validate(&self) -> Result<()> {
         ensure!(
-            self.version == 2,
+            self.version == if self.variable_foils.is_empty() && !self.cell_exchange { 2 } else { 3 },
             "Diese Projektversion wird nicht unterstützt."
         );
         for a in &self.axes {
@@ -634,11 +660,30 @@ impl Project {
                 "Kontaktpaar doppelt oder ungültig"
             );
         }
+        for foil in &self.variable_foils {
+            let [a, b] = foil.pair;
+            ensure!(a != b && a < self.materials.len() && b < self.materials.len()
+                && pairs.insert((a.min(b), a.max(b)))
+                && (0.0..=1.0).contains(&foil.first_weight)
+                && foil.sd.first().is_some_and(|p| p[0] == 0.)
+                && foil.sd.last().is_some_and(|p| p[0] == 1.)
+                && foil.sd.windows(2).all(|p| p[0][0] < p[1][0])
+                && foil.sd.iter().all(|p| p[1].is_finite() && p[1] > 0.),
+                "Ungültige oder doppelte variable Dampfbremse");
+        }
         for m in &self.materials {
             m.validate()?;
         }
         for b in self.boundaries.iter().chain(self.overrides.values()) {
             b.validate()?;
+            if self.cell_exchange && b.kind != Kind::Sealed {
+                ensure!(self.physics.faces && self.physics.thermal
+                    && matches!(b.kind, Kind::Outdoor | Kind::Indoor)
+                    && b.wind_h == 0. && b.film_capacity == 0. && b.coating_sd_m == 0.
+                    && b.emissivity == 0. && b.rain_panel.is_none()
+                    && (b.kind == Kind::Indoor || b.retained == 0.),
+                    "Zellrandvergleich benötigt trockene Übergänge ohne Film oder separate Abstrahlung.");
+            }
             if b.equivalent_end {
                 let clock = if b.profile_csv.is_empty() { self.climate.air_timing } else { b.profile_timing };
                 ensure!(b.kind==Kind::Outdoor && (b.weather || !b.profile_csv.is_empty())
@@ -957,7 +1002,7 @@ impl Project {
     pub fn read(path: &std::path::Path) -> Result<Self> {
         let text = std::fs::read_to_string(path)?;
         let json: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}'))?;
-        let mut p = if json["version"].as_u64() == Some(2) {
+        let mut p = if matches!(json["version"].as_u64(), Some(2 | 3)) {
             serde_json::from_value(json)?
         } else {
             migrate_2d(&json)?

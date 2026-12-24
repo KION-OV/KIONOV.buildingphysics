@@ -145,6 +145,7 @@ struct Link {
     da: f64,
     db: f64,
     dz: f64,
+    foil: Option<usize>,
     contact: [f64; 3],
 }
 impl Link {
@@ -308,6 +309,8 @@ pub struct IterationStats {
 }
 
 pub struct Domain {
+    cell_exchange: bool,
+    foils: Vec<crate::project::VariableFoil>,
     movement:Option<moving_front::Stats>,
     cavity:Option<circulation::Network>,
     gap:Option<gap_exchange::Plan>,
@@ -437,9 +440,15 @@ impl Domain {
                         coverage[i][f] += area;
                         coverage[j][f ^ 1] += area;
                         let db = other.width(axis) / 2.;
+                        let foil = project.variable_foils.iter().position(|v|
+                            v.pair == [cell.material, cells[j].material] ||
+                            v.pair == [cells[j].material, cell.material]);
                         edges.push(Link {
+                            foil,
                             axis,
-                            contact: if cell.material == cells[j].material {
+                            contact: if foil.is_some() {
+                                [0., 0., 1e30]
+                            } else if cell.material == cells[j].material {
                                 [0.; 3]
                             } else {
                                 project
@@ -588,6 +597,8 @@ impl Domain {
                 .ok_or_else(||anyhow::anyhow!("Ungültige Zellvolumina oder ILU-Kompensation."))?;
         }
         Ok(Self {
+            cell_exchange: project.cell_exchange,
+            foils: project.variable_foils.clone(),
             movement:None,
             hydraulic_scale:if project.hydraulic_newton {
                 ensure!(project.physics.faces && !project.pore_ice,
@@ -1127,12 +1138,23 @@ impl Domain {
         let node = self.junction(e, f[e.a], f[e.b]);
         (node.t, 100. * node.rh)
     }
+    fn vapor_resistance(&self, e: &Link, a: Local, b: Local) -> f64 {
+        let Some(index) = e.foil else { return e.contact[1] };
+        let foil = &self.foils[index];
+        let ra = a.pressure / crate::material::saturation(a.t);
+        let rb = b.pressure / crate::material::saturation(b.t);
+        if self.cells[e.a].material == foil.pair[0] {
+            foil.resistance(ra, rb)
+        } else {
+            foil.resistance(rb, ra)
+        }
+    }
     pub fn foil_pressures(&self, state: &[f64], j: usize) -> [f64; 2] {
         let f = self.locals(state);
         let e = self.edges.iter().find(|e| e.b == j).unwrap();
         let (a, b) = (f[e.a], f[e.b]);
         let (za, zb) = (e.da / a.vapor.max(1e-60), e.db / b.vapor.max(1e-60));
-        let g = (a.pressure - b.pressure) / (za + zb + e.contact[1]);
+        let g = (a.pressure - b.pressure) / (za + zb + self.vapor_resistance(e, a, b));
         [a.pressure - g * za, b.pressure + g * zb]
     }
     pub fn totals(&self, state: &[f64]) -> [f64; 2] {
@@ -1236,7 +1258,7 @@ impl Domain {
                 cond(a.lambda, b.lambda, e.contact[0]) * (a.t - b.t),
             );
         }
-        let vapor = cond(a.vapor, b.vapor, e.contact[1]) * (a.pressure - b.pressure);
+        let vapor = cond(a.vapor, b.vapor, self.vapor_resistance(e, a, b)) * (a.pressure - b.pressure);
         let heat = cond(a.lambda, b.lambda, e.contact[0]) * (a.t - b.t)
             + liquid * CW * upwind(liquid, a.t, b.t)
             + vapor * (LATENT + CV * upwind(vapor, a.t, b.t));
@@ -2252,3 +2274,80 @@ impl Domain {
 
 #[path = "en_compare.rs"]
 mod en_compare;
+
+#[cfg(test)]
+mod variable_foil_tests {
+    use super::*;
+    use crate::project::{Project, VariableFoil};
+
+    #[test]
+    fn variable_foil_interpolates_and_rejects_ambiguous_pairs() -> anyhow::Result<()> {
+        let mut p = Project::demo()?;
+        let foil = VariableFoil {
+            pair: [0, 1],
+            first_weight: 0.25,
+            sd: vec![[0., 6.], [0.5, 2.], [1., 1.]],
+        };
+        let sd = |a, b| foil.resistance(a, b) * crate::material::DELTA_AIR;
+        assert!((sd(1., 0.) - 4.).abs() < 1e-12);
+        assert!((sd(0., 1.) - 1.5).abs() < 1e-12);
+        assert!((sd(1.1, 1.1) - 1.).abs() < 1e-12);
+        p.variable_foils.push(foil.clone());
+        assert!(p.validate().is_err());
+        p.version = 3;
+        p.validate()?;
+        p.variable_foils.push(VariableFoil { pair: [1, 0], ..foil });
+        assert!(p.validate().is_err());
+        p.variable_foils.pop();
+        p.variable_foils[0].sd[1][0] = 0.;
+        assert!(p.validate().is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn variable_foil_cell_exchange_uses_dry_boundary_cell() -> anyhow::Result<()> {
+        let mut p = Project::demo()?;
+        p.version = 3;
+        p.cell_exchange = true;
+        assert!(p.validate().is_err());
+        p.boundaries[0].retained = 0.;
+        let d = Domain::new(&p, false)?;
+        let s = d.faces.iter().find(|f| f.bc == 0).unwrap();
+        let a = d.locals(&d.initial(20., 60.))[s.i];
+        let l = Load {
+            t: 10., rh: 0.8, incident: 0., available: 0., wind_ms: 0.,
+            radiation: 42., absorbed_solar: 42., measured_lw: true,
+        };
+        let node = d.outer(s, a, l);
+        let b = &p.boundaries[0];
+        let mass = b.beta * (0.8 * saturation(10.) - a.pressure);
+        assert!(mass < 0. && (node.mass - mass).abs() < 1e-16);
+        let heat = b.h * (10. - a.t) + 42. + mass * (LATENT + CV * a.t);
+        assert!((node.heat - heat).abs() < 1e-9);
+        Ok(())
+    }
+
+    #[test]
+    fn variable_foil_flux_matches_constant_sd_and_reverses() -> anyhow::Result<()> {
+        let mut p = Project::demo()?;
+        p.version = 3;
+        p.variable_foils.push(VariableFoil {
+            pair: [0, 1],
+            first_weight: 0.3,
+            sd: vec![[0., 5.], [1., 1.]],
+        });
+        let d = Domain::new(&p, false)?;
+        let edge = *d.edges.iter().find(|e| e.foil.is_some()).unwrap();
+        let a = d.locals(&d.initial(20., 80.))[edge.a];
+        let b = d.locals(&d.initial(20., 40.))[edge.b];
+        let q = d.flux(&edge, a, b);
+        let rev = Link { a: edge.b, b: edge.a, da: edge.db, db: edge.da, dz: -edge.dz, ..edge };
+        let qr = d.flux(&rev, b, a);
+        assert!(q[0] > 0. && (q[0] + qr[0]).abs() < 1e-15);
+        let rh = if d.cells[edge.a].material == 0 { 0.52 } else { 0.68 };
+        let r = (5. - 4. * rh) / crate::material::DELTA_AIR;
+        let fixed = Link { foil: None, contact: [0., r, 1e30], ..edge };
+        assert!((d.flux(&fixed, a, b)[0] / q[0] - 1.).abs() < 1e-6);
+        Ok(())
+    }
+}

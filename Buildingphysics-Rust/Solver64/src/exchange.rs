@@ -138,6 +138,13 @@ impl Domain {
     }
     pub(super) fn outer(&self, s: &Surface, f: Local, l: Load) -> Node {
         let b = &self.conditions[s.bc];
+        if self.cell_exchange {
+            let mass = b.beta * (l.rh * saturation(l.t) - f.pressure);
+            let heat = b.h * (l.t - f.t) + l.radiation
+                + mass * (LATENT + CV * upwind(mass, l.t, f.t));
+            let rh = f.pressure / saturation(f.t);
+            return Node { t: f.t, rh, material_rh: rh, mass, heat, ..Default::default() };
+        }
         let a = self.arm(s.i, f, s.dx, s.dz, s.axis);
         if b.kind == Kind::Fixed {
             let k = self.kelvin(l.t);

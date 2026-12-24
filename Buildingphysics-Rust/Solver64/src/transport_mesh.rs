@@ -94,7 +94,7 @@ impl Domain {
                 let [j, q] = self.flux(e, a, b);
                 let ra = e.da / a.vapor.max(1e-60);
                 let rb = e.db / b.vapor.max(1e-60);
-                let v = (a.pressure - b.pressure) / (ra + rb + e.contact[1]);
+                let v = (a.pressure - b.pressure) / (ra + rb + self.vapor_resistance(e, a, b));
                 face(e.a, e.da, j / e.area, q * MEGA / e.area, ra * v, 0.);
                 face(e.b, e.db, j / e.area, q * MEGA / e.area, rb * v, 0.);
             }
