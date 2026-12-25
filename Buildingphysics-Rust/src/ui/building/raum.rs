@@ -31,6 +31,31 @@ struct Bild {
     hinweise: Vec<String>,
 }
 
+// Nur das Berechnungsmodell nutzt die nach außen gerichtete Flächennormale.
+// Das PLAN-Original hat eigene Koordinaten und behält seinen Startwinkel.
+fn aussenblick(s: &Study, pick: Pick) -> Option<(f32, String)> {
+    let Pick::Opening(id) = pick else { return None };
+    let (face, opening) = s.case().model.opening(id)?;
+    let normal = face.outward.v().try_normalize()?;
+    if !face.outside() {
+        return None;
+    }
+    let code = if opening.window() {
+        "F"
+    } else {
+        s.lang.t("T", "P")
+    };
+    // Leicht schräg auf die Öffnung blicken, damit die seitliche Wand sichtbar bleibt.
+    let yaw = (-normal.x).atan2(-normal.y) as f32 - 0.54;
+    Some((yaw, format!("{code}-{id:02}")))
+}
+
+fn zur_oeffnung(a: &mut Ansicht, yaw: f32) {
+    a.viewer.einpassen();
+    a.viewer.blick.yaw = yaw;
+    a.viewer.blick.pitch = 0.43;
+}
+
 #[derive(Default)]
 pub(super) struct Raum {
     modus: Modus,
@@ -60,6 +85,11 @@ impl Raum {
     ) -> Result<Option<Pick>, String> {
         let l = s.lang;
         let erwartet = geometrie::staende(s, self.modus)?;
+        let aussen = if self.modus == Modus::Variante {
+            aussenblick(s, pick)
+        } else {
+            None
+        };
         if self
             .bild
             .as_ref()
@@ -75,6 +105,9 @@ impl Raum {
                 v.blick.yaw = alt.ansicht.viewer.blick.yaw;
                 v.blick.pitch = alt.ansicht.viewer.blick.pitch;
             } else {
+                if let Some((yaw, _)) = &aussen {
+                    zur_oeffnung(&mut b.ansicht, *yaw);
+                }
                 *zoom = 1.;
             }
             self.bild = Some(b);
@@ -111,7 +144,23 @@ impl Raum {
                         });
                 });
             }
-            if let Some(t) = name.filter(|_| ui.available_width() > 100.) {
+            if let Some((yaw, code)) = aussen.filter(|_| name.is_some()) {
+                let action = if l == Lang::It {
+                    format!("Mostra {code}")
+                } else {
+                    format!("{code} zeigen")
+                };
+                if ui
+                    .button(action)
+                    .on_hover_text(l.t(
+                        "Zur Außenansicht der Öffnung drehen und das Gebäude einpassen",
+                        "Ruota verso l’apertura dal lato esterno e inquadra l’edificio",
+                    ))
+                    .clicked()
+                {
+                    zur_oeffnung(a, yaw);
+                }
+            } else if let Some(t) = name.filter(|_| ui.available_width() > 100.) {
                 ui.add(egui::Label::new(&t).truncate()).on_hover_text(t);
             }
             Ok(())

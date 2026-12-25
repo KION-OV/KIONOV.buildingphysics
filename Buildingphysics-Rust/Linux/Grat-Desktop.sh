@@ -94,7 +94,12 @@ run_app() {
         kill -0 "$app"
         grim "$image"
         bytes=$(stat --format=%s "$image")
-        if [ "$bytes" -gt 120000 ]; then
+        # Sample the uncompressed RGB output. Flat frames, the shell alone
+        # and a mapped but blank window must never count as two app frames.
+        grim -t ppm "$HOME/sample.ppm"
+        if LC_ALL=C grep -aFq $'\x10\x1b\x2c\x10\x1b\x2c\x10\x1b\x2c' "$HOME/sample.ppm" &&
+           LC_ALL=C grep -aFq $'\xf7\xf8\xfa\xf7\xf8\xfa\xf7\xf8\xfa' "$HOME/sample.ppm" &&
+           LC_ALL=C grep -aFq $'\xeb\xf1\xf5\xeb\xf1\xf5\xeb\xf1\xf5' "$HOME/sample.ppm"; then
             ready=$((ready+1))
             [ "$ready" -ge 2 ] && break
         else

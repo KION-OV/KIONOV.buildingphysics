@@ -57,15 +57,16 @@ cargo fetch --locked --manifest-path Linux/Portable/Cargo.toml --target x86_64-u
 cargo fetch --locked --manifest-path Solver64/Cargo.toml --target x86_64-pc-windows-gnu --target x86_64-unknown-linux-musl
 python -B tests/check_public_package.py
 python -B tests/check_plan_writer_package.py
+python -B tests/check_plan_build.py
 ```
 
-Prüfe geänderte Musterstudien inhaltlich, bevor du ihre SHA-256-Werte anpasst. Die drei Beispiele für die Desktop-Pakete sind in [bundle.py](bundle.py) hinterlegt, die beiden zusätzlichen Anschlussstudien für den Quellbaum in [source.py](source.py). Vor dem Packen gleicht das Skript die Lizenzen und Repository-Adressen der fünf Cargo-Pakete sowie die vollständigen AGPL- und Apache-Lizenztexte ab. Bei geänderten Abhängigkeiten prüfe die Lizenzangaben und die Herkunft der ergänzenden Dateien in [third-party](third-party) anhand der [Quellenübersicht](../../THIRD_PARTY_NOTICES.md).
+Prüfe geänderte Musterstudien inhaltlich, bevor du ihre SHA-256-Werte anpasst. Die drei Beispiele für die Desktop-Pakete sind in [bundle.py](bundle.py) hinterlegt, die beiden zusätzlichen Anschlussstudien für den Quellbaum in [source.py](source.py). Vor dem Packen gleicht das Skript die Lizenzen und Repository-Adressen der fünf Cargo-Pakete und des eingebundenen 3D-Moduls sowie die vollständigen AGPL- und Apache-Lizenztexte ab. Bei geänderten Abhängigkeiten prüfe die Lizenzangaben und die Herkunft der ergänzenden Dateien in [third-party](third-party) anhand der [Quellenübersicht](../../THIRD_PARTY_NOTICES.md).
 
 ## 3. Packen und testen
 
 ```sh
 python -B Pakete.py --public
-python -B tests/check_public_package.py Pakete/KIONOV.buildingphysics-0.6.0-alpha.12-Windows-x86_64.zip Pakete/KIONOV.buildingphysics-0.6.0-alpha.12-Linux-x86_64.tar.gz
+python -B tests/check_public_package.py Pakete/KIONOV.buildingphysics-0.6.0-Windows-x86_64.zip Pakete/KIONOV.buildingphysics-0.6.0-Linux-x86_64.tar.gz
 ```
 
 Mit `--platform windows` oder `--platform linux` lässt sich ein einzelnes Paket erzeugen. Das Flag `--public` wählt den öffentlichen Dateiumfang. Ohne das Flag werden lokale Entwicklungspakete mit separaten Plan-Werkzeugen erwartet.
@@ -82,10 +83,16 @@ python -B tests/paket_windows.py Windows-Release01
 **Linux**
 
 ```sh
-python3 -B tests/paket_linux.py Pakete/KIONOV.buildingphysics-0.6.0-alpha.12-Linux-x86_64.tar.gz
+python3 -B tests/paket_linux.py Pakete/KIONOV.buildingphysics-0.6.0-Linux-x86_64.tar.gz
 ```
 
 Die Tests entpacken die Archive in getrennte Verzeichnisse, prüfen die Dateien, rechnen Beispiele nach und kontrollieren den Solver. Öffne zusätzlich die App auf beiden Systemen. Prüfe den Sprachwechsel, die Hilfe und die KlimaHaus-Ansicht und vergleiche die Galerie mit den aktuellen Bildschirmaufnahmen.
+
+### Fenster unter Grat prüfen
+
+Für den optionalen Test auf dem Grat-Systemabbild braucht der Windows-Testrechner zusätzlich `pycdlib` und `Pillow`. Das Programm selbst benötigt diese Python-Pakete nicht. Mit `python -B tests/test_grat_frames.py` lassen sich die Bildprüfungen ohne laufende virtuelle Maschine testen.
+
+Bei `Linux/Offline-Test.py --grat` wartet der Test auf zwei aufeinanderfolgende Ansichten mit der Navigation und den Arbeitsflächenfarben aus [style.rs](../src/ui/style.rs). Danach liest er beide PNG-Dateien, prüft die Farbflächen und vergleicht die Pixel im Anwendungsfenster. Eine leere Ansicht, eine andere PNG-Komprimierung oder eine Bewegung in der Systemleiste genügt nicht für den Sprachnachweis. Kontrolliere die sichtbaren Beschriftungen in `Grat.png` und `Italiano.png` zusätzlich.
 
 ## 4. Quellarchiv und Prüfsummen erzeugen
 
@@ -95,4 +102,4 @@ python -B release/source.py "$(git rev-parse HEAD)"
 
 Der Befehl erwartet das saubere Git-Arbeitsverzeichnis und beide geprüften Pakete. Er baut die Archive zum Vergleich im Speicher nach und kontrolliert den Inhalt des Quellarchivs gegen den Git-Stand. Im Ordner `Pakete` stehen anschließend das ZIP für Windows, die tar.gz-Dateien für Linux und den Quellcode sowie `SHA256SUMS`. Die Prüfsummen beziehen sich auf die drei benannten Release-Anhänge. GitHub erzeugt zusätzlich eigene Quellarchive.
 
-Der Release-Tag `v0.6.0-alpha.12` muss auf den geprüften Commit zeigen. Gib im Beschreibungstext die getesteten Systeme, den Stand der fachlichen Prüfung und die bekannten Einschränkungen an. Prüfe die drei veröffentlichten Dateien noch einmal gegen `SHA256SUMS`. Programme und Prüfordner bleiben außerhalb des Git-Verlaufs.
+Der Release-Tag `v0.6.0` muss auf den geprüften Commit zeigen. Gib im Beschreibungstext die getesteten Systeme, den Stand der fachlichen Prüfung und die bekannten Einschränkungen an. Prüfe die drei veröffentlichten Dateien noch einmal gegen `SHA256SUMS`. Programme und Prüfordner bleiben außerhalb des Git-Verlaufs.

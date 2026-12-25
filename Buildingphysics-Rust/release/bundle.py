@@ -130,6 +130,15 @@ def project_licenses(version):
         "Bibliothek/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
     }
     texts = {name: document(name) for name in expected}
+    engine = "Buildingphysics-Rust/module/ansicht3d/"
+    view = tomllib.loads(document(engine + "Cargo.toml").decode("utf-8"))["package"]
+    app = tomllib.loads(document("Buildingphysics-Rust/Cargo.toml").decode("utf-8"))
+    dep = app["dependencies"]["ansicht3d"]
+    if (view.get("name") != "kionov-ansicht3d" or dep.get("package") != view["name"]
+            or dep.get("path") != "module/ansicht3d" or dep.get("version") != "=" + view["version"]
+            or view.get("license") != "AGPL-3.0-only" or
+            document(engine + "LICENSE").replace(b"\r\n", b"\n") != texts["LICENSE"].replace(b"\r\n", b"\n")):
+        raise ValueError("Inconsistent source or license for KIONOV.ansicht3d")
     for name, data in texts.items():
         if sha256(data.replace(b"\r\n", b"\n")).hexdigest() != expected[name]:
             raise ValueError(f"Unexpected license text in {name}")
@@ -174,13 +183,17 @@ def manual(code, version, windows):
 
 ## Prima prova
 
-Seleziona la proposta B e modifica lo spessore di uno strato in **Elementi**. Confronta le varianti e salva lo studio con un nuovo nome. I dati sono di esempio. Questa versione preliminare non fornisce una certificazione ufficiale.
+Seleziona la proposta B e modifica lo spessore di uno strato in **Elementi**. Confronta le varianti e salva lo studio con un nuovo nome. Gli esempi servono per le verifiche tecniche. La certificazione spetta all’Agenzia CasaClima.
 
 ## CasaClima
 
 Apri **CasaClima → Calcolo**. Per la verifica statica completa seleziona il tuo modello autorizzato di ProCasaClima 1.3.7. Il calcolo locale funziona anche su Linux. L’esportazione ufficiale richiede ProCasaClima ed Excel per Windows. Per la [bozza Excel precedente](KlimaHaus-Vergleich.md) serve anche PowerShell 7.2 o successivo. Per le prove con i costi usa ESPORTA e IMPORTA in Excel e controlla i dati dopo l’importazione.
 
-Puoi esportare disegni in PDF e DXF. Per scambiare il modello usa una copia JSON. Le funzioni native per i file .kplan richiedono componenti separati. Il pacchetto non include KIONOV.plan né software o modelli dell’Agenzia CasaClima.
+Per la platea F2 conserva anche la cartella XLSM originale. Con **Confronta pavimento, clima e testi** verifica i dati prima del salvataggio. Su entrambi i sistemi puoi [confrontare gli esiti del reimport](KlimaHaus.md#bodenplatte-f2-und-mobilität-prüfen) e controllare il clima orario.
+
+Nelle finestre strette apri prima **Proprietà**. Con **Dossier con allegati → Apri riepilogo** puoi consultare i risultati delle varianti e i documenti mancanti. L’app verifica i file prima di aprire la pagina locale `Pruefstand.html`.
+
+Puoi esportare i disegni in PDF e DXF. Per scambiare il modello usa una copia JSON. Per i file .kplan servono i [componenti di KIONOV.plan](KlimaHaus.md#plan-komponenten-bauen). Il pacchetto non include KIONOV.plan né software o modelli dell’Agenzia CasaClima.
 
 [Anteprima](Einblick.html) · [Relazione](Beispiel/Italiano/Relazione-IT.pdf) · [Sorgenti](SOURCE.txt) · [Licenze](THIRD_PARTY_NOTICES.md) · [Deutsch](README.md)
 """
@@ -197,13 +210,17 @@ Puoi esportare disegni in PDF e DXF. Per scambiare il modello usa una copia JSON
 
 ## Erster Vergleich
 
-Wähle Variante B und ändere unter **Bauteile** die Dicke einer Schicht. Vergleiche die Varianten und speichere die Studie unter einem neuen Namen. Die Eingaben sind Beispiele. Diese Vorabversion hat keine fachliche Freigabe.
+Wähle Variante B und ändere unter **Bauteile** die Dicke einer Schicht. Vergleiche die Varianten und speichere die Studie unter einem neuen Namen. Die Beispiele dienen der technischen Prüfung. Über die Zertifizierung entscheidet die KlimaHaus-Agentur.
 
 ## KlimaHaus
 
 Öffne **KlimaHaus → Statik**. Für die vollständige statische Prüfung wähle deine eigene lizenzierte ProCasaClima-Vorlage 1.3.7. Die lokale Rechnung funktioniert auch unter Linux. Der offizielle Export erfordert ProCasaClima und Excel für Windows. Der [ältere Excel-Entwurf](KlimaHaus-Vergleich.md) benötigt zusätzlich PowerShell ab 7.2. Verwende bei Kostenfeldern ESPORTA und IMPORTA in Excel und prüfe anschließend die übertragenen Eingaben.
 
-Zeichnungen kannst du als PDF und DXF ausgeben. Für den Modellaustausch steht JSON zur Verfügung. Native .kplan-Funktionen brauchen zusätzliche Komponenten. Das Paket enthält weder KIONOV.plan noch Software oder Vorlagen der KlimaHaus-Agentur.
+Bei einer Bodenplatte F2 bewahre die ursprüngliche XLSM auf. Wähle **Bodenplatte, Klima und Texte abgleichen**, bevor du den Import speicherst. Auf beiden Systemen kannst du [das Ergebnis des Rückimports prüfen](KlimaHaus.md#bodenplatte-f2-und-mobilität-prüfen) und das Stundenklima vergleichen.
+
+Im schmalen Fenster öffne zuerst **Eigenschaften**. Unter **Projektmappe mit Belegen → Prüfstand öffnen** findest du die Ergebnisse der Varianten und die noch offenen Nachweise. Die App prüft die Dateien, bevor sie die lokale Seite `Pruefstand.html` öffnet.
+
+Zeichnungen kannst du als PDF und DXF ausgeben. Für den Modellaustausch steht JSON zur Verfügung. Für .kplan-Dateien brauchst du die [PLAN-Komponenten](KlimaHaus.md#plan-komponenten-bauen). Das Paket enthält weder KIONOV.plan noch Software oder Vorlagen der KlimaHaus-Agentur.
 
 [Ansichten](Einblick.html) · [Arbeitsbericht](Beispiel/Deutsch/Arbeitsbericht-DE.pdf) · [KlimaHaus](KlimaHaus.md) · [Quellcode](SOURCE.txt) · [Lizenzen](THIRD_PARTY_NOTICES.md) · [Italiano](Leggimi.md)
 """

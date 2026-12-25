@@ -181,10 +181,14 @@ if __name__ == '__main__':
     args.add_argument('--app', type=Path, default=Path('target/release/kionov-buildingphysics.exe' if os.name == 'nt' else 'Linux/KIONOV-buildingphysics'))
     args.add_argument('--reader', type=Path, default=Path('KIONOV-PlanReader.exe' if os.name == 'nt' else 'Linux/KIONOV-PlanReader'))
     args.add_argument('--study', type=Path, help='Haus am Hof study from klimahaus_jahr')
-    args.add_argument('--plan', type=Path, default=Path('../Plan-Rust/Test/Pilot/Beispiel/Hof.json'))
+    args.add_argument('--plan', type=Path, help='Matching PLAN JSON for the optional study')
     args.add_argument('--output', type=Path, help='New directory for retaining test output')
     args.add_argument('--revisions', type=Path, help='KPLAN and JSON pairs from check_klimahaus_plan_return for both edited variants')
     opt = args.parse_args()
+    if bool(opt.study) != bool(opt.plan):
+        args.error('--study and --plan must be provided together')
+    if opt.revisions and not opt.study:
+        args.error('--revisions requires --study and --plan')
     if opt.output:
         opt.output.mkdir(parents=True)
         live(opt.output.resolve(), opt)

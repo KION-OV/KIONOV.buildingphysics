@@ -121,6 +121,9 @@ pub struct Assumptions {
     pub volume: Option<f64>,
     pub winter: Option<f64>,
     pub summer: Option<f64>,
+    static_bridges: Option<f64>,
+    hourly_bridges: Option<f64>,
+    fallback: usize,
     pub zones: usize,
     pub total: usize,
     pub paused: Vec<usize>,
@@ -172,13 +175,50 @@ impl Assumptions {
             people: static_input("F13"),
             winter: r.num("hv_heat"),
             summer: r.num("hv_cool"),
+            // J15 is the *effective* value after ground corrections. The
+            // hourly solver distributes the project's ψ lengths and χ over
+            // all zones. Neither is the unweighted sum in the detail sheet.
+            static_bridges: r.bridge_conductance(),
+            hourly_bridges: local
+                .as_ref()
+                .and_then(|_| c.bridge_h().ok())
+                .filter(|v| v.is_finite()),
+            fallback: r
+                .review
+                .joints
+                .as_ref()
+                .and_then(|j| j.balance.as_ref())
+                .map_or(0, |b| b.fallback),
             zones: local.as_ref().map_or(0, |x| x.zones),
             total: c.model.zones.len(),
             paused,
             local,
         }
     }
-    pub fn lines(&self, l: Lang) -> [Line; 8] {
+    pub fn bridge_note(&self, l: Lang) -> Option<String> {
+        let (x, y) = self.static_bridges.zip(self.hourly_bridges)?;
+        if (x - y).abs() < 0.01 {
+            return None;
+        }
+        let (s, h) = (l.num(x, 2), l.num(y, 2));
+        let n = self.fallback;
+        let mut note = match l {
+            Lang::De => format!(
+                "Wärmebrücken im Gebäude · Statik {s} W/K nach Korrekturen, Stundenmodell {h} W/K aus ψ und χ."
+            ),
+            Lang::It => format!(
+                "Ponti termici dell’edificio · calcolo statico {s} W/K dopo le correzioni, modello orario {h} W/K da ψ e χ."
+            ),
+        };
+        if n > 0 {
+            note.push_str(&match l {
+                Lang::De => format!(" A.11 gilt für {n} Anschlusspositionen der Statik."),
+                Lang::It => format!(" Il calcolo statico applica A.11 a {n} nodi."),
+            });
+        }
+        Some(note)
+    }
+    pub fn lines(&self, l: Lang) -> [Line; 9] {
         let d = self.local.as_ref();
         [
             Line::new(
@@ -244,6 +284,14 @@ impl Assumptions {
                 "",
                 None,
                 d.map(Day::gains),
+            ),
+            Line::new(
+                "bridges",
+                l.t("Wärmebrücken", "Ponti termici"),
+                "W/K",
+                "Qh · J15",
+                self.static_bridges,
+                self.hourly_bridges,
             ),
         ]
     }
@@ -391,7 +439,7 @@ pub(super) fn export(dir: &Path, s: &Study, i: usize, r: &ResultSet, l: Lang) ->
         l.t("Einheit", "Unità"),
         l.t("Quelle", "Fonte"),
         l.t("Statik", "Statico"),
-        l.t("Zonenprofil", "Profilo zone"),
+        l.t("Stundenmodell", "Modello orario"),
         l.t("Geregelte Zonen", "Zone regolate"),
         l.t("Alle Zonen", "Tutte le zone"),
         "I6",

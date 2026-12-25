@@ -88,6 +88,7 @@ pub fn brand(ctx: &Context) {
     s.spacing.interact_size.y = 30.;
     s.spacing.combo_width = 100.;
     s.spacing.slider_width = 128.;
+    s.text_styles.insert(TextStyle::Small, font(13.));
     s.text_styles.insert(TextStyle::Body, font(14.));
     s.text_styles.insert(TextStyle::Button, bold(13.));
     s.text_styles.insert(TextStyle::Heading, title(21.));

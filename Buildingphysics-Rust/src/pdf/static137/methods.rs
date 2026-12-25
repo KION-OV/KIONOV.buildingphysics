@@ -46,7 +46,7 @@ fn assumptions(b: &mut Book, s: &Study, i: usize, r: &kh::ResultSet, l: Lang, ye
             l.t("Einheit", "Unità"),
             l.t("Quelle", "Fonte"),
             l.t("Statik", "Statico"),
-            l.t("Zonenprofil", "Profilo zone"),
+            l.t("Stundenmodell", "Modello orario"),
         ],
         &widths,
         true,
@@ -65,6 +65,9 @@ fn assumptions(b: &mut Book, s: &Study, i: usize, r: &kh::ResultSet, l: Lang, ye
         );
     }
     b.para(assumptions::explanation(l), SLATE);
+    if let Some(msg) = a.bridge_note(l) {
+        b.para(&msg, AMBER);
+    }
     b.para(assumptions::ventilation_note(l), SLATE);
     if let Some(msg) = a.season_note(l) {
         b.para(&msg, PET);

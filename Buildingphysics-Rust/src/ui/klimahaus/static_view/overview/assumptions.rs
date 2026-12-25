@@ -4,6 +4,9 @@ use methods::assumptions::{self, Assumptions, Line};
 
 pub(super) fn differences(ui: &mut Ui, l: Lang, s: &Study, r: &kh::ResultSet) {
     let a = Assumptions::read(s.case(), r);
+    if let Some(msg) = a.bridge_note(l) {
+        note(ui, &msg, false);
+    }
     if a.people_differ() || a.has_extra() || !a.paused.is_empty() {
         let people = Line::number(l, a.people);
         let peak = Line::number(l, a.peak());
@@ -159,13 +162,13 @@ pub(super) fn render(ui: &mut Ui, mut r: Rect, s: &Study, l: Lang, data: &CaseRe
     let frac = if compact { 0.22 } else { 0.19 };
     cols.extend([
         (l.t("Statik", "Statico"), frac),
-        (l.t("Zonenprofil", "Profilo zone"), frac),
+        (l.t("Stundenmodell", "Modello orario"), frac),
     ]);
     let periods = a.periods();
-    if r.height() >= 498. && !periods.is_empty() {
-        let top = boxat(r.left(), r.top(), r.width(), 360.);
+    if r.height() >= 534. && !periods.is_empty() {
+        let top = boxat(r.left(), r.top(), r.width(), 396.);
         let _ = table(ui, top, "kh-method-assumptions", &cols, &rows, None);
-        r.min.y += 374.;
+        r.min.y += 410.;
         let times = periods
             .iter()
             .map(|p| {

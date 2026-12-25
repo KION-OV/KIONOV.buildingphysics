@@ -281,7 +281,7 @@ fn directory(p: &Path) -> Result<(), String> {
     };
     open_location(d)
 }
-fn open_location(d: &Path) -> Result<(), String> {
+pub(super) fn open_location(d: &Path) -> Result<(), String> {
     Command::new(if cfg!(windows) {
         "explorer.exe"
     } else {

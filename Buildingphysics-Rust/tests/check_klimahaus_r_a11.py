@@ -98,14 +98,32 @@ def bridges(x, fields, v):
     assert edge == ({} if v == "A" else {"E14": 2, "F14": .08, "G14": .8})
 
 
-def energy(x, v):
+def energy(x, v, station_hours=False):
     assert not x["errors"] and x["seasonal_sum_ok"] and len(x["months"]) == 12
-    assert set(x["issues"]) == ({"example", "bridge-fallback"} | ({"cooling-unmet"} if v == "B" else set()))
+    unmet = v == "B" and not station_hours
+    assert set(x["issues"]) == ({"example", "bridge-fallback"} | ({"cooling-unmet"} if unmet else set()))
     values = x["values"]
-    targets = {"A": (24821.79208765042, 1088.022727280164, 181255.63427171193, 394),
-               "B": (25666.43587962469, 358.6624799997969, 178305.18296068424, 532)}
-    for field, value in zip(("heat", "cool", "global_cost", "icc"), targets[v], strict=True):
+    # The hourly weather of the static workbook changes the timing of PV
+    # use, even if the separate hourly building model uses the same year.
+    targets = {"A": (24821.79208765042, 1088.022727280164, 3719.753685, 394),
+               "B": (25666.43587962469, 358.6624799997969, 3613.005786754967, 532)}
+    for field, value in zip(("heat", "cool", "pv", "icc"), targets[v], strict=True):
         close(values[field], value)
+    if station_hours:
+        expected = {"A": (2039.546906801586, 181246.41699293914),
+                    "B": (1738.7530409009337, 178297.07846175332)}
+    else:
+        expected = {"A": (2088.4687485246627, 181255.63427171193),
+                    "B": (1781.7686666311768, 178305.18296068424)}
+    close(values["pv_used"], expected[v][0])
+    # I49 is net of grid draw. I48 + I49 therefore falls short of
+    # generation in variant B by the draw reported in I46.
+    close(values["pv"] * values["pv_used_share"], values["pv_used"])
+    grid = values["pv_used"] * (1 / values["pv_coverage"] - 1)
+    close(values["pv_used"] + values["pv_export"] + grid, values["pv"])
+    close(values["dehumidification"], 0 if station_hours else 1)
+    close(values["global_cost"], expected[v][1])
+    close(values["owner_cost"] + values["user_cost"], values["global_cost"])
     assert values["nature_state"] == "Non soddisfatto"
     assert values["rating"] == "G" and values["summer"] == "Soddisfatto"
     failed = {c["id"] for c in x["review"]["checks"] if c["outcome"] == "failed"}
@@ -122,9 +140,10 @@ def energy(x, v):
             close(cell(col, base + 12), fsum(cell(col, base + i) for i in range(4, 9)))
         may = base + 4
         close(cell("QH", may), cell("OV", may) - cell("OZ", may))
-        close(cell("QH", base + 12), 0 if v == "A" else 17.216001005368625)
+        close(cell("QH", base + 12), 17.216001005368625 if unmet else 0)
         if v == "B":
-            close(cell("OZ", may), 99.84)
+            close(cell("OV", may), 117.05600100536863)
+            close(cell("OZ", may), 99.84 if unmet else cell("OV", may))
 
 
 def draft(folder, x, path, v):
@@ -149,7 +168,7 @@ def draft(folder, x, path, v):
     print("BP-R-A11-EXCEL", v, sha, len(report["results"]), totals["evaluated"], "OK", flush=True)
 
 
-def check(root, study=None, hours=8760, excel=None, fem=False):
+def check(root, study=None, hours=8760, excel=None, fem=False, station_hours=False):
     cases = study_checks(study, hours) if study else None
     if (root / "Berechnung").is_dir():
         root = root / "Berechnung"
@@ -165,11 +184,16 @@ def check(root, study=None, hours=8760, excel=None, fem=False):
         assert fields["Allg. Daten - dati generali!E13"] == "KIONOV Hof R A11 " + v
         assert x["fields"] == len(fields) == (1049 if v == "A" else 1301)
         bridges(x, fields, v)
-        energy(x, v)
+        station = {"station": "Bolzano",
+                   "sha256": "da933632c9662e9cc2e62c7f7dd9e61880ea24785e36a55314b594532c50a1cd"}
+        weather = {"source": station, "correction_m": 0.0} if station_hours else None
+        assert x.get("weather") == p.get("Stundenklima") == weather
+        energy(x, v, station_hours)
         if excel:
             draft(folder, x, excel[i], v)
         if cases:
             cfg = cases[i]["kh_static"]
+            assert cfg.get("weather") == (station if station_hours else None)
             if cfg.get("reference"):
                 assert excel and cfg["reference"]["sha256"] == hashlib.sha256(excel[i].read_bytes()).hexdigest()
                 assert cfg["reference"]["template"] == x["template_sha256"]
@@ -201,5 +225,7 @@ if __name__ == "__main__":
     parser.add_argument("--hours", type=int, choices=(24, 8760, 8784), default=8760)
     parser.add_argument("--excel", type=Path, nargs=2, metavar=("A", "B"))
     parser.add_argument("--fem", action="store_true")
+    parser.add_argument("--station-hours", action="store_true",
+                        help="Require the Bolzano hourly series in the static calculation")
     args = parser.parse_args()
-    check(args.root, args.study, args.hours, args.excel, args.fem)
+    check(args.root, args.study, args.hours, args.excel, args.fem, args.station_hours)

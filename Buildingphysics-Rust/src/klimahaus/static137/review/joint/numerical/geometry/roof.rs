@@ -19,7 +19,7 @@ impl Trace {
         let span = start.distance(end);
         let rise = line.b[2] - line.a[2];
         let k = rise / span;
-        let sec = k.hypot(1.);
+        let sec = fem::section_length(k, 1.);
         let mid = ((start + end) * 0.5).dot(normal) - ridge;
         let d0 = start.dot(normal) - ridge;
         let d1 = end.dot(normal) - ridge;
@@ -56,7 +56,7 @@ impl Trace {
     fn on_one_plane(&self, roof: &RoofProfile, wall: f64) -> bool {
         let [h, _] = roof.plane.reaches();
         let k = self.line_slope;
-        let tilt = k / k.hypot(1.);
+        let tilt = k / fem::section_length(k, 1.);
         let centre = h - wall * 0.5 * self.gradient;
         roof.materials
             .iter()
@@ -104,7 +104,8 @@ impl Source<'_> {
         )
         .context(reason)?;
         ensure!(
-            (trace.gradient - cut.gradient() / trace.line_slope.hypot(1.)).abs() < 1e-7,
+            (trace.gradient - cut.gradient() / fem::section_length(trace.line_slope, 1.)).abs()
+                < 1e-7,
             "{reason}"
         );
         let mut a = self.arm(outside, "A", 0.13)?;

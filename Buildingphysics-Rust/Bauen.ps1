@@ -4,6 +4,7 @@ param(
     [switch]$SolverTests,
     [switch]$Bedienpruefung,
     [switch]$MitSolver,
+    [switch]$MitPlanReader,
     [switch]$MitPlanWriter,
     [int]$Jobs = 3
 )
@@ -24,11 +25,13 @@ try {
     $env:CARGO_NET_OFFLINE = 'true'
     $cargoDir = Join-Path $HOME '.cargo\bin'
     $runtime = Join-Path $HOME ".rustup\toolchains\stable-$triple\lib\rustlib\$triple\bin\self-contained"
-    $tools = Join-Path $PSScriptRoot '..\Plan-Rust\target\tools\ucrt64\bin'
+    $planRoot = if ($env:KIONOV_PLAN_ROOT) { $env:KIONOV_PLAN_ROOT } else { Join-Path $PSScriptRoot '..\..\KIONOV-plan' }
+    $zig = Join-Path $planRoot 'Plan-Rust\target\tools'
+    $tools = Join-Path $zig 'ucrt64\bin'
     if ($env:KIONOV_MINGW_BIN) { $tools = $env:KIONOV_MINGW_BIN }
     $env:PATH = "$tools;$runtime;$cargoDir;$wasPath"
     if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Cargo fehlt.' }
-    $zig = Join-Path $PSScriptRoot '..\Plan-Rust\target\tools'
+    $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $PSScriptRoot 'target' }
     if ((Test-Path -LiteralPath "$zig\kplan-cc.exe") -and !$env:CC_x86_64_pc_windows_gnu) {
         $env:PATH = "$zig;$env:PATH"
         $env:CC_x86_64_pc_windows_gnu = 'kplan-cc.exe'
@@ -38,16 +41,20 @@ try {
     }
     cargo build --offline --locked --release
     if ($LASTEXITCODE -ne 0) { throw "Cargo build $LASTEXITCODE" }
-    if ($MitPlanWriter) {
-        python -B -X utf8 Linux/PlanReader/build_writer.py --target-dir target --jobs $env:CARGO_BUILD_JOBS
-        if ($LASTEXITCODE -ne 0) { throw "Cargo PlanWriter $LASTEXITCODE" }
-        $writer = Join-Path $PSScriptRoot 'KIONOV-PlanWriter.exe'
-        $built = Join-Path $PSScriptRoot 'target\release\kionov-planwriter.exe'
+    function Build-KionovPlanHelper([string]$SourceName, [string]$Name, [switch]$Reader) {
+        $params = @('--target-dir', $target, '--jobs', $env:CARGO_BUILD_JOBS)
+        if ($Reader) { $params += '--reader' }
+        python -B -X utf8 Linux/PlanReader/build_writer.py @params
+        if ($LASTEXITCODE -ne 0) { throw "Cargo $Name $LASTEXITCODE" }
+        $destination = Join-Path $PSScriptRoot $Name
+        $built = Join-Path $target "release\$SourceName"
         $sum = (Get-FileHash -LiteralPath $built -Algorithm SHA256).Hash.ToLowerInvariant()
-        Copy-Item -LiteralPath $built -Destination $writer -Force
-        if ((Get-FileHash -LiteralPath $writer -Algorithm SHA256).Hash -ne $sum) { throw 'KIONOV-PlanWriter' }
-        [IO.File]::WriteAllText("$writer.sha256", "$sum  KIONOV-PlanWriter.exe" + [char]10, [Text.Encoding]::ASCII)
+        Copy-Item -LiteralPath $built -Destination $destination -Force
+        if ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $sum) { throw $Name }
+        [IO.File]::WriteAllText("$destination.sha256", "$sum  $Name" + [char]10, [Text.Encoding]::ASCII)
     }
+    if ($MitPlanReader) { Build-KionovPlanHelper 'kionov-plan.exe' 'KIONOV-PlanReader.exe' -Reader }
+    if ($MitPlanWriter) { Build-KionovPlanHelper 'kionov-planwriter.exe' 'KIONOV-PlanWriter.exe' }
     if ($Tests -or $SolverTests) {
         $testArgs = @('test','--offline','--locked','--release')
         if ($SolverTests) { $testArgs += @('--','--include-ignored','--test-threads=2') }
@@ -55,7 +62,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Cargo test $LASTEXITCODE" }
     }
     $app = Join-Path $PSScriptRoot 'KIONOV-buildingphysics.exe'
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'target\release\kionov-buildingphysics.exe') -Destination $app -Force
+    Copy-Item -LiteralPath (Join-Path $target 'release\kionov-buildingphysics.exe') -Destination $app -Force
     Get-FileHash -LiteralPath $app -Algorithm SHA256
     if ($Bedienpruefung -or $MitSolver) {
         $test = Join-Path $PSScriptRoot ('Testlaeufe\Desktop-' + (Get-Date -Format 'yyyyMMdd-HHmmssfff'))

@@ -68,9 +68,44 @@ Für den [offiziellen Stationsdatensatz](#stundenklima-aus-procasaclima-verwende
 
 Der [Offline-Test](tests/check_klimahaus_hourly_year.py) erzeugt seine eigene synthetische Serie. Er prüft beide Jahreslängen, die Februarstunden und die unveränderten statischen Eingaben. Ungültige Kombinationen dürfen keine Zieldatei hinterlassen. Mit `--generator` prüft er zusätzlich das kompilierte Beispiel `klimahaus_jahr` und die Prüfsumme der ausgegebenen CSV.
 
+### Rechenbeispiele und Prüfgrenzen
+
+Beide Studien verwenden ein Wohnhaus in Bozen auf 262 m, vier Personen, neun geregelte Zonen und 0 m Höhenversatz zur Station. Im Neubau ist Norden im Modell oben. Die Varianten unterscheiden sich auch bei den Bauteilen und Anlagen. Im Sanierungsbeispiel ändert sich zudem die Annahme zur öffentlichen Nutzung. Die Kostendifferenz lässt sich daher keinem einzelnen Austausch zuordnen.
+
+| Studie | Variante | Heizwärme kWh/a | Sensible Kühlung kWh/a | Gesamtkosten über 30 Jahre |
+| --- | --- | ---: | ---: | ---: |
+| Nature mit Bodenplatte F2 | A | 22.950,93 | 1.278,40 | 148.156,61 € |
+| Nature mit Bodenplatte F2 | B | 22.098,48 | 49,06 | 169.319,99 € |
+| KlimaHaus R mit Bodenplatte F2 | A | 24.821,79 | 1.088,02 | 181.246,42 € |
+| KlimaHaus R mit Bodenplatte F2 | B | 25.666,44 | 358,66 | 178.297,08 € |
+
+- **Neubau** · Flachdach, Wärmepumpe, PV mit 4,0 bzw. 6,0 kWp und 25° Neigung. Für 120 Anschlüsse gilt konservativ ψ = 1 W/(m·K). Beide Varianten erreichen in diesem Rechenbeispiel Klasse F. Die Deckungsanteile von 53,38 % und 56,37 % liegen unter 60 %. Der ICC beträgt 389 und 514. Der [Nature-Richtlinie 2026](https://www.klimahaus.it/smartedit/documents/inhalte/_Inhalte_Downloads/_published/technische_richtlinie_klimahaus_nature_2026_de.pdf) zufolge sind für diesen Fall unter anderem Klasse A und ein ICC von höchstens 250 zu prüfen. Produktnachweise und Prüfberichte bleiben offen.
+- **Sanierung** · Bestandskessel in A und angenommener Pelletkessel in B, Satteldach mit Gauben, Solarthermie und PV mit 3,0 bzw. 4,4 kWp. Für 122 Anschlüsse gilt der konservative Ansatz. Beide Varianten erreichen Klasse G. Für KlimaHaus R bleibt die Anforderung der Klasse B offen. Der alternative Nachweis bei dokumentierten Bindungen ist im Beispiel nicht belegt. Bei Kessel A liegt der angesetzte Wirkungsgrad von 92,1 % unter dem rechnerischen Grenzwert. Maßgeblich für die Prüfung sind die Abschnitte 5.3 und 7.1.1 der [technischen Richtlinie](https://www.klimahaus.it/smartedit/documents/inhalte/_Inhalte_Downloads/_published/technische-richtlinie_neubau-sanierung-bestand_anlage-8_de.pdf).
+
+**Rechenwege vergleichen** · Die lokale Statik und vier in Excel neu berechnete Entwurfskopien der Vorlage 1.3.7 stimmen bei 9.039 ausgewählten Ergebnissen überein. Je Fall wurden 811.598 Formelpositionen geprüft. Darin enthalten sind auch übereinstimmende Leerwerte und Fehlerzustände. Die Entwurfskopien wurden mit deaktivierten Makros gerechnet. Der gesonderte [Test von ESPORTA und IMPORTA](#bodenplatte-f2-und-mobilität-prüfen) verwendet die Makros in zwei registrierten Beispielprojekten. Die Zertifizierung bleibt Aufgabe der Agentur.
+
+**Wie genau ist die Übereinstimmung?** Von 8.695 Zahlen unter den 9.039 ausgewählten Ergebnissen unterscheiden sich 14 in den letzten Nachkommastellen. Die größte absolute Differenz beträgt rund 7,11 × 10⁻¹⁵ in der jeweiligen Einheit. Der [Kennwertvergleich](src/klimahaus/static137/reference.rs) verwendet 10⁻⁷ als absolute und 10⁻⁹ als relative Toleranz. Der [Vergleich aller ausgewerteten Formelzellen](#zellvergleich-mit-procasaclima) hat eigene Grenzen.
+
+**Welche Zellen bleiben ohne verwertbaren Wert?** In den vier Entwurfskopien sind 247.173 der 3.246.392 geprüften Formelpositionen auf beiden Seiten leer. 257.134 enthalten denselben Tabellenfehler. Davon entfallen 218.364 auf das Hilfsblatt für die italienischen Klimadaten. Eine übereinstimmende Fehlermeldung belegt keinen Zahlenwert. Für die verwendete Station Bozen wurden die 8.760 Stunden gesondert abgeglichen. Der [Test der 8.104 Ortsauswahlen](#klimastandort-in-italien) prüft Namen und Bezugshöhen. Für einen anderen Standort sind die verwendeten Klimawerte und die Jahresbilanz nochmals zu prüfen.
+
+Die statische Bilanz nutzt für diese Ergebnisse das Stationsprofil Bozen. Für den getrennten lokalen Stundenlauf wurde das Wetterjahr 2022 verwendet. Unter **Ansätze** und in `Methodenansaetze.csv` steht der wirksame Wert aus `HWB-Qh!J15` neben der Summe der linearen und punktförmigen Wärmebrücken des Stundenmodells. Der statische Wert enthält bereits die Korrekturen der Arbeitsmappe. Er darf nicht nochmals als Zuschlag in die Statik eingehen.
+
+Ein Rechenversuch für Neubau A zeigt die Größenordnung. Die Stundenrechnung mit 0 W/K für Wärmebrücken ergibt 1.700 kWh Heizbedarf. Wird versuchsweise der wirksame Gesamtwert von 268,17 W/K als Verlust an die Außenluft nach Zonenfläche verteilt, ergeben sich 13.785 kWh. Mit zusätzlicher Angleichung der Grundlüftung von 16,08 auf 30,43 W/K sind es 14.489 kWh. Die verbleibende Differenz von 8.462 kWh umfasst weitere Unterschiede, darunter Wetter, Erdreich und Bilanzverfahren. Für die Planung sind die tatsächlichen Längen, ψ-Werte, Bezugstemperaturen und Punktverluste erforderlich.
+
+Die beiden Dateien lassen sich mit einer lokalen Wetterdatei neu erstellen. Die Option `--kh-weather-year 2022 $wetter` weglassen, wenn nur die statische Jahresrechnung und der mitgelieferte Beispieltag benötigt werden. Die Vorlagen- und Klimadateien bleiben lokal.
+
+```powershell
+& $bp ./Beispiel/Bauteile.kionovbp --kh-nature-details-example --kh-weather-year 2022 $wetter --kh-station-hours --save ./Neubau.kionovbp --de
+& $bp ./Beispiel/Bauteile.kionovbp --kh-r-a11-example --kh-weather-year 2022 $wetter --kh-station-hours --save ./Sanierung.kionovbp --de
+& $bp ./Neubau.kionovbp --kh-template $vorlage --kh-dossier ./Neubau --de
+& $bp ./Sanierung.kionovbp --kh-template $vorlage --kh-dossier ./Sanierung --de
+& $bp --kh-verify-dossier ./Neubau
+& $bp --kh-verify-dossier ./Sanierung
+```
+
 ### Annahmen für Nature und R
 
-In Nature und R ist A als öffentliches Gebäude und B als privat angesetzt. Die PV-Anlagen haben 3,00 bzw. 4,40 kWp. Die Geräte im separaten Lüftungsbeispiel stammen aus der [Geräteliste vom 05.11.2026](https://www.klimahaus.it/de/liste-wohnraumlueftungsgeraete--10-1179.html). Beim ersten Aufruf die lokale Datei wählen oder ihren Pfad eingeben. Die App prüft vor der Speicherung die SHA-256-Prüfsumme und verwendet ausschließlich die geprüften Zeilen 33 und 34 mit jeweils dem zweiten Betriebspunkt. Die Makros werden nicht ausgeführt. Die Prüfpunkte sind für eine andere Listenausgabe neu zuzuordnen.
+Im Beispiel Nature mit Solarthermie und in KlimaHaus R ist A als öffentliches Gebäude und B als privat angesetzt. Die PV-Anlagen haben 3,00 bzw. 4,40 kWp. Das separate Lüftungsbeispiel nutzt die [Geräteliste der Agentur](https://www.klimahaus.it/de/liste-wohnraumlueftungsgeraete--10-1179.html) vom 22.12.2026. Beim ersten Aufruf die lokale Datei auswählen oder ihren Pfad eingeben. Die App prüft die SHA-256-Prüfsumme und verwendet den zweiten Betriebspunkt in den Zeilen 35 und 36. Sie erkennt auch die Ausgabe vom 05.11.2026 mit den Zeilen 33 und 34. Die Makros werden nicht ausgeführt. Neuere Ausgaben brauchen eine eigene Prüfung.
 
 | Lüftung | A | B |
 | --- | ---: | ---: |
@@ -1353,9 +1388,55 @@ Bei **Launcher · 16 Blätter** wird IMPORTA nicht angeboten. Für die Übergabe
 
 Die Befehle `--kh-check-import-source Export.xlsx NeuerOrdner` und `--kh-open-import-source Export.xlsx` prüfen lokal bzw. öffnen die Auswahl mit einem vorgeprüften Export. Beide unterstützen `--kh-template Vorlage.xlsm` sowie `--de` oder `--it`. Der erste Befehl erzeugt ausschließlich `Importquelle.json`. Die Angabe `excel_import` kennzeichnet das passende Dateiformat. Sie bestätigt weder die Herkunft der XLSX noch die Vollständigkeit des Projekts. Keiner der beiden Befehle startet selbstständig Excel.
 
+### Bodenplatte F2 und Mobilität prüfen
+
+Bei einer detailliert erfassten Bodenplatte kann ein mit **ESPORTA** erzeugter Excel-Export alle Kosten enthalten und dennoch nach **IMPORTA** zu einem anderen Jahresbedarf führen. Im Beispiel Haus am Hof fehlen im Export die beiden Bodenkennwerte und die Bezeichnung der Platte. Den ψ-Wert und die Länge überträgt ESPORTA. Erst beim Einlesen mit IMPORTA gehen die beiden Werte verloren.
+
+1. Im berechneten ProCasaClima-Projekt speichern und **ESPORTA** in Excel ausführen. Für jede Variante die eigene XLSM und die XLSX mit 17 Blättern aufbewahren. Das Ziel ist ein neues, leeres Projekt aus dem Launcher derselben Version.
+2. Unter **Statik → Rückimport prüfen → Importweg prüfen** die XLSX wählen. Für die erkannte Bodenplatte unter Windows **Bodenplatte, Klima und Texte abgleichen** wählen und die ursprüngliche XLSM angeben. Die Vorschau nennt die betroffenen Felder, Werte und Quellen.
+3. Das leere Projekt in Excel öffnen und als Ziel auswählen. Mit **IMPORTA mit Originalabgleich** den Dialog von ProCasaClima starten und darin genau diese XLSX auswählen. Den Abschluss abwarten. Die App speichert die Arbeitsmappe nicht.
+4. Nach erfolgreicher Prüfung in Excel speichern. Unter **Original und Import** die gespeicherte Datei kontrollieren. Unter **Zwei Importe vergleichen** beide Dateigruppen gegenüberstellen. Die Prüfung gespeicherter Dateien läuft auch unter Linux.
+
+| Eingabe | Excel-Export 1.3.7 | Kontrolle am gespeicherten Projekt |
+| --- | --- | --- |
+| Stellplätze in `Mobilität - Mobilità!C5` | `Dati gen_DLH6!C13` | Beschriftung der Zeile und Zahl prüfen. A enthält 4, B enthält 5 Stellplätze. |
+| Erste Platte in `calc boden-terr(det)` | Spalten B, C, D, K und L aus Zeile 14 stehen in Zeile 3. In B sind auch E, F und G belegt. | Die Kennung und die Abmessungen müssen passen. Für weitere Zeilen gibt es aus dieser Probe keine Zuordnung. |
+| Wärmebrücke an der Bodenplatte | K3 und L3 | K14 und L14 nur mit den im Export und im Original übereinstimmenden Werten ergänzen. |
+| Leitfähigkeit G6, Wärmekapazität G7 und Text M14 | Kein direktes Ziel | Nur aus dem geprüften Original übernehmen. Für G6 und G7 muss vorher der Vorlagenwert 2 vorliegen, für M14 ein leeres Feld. |
+
+Die App lädt bei Bedarf die Station über ProCasaClima neu und prüft das Stundenklima. Vor dem Ergänzen vergleicht sie 154 Zwischenwerte mit dem lokal nachgerechneten Importzustand. Sie akzeptiert vollständig passende Bodenplattenwerte oder den erwarteten Ausgangszustand. Teilweise belegte, gesperrte oder abweichende Felder stoppen die Ergänzung. Nach der Neuberechnung müssen die Eingaben, die 154 Ergebnisfelder und die Stationsdaten übereinstimmen. Andere offene Eingaben bleiben gesperrt. Für die Bezeichnungen P6 und die leeren Texte C12 und F12 gelten die folgenden Regeln.
+
+**Prüffall mit zwei neuen Zielprojekten** · Der unveränderte Import und der anschließende Lauf mit Originalabgleich wurden getrennt aus jeweils leeren Arbeitsmappen gestartet. Die Tabelle bezieht sich auf die F2-Feldprobe mit Klima Bozen, 0 m Höhenversatz und 30 Jahren Betrachtungszeit. Die [Nature- und R-Studien](#rechenbeispiele-und-prüfgrenzen) sind eigene Fälle.
+
+| Prüfung | A ohne Ergänzung | A mit Abgleich | B ohne Ergänzung | B mit Abgleich |
+| --- | ---: | ---: | ---: | ---: |
+| Abweichende Eingaben | 12 | 0 | 13 | 0 |
+| Abweichende Klimastunden von 8.760 | 8.760 | 0 | 8.760 | 0 |
+| Abweichende Kennwerte von 154 | 73 | 0 | 71 | 0 |
+| Heizwärme in kWh/a | 22.118 | 22.824 | 21.394 | 22.171 |
+
+Beide gespeicherten Zielprojekte stimmen nach der Ergänzung bei allen 154 Kennwerten mit ihren Originalen überein. Alle 107 beziehungsweise 111 Kosteneingaben bleiben erhalten. Der reine Import ergab trotz gleicher Kosteneingaben zunächst 147.456,20 € bzw. 168.815,22 €. Nach dem Abgleich betragen die Gesamtkosten wieder 148.057,06 € in A und 169.375,81 € in B. Auch die Differenz von 21.318,75 € stimmt auf den Cent. Der Vergleich weist den Fehler `Daten!B402` im Excel-Export weiterhin aus. Gleichartige Excel-Fehler werden separat gezählt und sind keine nutzbaren Zahlen.
+
+Die Dateinamenabfrage lässt sich unabhängig in einer leeren Excel-Instanz prüfen. [Microsoft beschreibt die Sprachabhängigkeit von CELL](https://support.microsoft.com/en-us/excel/functions/cell-function). In der englischen Testumgebung (Excel-Oberfläche 1033) lieferte `CELL("nomefile")` den Fehler `#VALUE!`, `CELL("filename")` den Dateinamen der gespeicherten Testmappe. Bei einer neuen, noch ungespeicherten Mappe erkennt das Skript die gültige Abfrage am leeren Ergebnis.
+
+```powershell
+./tests/check_klimahaus_cell_language.ps1
+```
+
+Die beiden registrierten Projekte und ihre Rückimporte enthalten dieselbe fehlerhafte Abfrage in `DB!A1`. Zusätzlich steht in `DB!B1` schon in der Originalvorlage ein fester Fehlerwert. Die drei Einträge aus `Daten!B402:B404` finden sich nach IMPORTA in `DB!B1:B3`. Der Export nennt nur das Blatt, daher ist die genaue Quellzelle von B402 nicht belegt. Weder Fehlerwert noch Formel werden ersetzt.
+
+Der [unabhängige Test](tests/check_klimahaus_f2.py) liest die Daten aus den Originaldateien und prüft die Einzelberichte. Für das unveränderte Ergebnis entfällt `--corrected`. Bei einem bestätigten Import werden in der Zweidateiprüfung acht beziehungsweise neun Einträge ohne direkt übertragbaren Wert ausgewiesen. Erst der Abgleich mit dem Original bestätigt die drei Bodenangaben und die fünf beziehungsweise sechs Bezeichnungen. Die 16-Blatt-Dateien des Launchers verwenden eine andere Belegung.
+
+```powershell
+& $bp --kh-template $vorlage --kh-check-roundtrip-pair $originalA $exportA $importA $originalB $exportB $importB ./Paar --de
+python tests/check_klimahaus_f2.py A ./Paar/A $originalA $exportA $importA --corrected
+python tests/check_klimahaus_f2.py B ./Paar/B $originalB $exportB $importB --corrected
+python tests/check_klimahaus_return_pair.py ./Paar --template $vorlage --sources $originalA $exportA $importA $originalB $exportB $importB --pdf
+```
+
 **Klimastation und Texte mit dem Original abgleichen**
 
-Unter **Statik → Rückimport prüfen → Importweg prüfen** zuerst die aus Excel exportierte XLSX auswählen. Unter Windows steht zusätzlich **Klimastation und Texte mit dem Original abgleichen** zur Verfügung. Unter **Original zur XLSX** die ursprünglich exportierte XLSM angeben. KIONOV rechnet den Export mit der örtlichen Vorlage nach und prüft das gespeicherte Original. Sind zusätzliche Eingaben nötig oder weicht die Rechnung ab, bleibt der Originalabgleich gesperrt. **Zurück zu IMPORTA ohne Ergänzungen** verwirft diese Auswahl.
+Unter **Statik → Rückimport prüfen → Importweg prüfen** zuerst die aus Excel exportierte XLSX auswählen. Unter Windows steht zusätzlich **Klimastation und Texte mit dem Original abgleichen** zur Verfügung. Unter **Original zur XLSX** die ursprünglich exportierte XLSM angeben. KIONOV rechnet den Export mit der örtlichen Vorlage nach und prüft das gespeicherte Original. Fehlen weitere Eingaben außerhalb der beschriebenen Bodenplatte oder weicht die Rechnung ab, bleibt der Originalabgleich gesperrt. **Zurück zu IMPORTA ohne Ergänzungen** verwirft diese Auswahl.
 
 Die Vorschau führt die Textfelder einzeln auf. **Offenes leeres Projekt · XLSM** dient zur Wahl des getrennten Empfangsprojekts. Erst **IMPORTA mit Originalabgleich** startet den offiziellen Dialog. Die aktive Excel-Sitzung muss XVERWEIS unterstützen und automatisch rechnen. Während der Prüfung die Mappe geöffnet lassen, ohne sie zu bearbeiten oder zu speichern. Die App ändert keine Sicherheitseinstellungen.
 
@@ -1532,6 +1613,29 @@ Der optionale Linux-Test `--planning-copy direct` liest die beiden Entwürfe üb
 
 **Berechnungen exportieren** erzeugt Berichte und Eingabepläne. **Projektmappe mit Belegen** ergänzt die Zeichnungen und die dem jeweiligen Stand zugeordneten Dateien. Je Variante gilt die Reihenfolge V01, V02 und so weiter.
 
+Im schmalen Fenster zuerst **Eigenschaften** aufrufen. Nach dem Erstellen oben im Seitenbereich **Prüfstand öffnen** wählen. KIONOV prüft die Mappe gegen die beim Export gespeicherten Prüfsummen. Eine fehlende oder geänderte Datei stoppt den Aufruf aus der App. Für ein bestehendes Verzeichnis mit `--kh-verify-dossier` die innere Konsistenz prüfen und anschließend `Pruefstand.html` lokal im Browser öffnen. Die HTML-Datei selbst prüft keine Dateien. Sie kommt ohne Netzwerkverbindung und Skripte aus.
+
+In der Tabelle die Variante wählen. Sie führt zum Jahresvergleich, den Planblättern und den offenen Anforderungen. **Verfehlt** zählt die negativ bewerteten Prüfungen. **Offen** zählt fehlende Werte und Belege sowie noch zu prüfende Punkte und Ausnahmen. Bei der Temperatur stehen die Unterschreitungen jeweils zur Zahl der tatsächlich verglichenen Anschlüsse im Verhältnis. Ein fehlender Grenzwert bedeutet keine positive Prüfung. Für die Flächen und Details die verknüpften Pläne im angegebenen Maßstab drucken.
+
+Der [Abgleich des Prüfstands](tests/check_klimahaus_overview.py) vergleicht den HTML-Bericht mit Statik, Jahreswerten und der Dateiliste. Für eine italienische Mappe `--it` hinzufügen. Den [Browser-Test](tests/check_klimahaus_overview.cjs) mit Playwright und Chromium sowie einem neuen Zielordner außerhalb der Projektmappe ausführen.
+
+```powershell
+python -B tests/check_klimahaus_overview.py ./Neubau
+node tests/check_klimahaus_overview.cjs ./Neubau ./Ansichten-Neubau
+```
+
+Für den [Vergleich von Windows und Linux](tests/check_klimahaus_platforms.py) auf beiden Systemen dieselbe gespeicherte Studie mit derselben Programmversion, Sprache, Vorlage und denselben Referenzen öffnen. Die beiden Projektmappen jeweils mit `--kh-verify-dossier` prüfen und in getrennten Verzeichnissen bereithalten. Beim erneuten Verknüpfen von Excel-Dateien kann sich die Modellkennung ändern.
+
+```sh
+python -B tests/check_klimahaus_platforms.py ./Windows/Neubau ./Linux/Neubau --pdf
+```
+
+Der Test prüft die Dateilisten und die Prüfsummen jeder Mappe. In JSON müssen alle Felder, Kennungen und Zustände übereinstimmen. Für Gleitkommazahlen gelten eine absolute Toleranz von 10⁻⁸ und eine relative Toleranz von 10⁻¹⁰. Schrittzahlen und andere Ganzzahlen müssen exakt gleich sein. Doppelte JSON-Schlüssel und nicht endliche Zahlen führen zum Abbruch. Bei CSV, DXF und HTML dürfen sich die Zeilenenden unterscheiden. Die PDF-Dateien werden je Mappe gegen die eigenen Prüfsummen kontrolliert. Mit `--pdf` und installiertem PyMuPDF vergleicht der Test zusätzlich die Anzahl der Seiten, Seitenformat, Beschnitt, Drehung, durchsuchbaren Text und die gerenderten RGB-Bilder bei 96 dpi. Abweichende PDF-Metadaten allein ändern das Ergebnis dieses Vergleichs nicht. Ohne die Option stützt sich der Vergleich der Zeichnungen auf DXF und die zugehörigen JSON-Daten. Beide Projektmappen mit allen Belegen bleiben lokal.
+
+Bei der Kontrolle der vier deutschsprachigen Beispielmappen für Neubau, Sanierung, die F2-Feldprobe und Umbau wurden 3.217 Dateien je System geprüft. Die 740 DXF-Dateien waren bytegleich. Die 45 PDFs umfassten 1.499 Seiten einschließlich der Rechenberichte. Die Seiten stimmten in Text, Geometrie und gerasterter Darstellung überein. Die größte absolute Differenz einer JSON-Zahl lag unter 10⁻¹². Diese Kontrolle betrifft die Reproduzierbarkeit der Ausgaben. Maßstab, Bemaßung und die Eignung der Details für die Baustelle sind am konkreten Projekt zu prüfen.
+
+Die Wärmebrückenprüfung am geneigten Dach verwendet für die Länge einer Netzkante in beiden Programmen dieselbe Folge aus Quadrieren, Addieren und Wurzelziehen. Die Systemfunktionen zur Längenberechnung rundeten im Sanierungsbeispiel einige Kanten um die letzte Binärstelle anders. Bei den Schnitten FEM-019 und FEM-022 von A änderte sich dadurch die Anzahl der Iterationen um eins. Die Abbruchbedingungen und die Kontrolle des Restfehlers sind unverändert. Der [Regressionstest](src/engine/fem/plane_tests.rs) verwendet zwei Kanten aus diesem Beispiel.
+
 | Ort | Inhalt |
 | --- | --- |
 | `Berechnung/V01` | `Berechnung.pdf`, `Statik.json`, `Eingabeplan.json` und bei gewählter XLSM der Unterordner `ProCasaClima` mit dem Vergleich |
@@ -1542,6 +1646,7 @@ Der optionale Linux-Test `--planning-copy direct` liest die beiden Entwürfe üb
 | `Plaene/V01/Einreichplan.pdf` und `Einreichplan/` | Übersicht in A2, geometrisches Blattmodell, DXF und bearbeitbare Zeichnung `KH-00-01` mit Elementzuordnung |
 | `Plaene/V01/Anschluesse.pdf` und `Anschluesse/` | Lage der Anschlusslinien, örtliche Schnitte, Schichtstärken, Anschlussliste, DXF und Ansichten für KIONOV.plan |
 | `Belege/V01` | Dateizuordnung nach Phase, belegte Unterlagen und Prüfbericht des XLSX-Exports |
+| `Pruefstand.html`, `Verzeichnis/` | Übersicht mit lokalen Verweisen, Schriften und Lizenztexten |
 | `Pruefstand.json`, `Pruefsummen.json` | Zuordnung von Modell, Vorlage und Eingaben sowie Dateiprüfsummen |
 
 ### Einreichplan und Einzelblätter
@@ -1815,9 +1920,34 @@ Ein Grundriss KH-02 ist an die Variante und den Stand des Modells gebunden. Bei 
 
 Beide Befehle benötigen einen neuen Zielordner und laufen unter Windows und Linux. Der zweite Befehl setzt `KIONOV-PlanWriter.exe` bzw. `KIONOV-PlanWriter` und die gleichnamige Datei mit der zusätzlichen Endung `.sha256` neben der App voraus. Die Prüfsumme schützt vor Verwechslungen im Paket. Sie bestätigt keinen Herausgeber. Bei einem Fehler wird kein Ergebnisordner bereitgestellt. Mit der ersten Option kann unabhängig davon eine JSON-Ausgabe erstellt werden.
 
-Zum Bauen des optionalen Writers wird zusätzlich Python 3.9 oder neuer benötigt. Der Build verwendet eine temporäre Kopie der Quelldateien und ersetzt darin den Einstieg der Plan-Anwendung durch den lokalen Speichervorgang. Zur Laufzeit wird kein Python benötigt. Den Writer unter Windows mit `./Bauen.ps1 -MitPlanWriter` und für Linux mit `./Linux/Bauen-portabel.ps1 -MitPlanWriter` bauen. Für den separaten Linux-Bau dient `-NurPlanWriter`. `Pakete.py` übernimmt den Writer für die jeweilige Plattform nur zusammen mit seiner passenden SHA-256-Datei. Der [Pakettest](tests/check_plan_writer_package.py) prüft fehlende, beschädigte und plattformfremde Paare. Wie beim Reader ist der benachbarte KIONOV.plan-Quellstand erforderlich. Der Writer speichert mit dem Modellkern von KIONOV.plan die erste Revision, liest sie erneut und vergleicht Dokument, Planbuch und Revision. Anschließend prüft .buildingphysics selbst die gespeicherte Revision, die Kennungen und die Zeichenobjekte. Zur Rücknahme von Änderungen an einer ausgewählten `.kplan` bleibt unter Windows der KIONOV-PlanReader erforderlich.
+### PLAN-Komponenten bauen
+
+PDF, DXF und die bearbeitbaren JSON-Dokumente funktionieren mit den öffentlichen Downloads. Für native `.kplan`-Dateien benötigt die App zusätzlich die passenden lokalen PLAN-Komponenten. Der Writer speichert die erste Revision mit dem Modellkern von PLAN und liest sie zur Kontrolle erneut ein. Die App prüft Kennungen und Zeichenobjekte. Der Reader liefert für eine bearbeitete Kopie den Stand aus PLAN zurück. Die Originalprojekte bleiben unverändert.
+
+Dazu die [öffentliche PLAN-Quelle](https://github.com/KION-OV/KIONOV.plan/tree/e57f6784f4a96dde90118afcbc47cf2ae6347a08) neben diesem Repository als `KIONOV-plan` auschecken oder `KIONOV_PLAN_ROOT` auf den absoluten Pfad zum PLAN-Checkout setzen. Darin liegt der Ordner `Plan-Rust`. Der geprüfte Stand ist `e57f6784`. Der Bau benötigt Python und die [Werkzeuge für die App](Entwicklung.md). Die Helfer werden in temporären Ordnern gebaut. Für die spätere Nutzung ist kein Python nötig.
+
+```powershell
+# Im Verzeichnis Buildingphysics-Rust. Bei abweichendem Pfad zuerst KIONOV_PLAN_ROOT setzen.
+# Abhängigkeiten der Helfer einmal vor dem Offline-Bau laden.
+python -B Linux/PlanReader/build_writer.py --target-dir target/plan --fetch-only
+./Bauen.ps1 -MitPlanReader -MitPlanWriter
+./Linux/Bauen-portabel.ps1 -MitPlanReader -MitPlanWriter
+```
+
+Der Windows-Bau legt `KIONOV-PlanReader.exe` und `KIONOV-PlanWriter.exe` neben die App. Für Linux liegen die Dateien ohne `.exe` im Ordner `Linux`. Mit `-NurPlanReader` und `-NurPlanWriter` lassen sich die Linux-Komponenten einzeln bauen. Für ein eigenes Zielverzeichnis steht `python -B Linux/PlanReader/build_writer.py --target-dir target/plan --jobs 2` zur Verfügung. Mit `--reader` entsteht der Reader und mit `--linux` die Linux-Ausgabe. Die Cargo-Dateien `kionov-plan` und `kionov-planwriter` aus dem jeweiligen Release-Ordner auf die oben genannten Namen umbenennen und die SHA-256-Dateien zum gewählten Dateinamen neu erzeugen.
+
+Für die grafische Bearbeitung den Pfad zur PLAN-Anwendung mit `KIONOV_PLAN_EXE` angeben oder die Anwendung als `KIONOV-plan.exe` unter Windows bzw. `KIONOV-plan` unter Linux neben KIONOV.buildingphysics bereitstellen. Die [Paketprüfung](tests/check_plan_writer_package.py) prüft fehlende, beschädigte und plattformfremde Dateipaare. Öffentliche Pakete enthalten keine PLAN-Programme.
 
 Der [unabhängige Test](tests/check_klimahaus_plan_set.py) liest die Zuordnungen und bei nativer Ausgabe alle Objekte und Geschosse aus den SQLite-Dateien. `--solar` prüft die 91 und 94 Zeichnungen des Beispiels Haus am Hof R. Mit `--native --reader` und dem Pfad zur installierten Plan-Anwendung lässt er alle Dateien auch von KIONOV.plan öffnen. `--app` und `--study` testen die Vorschau, die falsche Variante und eine unabhängige Zeichnung. `--pdf` öffnet mit PyMuPDF die verlinkten Seiten und prüft die Kennungen. `--guards` prüft bei nativer Ausgabe den Umgang mit fehlenden oder widersprüchlichen Prüfsummen, bestehendem Ziel und konkurrierenden Ausgabeoptionen. Der [Grundstückstest](tests/check_klimahaus_parcel_edit.py) kann mit `--series` den Ordner der italienischen Sammelausgabe und mit `--writer` den Pfad zum Writer verwenden. Er bearbeitet dann für beide Varianten die aus der Sammelausgabe stammenden Konturen und liest den geänderten Stand in beiden Formaten zurück. Im Arch-Test kann beim Jahresbeispiel die lokale Prüfsumme des Linux-Writers mit `KIONOV_KH_PLAN_WRITER_SHA256` angegeben werden. Ohne diese Angabe prüft der Test die JSON-Ausgabe.
+
+Der [Geometrietest](tests/check_klimahaus_plan_core.py) baut einen eigenen Prüfaufruf in einer temporären Kopie der PLAN-Quellen. Er liest die Projekte mit dem PLAN-Dateiformat und vergleicht die Raumstempel und Flächen aller enthaltenen Geschosse. Für ein modelliertes Dach prüft er zusätzlich Kontur, Dreiecke und First. `--phase-check` vergleicht bei einem Umbau die Mengen für Bestand, Abbruch und Neubau mit der Bilanz von buildingphysics. Dafür muss mindestens ein Grundriss einen gespeicherten Bestand haben. Die Toleranzen liegen bei 0,00001 m² für die Raumfläche und 0,000001 m³ bzw. m² für die Phasenmengen. Der [zweite Test](tests/check_klimahaus_plan_return.py) schreibt eine neue native Datei, öffnet sie erneut in PLAN und prüft das zurückgeschriebene JSON. Beide Tests verwenden dieselben festgelegten Abhängigkeiten wie der Writer.
+
+```powershell
+& $bp ./Beispiel/Bauteile.kionovbp --kh-renovation-example --save ./Umbau.kionovbp --de
+& $bp ./Umbau.kionovbp --kh-plans ./Umbauplaene --de
+python -B tests/check_klimahaus_plan_core.py ./Umbauplaene --strict-areas --phase-check ./Umbauplaene/V02/Bauphasen/Bilanz.json
+python -B tests/check_klimahaus_plan_return.py ./Umbauplaene/V02/KIONOV.plan/KH-02-0.json --dest ./Rueckgabe
+```
 
 ### Änderungen aus einem Grundriss zurückholen
 
@@ -1994,7 +2124,7 @@ Unter **KlimaHaus → Statik → ProCasaClima und XLSX → Feldzuordnung anzeige
 | Über Kennung | Für einen Typnamen in P6 gibt es eine Kennung in AG6. Erst beim Dateivergleich wird der Name für die tatsächlich exportierte Kennung aus der Vorlage gelesen. Freitext kann abweichen. |
 | Offen | Für die Eingabe ist keine eindeutige Adresse nachgewiesen. Die Liste nennt Blatt und Zelle für beide Formate oder für das jeweils betroffene Format. Vergleiche diese Eingaben nach dem Import mit der ursprünglichen XLSM. |
 
-Bei **Nature · Sockel und Einbau A.11** sind in B 1.257 Felder belegt. Im Excel-Format haben 1.239 ein direktes Ziel, sechs lassen sich über die Kennung prüfen. Offen bleiben elf Angaben im Detailblatt der Bodenplatte und die Mobilität in C5. Im Launcher-Format kommt der Marktzins D22 hinzu. Die Zahlen beziehen sich auf die Zuordnung vor dem Export. Sie sagen nichts darüber aus, ob der Import diese Werte erhält.
+Bei **Nature · Sockel und Einbau A.11** sind in A 1.025 und in B 1.257 Felder belegt. Im Excel-Format haben 1.017 bzw. 1.248 ein direktes Ziel. Fünf bzw. sechs lassen sich über die Kennung prüfen. Offen bleiben G6, G7 und M14 im Detailblatt der Bodenplatte. Im Launcher-Format bleiben zehn bzw. dreizehn Angaben offen, darunter Mobilität in C5 und Marktzins D22. Das sind die Zuordnungen vor dem Import. In der [F2-Probe](#bodenplatte-f2-und-mobilität-prüfen) übernahm IMPORTA auch zwei Werte mit direktem Ziel nicht.
 
 Für eine neue Übergabe aus dem berechneten Projekt in Excel **ESPORTA** wählen. Die ursprüngliche XLSM aufbewahren. Im Launcher ein leeres Projekt anlegen und es in Excel öffnen. Die XLSX mit 17 Blättern dort über **IMPORTA** lesen. Die Dateien des Launchers mit 16 Blättern haben eine andere Belegung. Beim Beispiel R Solar fehlten nach dem Import über den Launcher alle 109 Kostenangaben, auch bei einer XLSX aus Excel. Die PV-Bezugsfläche J40 fehlte bereits in den beiden Launcher-Exporten, obwohl das Ziel C19 bekannt ist. In der Excel-Datei kann auch bei übereinstimmenden Eingaben ein Fehler in `Daten!B402` stehen. Seine Ursache ist offen.
 
@@ -2840,8 +2970,8 @@ Im Stundenmodell sind von 8 bis 18 Uhr insgesamt vier Personen gleichmäßig auf
 & $bp $projekt --kh-settings Beispiel/KlimaHaus-Luft.json --kh-static ./Raumluft
 python tests/check_klimahaus_air.py ./Raumluft
 python tests/check_klimahaus_plans.py ./Vergleich/Plaene
-python tests/check_klimahaus_plan_core.py ./Vergleich/Plaene ../Plan-Rust/src
-python tests/check_klimahaus_plan_windows.py --app $bp --study $projekt
+python -B tests/check_klimahaus_plan_core.py ./Vergleich/Plaene
+python -B tests/check_klimahaus_plan_windows.py --app $bp
 cargo test --release --locked -p kionov-rechenblatt
 cargo test --release --locked --lib
 $env:KIONOV_KH_REFERENCE = (Resolve-Path $projekt).Path
@@ -2924,6 +3054,19 @@ Unter Windows liegt der Ordner `clima` üblicherweise neben der Originalvorlage 
 Der Schalter ermittelt die Station für **alle** Varianten, bevor die App die neue Zuordnung übernimmt. Wenn eine Datei fehlt, strukturell ungültig ist oder der Stationsname nicht zum Standort passt, gibt es keinen stillen Wechsel auf die Vorlage. Die Studie merkt sich Stationsname und SHA-256 der Datei. Das Eingabeprotokoll führt unter `Stundenklima` zusätzlich die wirksame Höhenkorrektur. Das Modell und der Excel-Abgleich berücksichtigen diese Daten. Der Abgleich prüft zusätzlich zu den Formeln 8.760 Paare aus Temperatur und Feuchte in `Clima Provinz (h)!E34:F8793`.
 
 Die folgenden Regeln geben das beobachtete Verhalten der Version 1.3.7 wieder. Die Station stammt aus AA37 der Objektdaten. Im Südtiroler Verzeichnis ist das Bozen, in Friaul-Julisch Venetien je nach Teilgebiet Tolmezzo, Udine oder Triest. In beiden regionalen Verzeichnissen gilt als Höhenkorrektur G18. Im gesamtitalienischen Verzeichnis kommt die Differenz zwischen der Ortshöhe F18 und der Bezugshöhe der Provinz hinzu. Die Temperatur sinkt pro Meter um 0,0065 °C. Die Feuchtespalte bleibt unverändert. Geprüft wurden die Dateien der 110 Provinzeinträge und ausgewählte Orte in den drei Verzeichnissen. Individuelle Monatsdaten ohne zugeordnete Provinzstation sind ein eigener Eingabeweg.
+
+**Stationsname und Prüfsumme gemeinsam prüfen** · In der geprüften Installation 1.3.7 hatten die CSV-Dateien für Bolzano, Bozen und Tolmezzo denselben Inhalt. Daraus lässt sich keine Aussage über die Gleichwertigkeit der Standorte ableiten. Die App prüft die über den Ort ausgewählte Station, die Datei und die Höhenkorrektur. In zwei Gegenproben mit identischer Prüfsumme hat sie die vertauschten Stationsnamen zurückgewiesen.
+
+Der [Standorttest](tests/check_klimahaus_locality.py) prüft zwei Orte je Aufruf mit den Feldern der Bauteilstudie. Setze `KIONOV_KH_TEMPLATE` auf die lokale Vorlage. Die folgenden Befehle prüfen Bozen und Triest unter Windows. Im letzten Schritt setzt der Test in einer temporären Kopie den falschen Stationsnamen ein. Verwende neue Datei- und Ordnernamen.
+
+```powershell
+$klima = Join-Path (Split-Path $env:KIONOV_KH_TEMPLATE -Parent) 'clima'
+python -B tests/check_klimahaus_locality.py regions --preset ./Orte.json
+& $bp ./Beispiel/Bauteile.kionovbp --kh-settings ./Orte.json --kh-station-hours --kh-static ./Standorte --de
+python -B tests/check_klimahaus_locality.py regions --result ./Standorte --station-dir $klima --app $bp --pdf
+```
+
+Die Auswahl `low` prüft Contarina und Andreis mit der umgekehrten Gegenprobe. Für `samone`, `corvara` und `accent` den Test ohne `--app` aufrufen. Die optionalen PDF-Prüfungen benötigen PyMuPDF.
 
 Das **separate Stundenmodell** verwendet weiterhin das Wetterjahr aus der Studie und die dort eingestellten Nutzungszeiten. Die Stationsreihe beeinflusst die statische ProCasaClima-Rechnung. Die Ergebnisse der zwei Verfahren können sich auch bei gleicher Geometrie deutlich unterscheiden.
 
@@ -3045,6 +3188,10 @@ python tests/check_klimahaus_nature_systems.py ./Technik-Mappe/Berechnung --base
 
 Unter **Öffnen → KlimaHaus-Beispiele → Planungsstudien → Nature · Sockel und Einbau A.11** öffnet die App eine eigene Kopie. Grundlage ist [Nature mit mehr Zuluft und PV](#nature-mit-mehr-zuluft-und-pv) mit 160 m³/h in A und 176 m³/h in B. Der [Gerätepunkt mit 210 m³/h](#gerätepunkt-und-winterklasse-vergleichen) bleibt ein eigener Vergleich.
 
+Für die fünf Blätter KH-15 bis KH-17 gilt im Beispiel eine Wohnung über beide Geschosse. Im Raum 0.03 **Wohnen und Essen** ergeben die drei Fenster geometrisch 9,8948 m² Glasfläche bei 34,5848 m² Nettofläche. Die Raumwahl ist eine Annahme. Der Flächenvergleich ersetzt keine Leistungserklärung und keinen Tageslichtbericht. Für die Zuluft sind alle neun beheizten Räume mit 439,6031 m³ dem Gerät V1 zugeordnet. Bei 0,4 Luftwechseln pro Stunde liegt der Bedarf bei 175,84 m³/h. A unterschreitet ihn um 15,84 m³/h, B überschreitet ihn um 0,16 m³/h. Die Grundrisse zeigen die Räume je Geschoss. Die Luftmenge gilt jeweils für die ganze Wohnung und wird nur einmal gezählt.
+
+Die Vorprüfung verwendet für den Radonschutz die Gemeinde Bozen (021008) und den Erdkontakt aus dem Modell. Maßnahmen, Produktunterlagen und Messungen sind nicht belegt. Die automatische Zuordnung betrifft nur diese synthetische Studie. Die Eingaben selbst angelegter Projekte bleiben unverändert.
+
 In beiden Varianten liegt die Bodenplatte F2 in der Erdreichrechnung auf Zeile 14. Das Gelände liegt 150 mm unter Innenboden. Für das Erdreich sind 2 W/(mK) und 2 MJ/(m³K) angesetzt, für das Grundwasser 40 m Tiefe ohne Strömung. Die übrigen [Annahmen zu den Sockeln](Beispiel/KlimaHaus-Sockel.json) werden in B um einen durchgehenden Dämmstreifen, zwei Auflager und eine einheitliche Einbaulage ergänzt.
 
 | Annahme für den 2D-Schnitt | A | B |
@@ -3080,6 +3227,7 @@ In B verfehlt die Studie drei Prüfpunkte, weitere 87 sind offen. Im Vergleichsk
 & $bp ./Sockel.kionovbp --kh-dossier ./Sockel-Mappe --de
 & $bp --kh-verify-dossier ./Sockel-Mappe
 python tests/check_klimahaus_fem.py ./Sockel-Mappe --nature-details --pdf
+python tests/check_klimahaus_nature_plans.py ./Sockel-Mappe --details
 ```
 
 Der [Prüflauf](tests/check_klimahaus_fem.py) folgt den Wärmebrücken bis zu den Eingabezeilen und vergleicht die Schnitte mit den Zeichnungen. Er erwartet die unveränderten Annahmen mit A.11. Für `--pdf` wird PyMuPDF benötigt. Für die parallele Stundenrechnung bei Bedarf vor dem Speichern ein [vollständiges Wetterjahr wählen](#wetterjahr-für-das-stundenmodell-wählen).
@@ -3088,10 +3236,10 @@ Der [Prüflauf](tests/check_klimahaus_fem.py) folgt den Wärmebrücken bis zu de
 
 Im Jahresbericht und unter **KlimaHaus → Statik → Jahresbilanz** stehen die Rechenklasse aus `Klasse-Classe!AL24` und die Heizwärmeklasse aus `Zusamm-riepilogo!G15` nebeneinander oder direkt untereinander. Die Kurzangabe **A · Winter B** bedeutet, dass für die Heizwärme Klasse B gilt. Das lässt sich mit einer Kopie der Technikstudie überprüfen.
 
-Für B verwenden wir einen einzelnen Messpunkt aus der [Geräteliste der KlimaHaus Agentur](https://www.klimahaus.it/de/liste-wohnraumlueftungsgeraete--10-1179.html) vom 05.11.2026. Auf dem Blatt `Type 1_ducted` steht die Vitoair FS in Zeile 76. Messpunkt 2 liefert bei 210 m³/h eine Wärmerückgewinnung von 80 % und eine spezifische Leistungsaufnahme von 0,19 Wh/m³. Die maximale Luftmenge beträgt 300 m³/h. Es ist keine Feuchterückgewinnung angesetzt. Das Gerät dient als Rechenbeispiel. Bei aktualisierten Listen das Blatt, die Zeile und die Messwerte prüfen.
+Für B verwenden wir einen einzelnen Messpunkt aus der [Geräteliste der KlimaHaus Agentur](https://www.klimahaus.it/de/liste-wohnraumlueftungsgeraete--10-1179.html) vom 22.12.2026. Auf dem Blatt `Type 1_ducted` steht die Vitoair FS in Zeile 79. In der Ausgabe vom 05.11.2026 war es Zeile 76. Messpunkt 2 liefert bei 210 m³/h eine Wärmerückgewinnung von 80 % und eine spezifische Leistungsaufnahme von 0,19 Wh/m³. Die maximale Luftmenge beträgt 300 m³/h. Es ist keine Feuchterückgewinnung angesetzt. Das Gerät dient als Rechenbeispiel. Bei aktualisierten Listen das Blatt, die Zeile und die Messwerte prüfen.
 
 ```powershell
-& $bp ./Technik.kionovbp --kh-vmc B 1 ./VMC.xlsm 1 76 2 --save ./Messpunkt.kionovbp --de
+& $bp ./Technik.kionovbp --kh-vmc B 1 ./VMC.xlsm 1 79 2 --save ./Messpunkt.kionovbp --de
 ```
 
 Der Befehl ordnet den Messpunkt zu. Für die Zuluft von 176 m³/h bleibt die Übereinstimmung mit dem Prüfvolumenstrom offen. Sie lässt sich unter **Anlagenprüfung → Lüftung** kontrollieren. Für den folgenden Vergleich die Luftmenge des ersten Geräts in B auf 210 m³/h setzen und die elektrische Leistung in `J42` prüfen. In der separaten Stundenrechnung verwenden alle neun Zonen unter **Räume und Zonen → Eigenschaften** einen Luftwechsel von 210 / 439,6031 ≈ 0,477704 pro Stunde und eine Rückgewinnung von 0,80. Diese beiden Eingaben sind unabhängig vom Messpunkt der Statik.

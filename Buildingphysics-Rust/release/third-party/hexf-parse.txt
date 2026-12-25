@@ -1,0 +1,4 @@
+hexf-parse 0.2.1 by Kang Seonghoon
+CC0 1.0 Universal (CC0-1.0)
+https://creativecommons.org/publicdomain/zero/1.0/legalcode.en
+https://github.com/lifthrasiir/hexf/blob/4225763d744183d720f575ae96d04161b4d08ea0/parse/Cargo.toml

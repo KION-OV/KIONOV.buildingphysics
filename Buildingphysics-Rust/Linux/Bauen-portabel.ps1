@@ -14,7 +14,9 @@ try {
     $hostName='x86_64-pc-windows-gnu'
     $env:RUSTUP_TOOLCHAIN="stable-$hostName"
     $rust=Join-Path $HOME ".rustup\toolchains\stable-$hostName\lib\rustlib\$hostName\bin"
-    $tools=Join-Path $PSScriptRoot '..\..\Plan-Rust\target\tools\ucrt64\bin'
+    $planRoot=if ($env:KIONOV_PLAN_ROOT) { $env:KIONOV_PLAN_ROOT } else { Join-Path $PSScriptRoot '..\..\..\KIONOV-plan' }
+    $base=Join-Path $planRoot 'Plan-Rust\target\tools'
+    $tools=Join-Path $base 'ucrt64\bin'
     if ($env:KIONOV_MINGW_BIN) { $tools=$env:KIONOV_MINGW_BIN }
     $env:PATH="$rust;$tools;$rust\self-contained;$HOME\.cargo\bin;$wasPath"
     $env:CARGO_TARGET_DIR=Join-Path $PSScriptRoot '..\target\linux'
@@ -22,7 +24,6 @@ try {
     # SQLite in the read-only Plan working-copy importer needs a musl C compiler.
     # Honor an explicitly configured target toolchain.
     if (!$env:CC_x86_64_unknown_linux_musl) {
-        $base=Join-Path $PSScriptRoot '..\..\Plan-Rust\target\tools'
         if ($env:KIONOV_ZIG_BIN) { $zigBin=$env:KIONOV_ZIG_BIN }
         else { $zigBin=Join-Path $base 'zig\ziglang' }
         $env:PATH="$zigBin;$base;$env:PATH"
@@ -57,13 +58,11 @@ try {
         Copy-KionovLinuxProgram 'kionov-buildingphysics' 'KIONOV-buildingphysics'
     }
     if ($MitPlanReader -or $NurPlanReader) {
-        $env:CARGO_TARGET_DIR=Join-Path $PSScriptRoot '..\target\plan-linux'
-        cargo build --manifest-path PlanReader/Cargo.toml --release --locked --offline --target $target --jobs $Jobs
+        python -B -X utf8 PlanReader/build_writer.py --target-dir $env:CARGO_TARGET_DIR --jobs $Jobs --linux --reader
         if ($LASTEXITCODE -ne 0) { throw "Cargo PlanReader $LASTEXITCODE" }
         Copy-KionovLinuxProgram 'kionov-plan' 'KIONOV-PlanReader'
     }
     if ($MitPlanWriter -or $NurPlanWriter) {
-        $env:CARGO_TARGET_DIR=Join-Path $PSScriptRoot '..\target\plan-linux'
         python -B -X utf8 PlanReader/build_writer.py --target-dir $env:CARGO_TARGET_DIR --jobs $Jobs --linux
         if ($LASTEXITCODE -ne 0) { throw "Cargo PlanWriter $LASTEXITCODE" }
         Copy-KionovLinuxProgram 'kionov-planwriter' 'KIONOV-PlanWriter'

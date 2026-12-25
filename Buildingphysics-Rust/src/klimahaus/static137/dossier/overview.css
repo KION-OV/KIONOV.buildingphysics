@@ -1,0 +1,93 @@
+@font-face{font-family:Inter;src:url('Verzeichnis/Inter-Regular.ttf')}
+@font-face{font-family:Montserrat;src:url('Verzeichnis/Montserrat-SemiBold.ttf');font-weight:600}
+:root{--ink:#112033;--line:#d7dfe8;--info:#526278;--paper:#f7f8fa;--link:#00788c}
+*{box-sizing:border-box}
+body{margin:0;color:#111827;background:var(--paper);font:14px/1.5 Inter,Arial,sans-serif}
+header{background:white;border-bottom:1px solid var(--line)}
+header div,main{max-width:1184px;margin:auto;padding:0 24px}
+header div{display:flex;align-items:center;min-height:60px;color:var(--ink);font-size:18px}
+header img{width:128px;height:auto}
+header span{font:600 16px Montserrat,Arial,sans-serif;margin-left:auto}
+h1,h2,h3{color:var(--ink);font:600 30px/1.3 Montserrat,Arial,sans-serif;margin:8px 0;overflow-wrap:anywhere}
+h2{font-size:21px;margin:0 0 12px}
+h3{font-size:18px;margin:20px 0 8px}
+p{margin:8px 0;color:var(--info);max-width:92ch;overflow-wrap:anywhere}
+a{color:var(--link);text-underline-offset:3px}
+a:hover{color:var(--ink);background:#edf7f8}
+a:focus-visible,summary:focus-visible,.scroll:focus-visible{outline:2px solid #007f96;outline-offset:1px}
+.intro{margin:24px 0 20px}
+.warn{color:#914707}
+.bad{color:#b42318}
+.ok{color:#087953}
+section{margin-bottom:20px;background:white;border:1px solid var(--line);border-radius:14px;padding:20px;scroll-margin-top:12px}
+nav,.links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0}
+nav a,.links a,summary,th a{display:inline-flex;align-items:center;min-height:36px}
+nav a{border:1px solid var(--line);border-radius:9px;padding:6px 12px}
+nav a:first-child{background:var(--ink);color:white;border-color:var(--ink)}
+nav a:first-child:hover{background:#223850}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:10px 12px;overflow-wrap:anywhere}
+thead th{font-weight:400;overflow-wrap:normal;background:var(--paper);color:var(--info);font-size:13px}
+th:first-child,.list td,.list th{text-align:left}
+tbody th{font-weight:400}
+tbody td{white-space:nowrap}
+tbody tr:hover{background:#f4fafb}
+.list{table-layout:fixed}
+.list td{white-space:normal;vertical-align:top}
+.list th:first-child{width:40%}
+.list th:last-child{width:22%}
+details{margin-top:8px;border-top:1px solid var(--line);padding-top:4px}
+summary{display:list-item;line-height:1.55;cursor:pointer;padding:8px 0;color:var(--link)}
+summary:hover{text-decoration:underline}
+ul{padding-left:20px}
+li,code{overflow-wrap:anywhere}
+code{font:12px/1.5 monospace}
+footer{padding:0 4px 36px}
+section:target{border-color:var(--link)}
+@media(max-width:740px){
+ header div,main{padding:0 12px}
+ header span{font-size:13px}
+ h1{font-size:24px}
+ section{padding:14px}
+ th,td{padding:8px}
+ .list{font-size:13px}
+ nav a,.links a,summary,th a{min-height:44px}
+}
+@media(max-width:520px){
+ header span{display:none}
+ .list thead{display:none}
+ .list tr,.list th:first-child,.list td{display:block;width:auto;border:0;padding:4px 0}
+ .list th:first-child{font-weight:bold}
+ .list tr{border-top:1px solid var(--line);padding:4px 0}
+ .list td:last-child{color:var(--info)}
+}
+/* Compact screens show the same columns as adjacent label and value pairs. */
+@media screen and (max-width:950px){
+ .scroll table,.scroll tbody{display:block}
+ .scroll thead{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .scroll tr{display:block;min-width:0}
+ .scroll tbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,276px),1fr));gap:16px}
+ .scroll tbody th,.scroll td{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 4px;white-space:normal;text-align:right}
+ .scroll tbody th{background:var(--paper);color:var(--ink);padding:4px 8px;min-height:52px}
+ .scroll tbody th:before,.scroll td:before{content:attr(data-label);font-size:13px;color:var(--info);text-align:left;overflow-wrap:normal;flex-shrink:0;max-width:62%}
+ .scroll tbody th a{justify-content:flex-end;min-width:44px;min-height:44px;text-align:right}
+ .scroll tbody th a:after{content:"→";padding-left:6px}
+}
+@media print{
+ @page{size:A4;margin:13mm}
+ body{background:white;font-size:9pt}
+ h1{font-size:17pt}h2{font-size:14pt}h3{font-size:11pt}
+ header div,main,section{padding:0}
+ section{border:0;break-before:page}
+ section:first-of-type{break-before:auto}
+ header div{min-height:36px}
+ nav,.links,footer{display:none}
+ .scroll{overflow:visible}
+ th,td,thead th,code{padding:4px;font-size:8pt}
+ tbody td{white-space:normal}
+ tr,summary{break-inside:avoid}
+ th a,summary{min-height:0}
+ summary{break-after:avoid}
+ details::details-content{content-visibility:visible}
+}

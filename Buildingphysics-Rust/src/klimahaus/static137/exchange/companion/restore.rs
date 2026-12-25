@@ -90,7 +90,10 @@ impl Reconstruction {
     pub fn evaluate<'a>(&self, t: &'a Template) -> Result<Calculation<'a>> {
         let mut calc = t.evaluate(&self.fields)?;
         let profile = climate::apply(t, &mut calc, self.weather.as_ref().map(|w| &w.source))?;
-        ensure!(profile == self.weather, "Höhenkorrektur / Correzione di quota");
+        ensure!(
+            profile == self.weather,
+            "Höhenkorrektur / Correzione di quota"
+        );
         Ok(calc)
     }
 
@@ -122,6 +125,18 @@ impl Reconstruction {
             allowed += 1;
             let record = mapped(t, export, &mut labels, &name)?;
             let (value, xlsx, provider) = if let Some(row) = record {
+                // Older companion files included these formerly unassigned
+                // fields. Only consume an exact duplicate. The exported
+                // literal remains authoritative, including its type.
+                if let Some(legacy) = extra.remove(name.as_str()) {
+                    ensure!(
+                        export.layout.slab_or_parking(&name).is_some()
+                            && !row.decoded
+                            && row.value != default
+                            && row.value == legacy.value(),
+                        "Begleitdatei · Belegte Zelle / File integrativo · Cella occupata · {name}"
+                    );
+                }
                 if let Origin::Project(book) = &origin {
                     let expected = original_value(book, t, k, &name)?;
                     if export.layout == Layout::Excel

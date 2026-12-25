@@ -454,7 +454,19 @@ pub fn run(dir: &Path, solve: bool) -> Result<()> {
     let mut q = Rig::new(s);
     q.idle();
     q.idle();
+    let small = q.ctx.style().text_styles[&TextStyle::Small].size;
+    q.expect(
+        small >= 12. && q.labels.iter().any(|(t, _)| t == "Thermische Zonen"),
+        "Lesbarer Hinweis zur Berechnungsgeometrie",
+    )?;
     q.save(dir, "01-Gebaeude")?;
+    q.app.view.zoom = 1.75;
+    q.idle();
+    q.click_label("F-21 zeigen")?;
+    q.expect(
+        q.app.view.zoom == 1. && q.app.study.opening == Some(21),
+        "F-21 im eingepassten Gebäude zeigen",
+    )?;
     q.click(32., 29.);
     q.expect(q.app.compact, "Menü einklappen")?;
     q.save(dir, "Kompakt")?;
@@ -3850,13 +3862,24 @@ fn klimahaus_137_launcher_empty() -> Result<()> {
 #[test]
 #[ignore = "uses the separate F2 example with an explicit grade and mounting data"]
 fn klimahaus_137_raft_fem() -> Result<()> {
-    let Ok(source) = std::env::var("KIONOV_KH_RAFT_TEST") else {
-        return Ok(());
-    };
+    // Historical fixture with a second 262 m elevation offset.
+    let source = std::env::var("KIONOV_KH_RAFT_TEST")?;
+    raft_probe(&source, ["13,627 °C", "4,779 °C", "10,063 °C"], true)
+}
+
+#[test]
+#[ignore = "UI · Nature A.11 at municipal elevation with support insulation and station climate"]
+fn klimahaus_137_nature_raft() -> Result<()> {
+    let source = std::env::var("KIONOV_KH_TEST_STUDY")?;
+    raft_probe(&source, ["18,198 °C", "6,251 °C", "17,408 °C"], false)
+}
+
+#[cfg(test)]
+fn raft_probe(source: &str, [corner, ground, threshold]: [&str; 3], below: bool) -> Result<()> {
     let out = std::env::var("KIONOV_KH_TEST_DIR")?;
     let dir = Path::new(&out);
     std::fs::create_dir_all(dir)?;
-    let mut study = Study::open(Path::new(&source))?;
+    let mut study = Study::open(Path::new(source))?;
     study.lang = Lang::De;
     study.selected = 1;
     let mut q = Rig::new(study);
@@ -3936,8 +3959,8 @@ fn klimahaus_137_raft_fem() -> Result<()> {
     q.click_label("Temperaturen")?;
     q.idle();
     q.idle();
-    ready(&mut q, "13,627 °C")?;
-    ensure!(q.labels.iter().any(|(s, _)| s == "4,779 °C"), "T Erdreich");
+    ready(&mut q, corner)?;
+    ensure!(q.labels.iter().any(|(s, _)| s == ground), "T Erdreich");
     q.save(dir, "FEM-Sockel")?;
     q.click_label("Gesamtschnitt")?;
     q.idle();
@@ -3957,9 +3980,9 @@ fn klimahaus_137_raft_fem() -> Result<()> {
     q.feed(vec![Event::Text("J-0120".into())], false);
     q.idle();
     q.idle();
-    ready(&mut q, "10,063 °C")?;
+    ready(&mut q, threshold)?;
     ensure!(
-        q.labels.iter().any(|(s, _)| s == "2D-Vorprüfung · unter Grenzwert")
+        q.labels.iter().any(|(s, _)| s == "2D-Vorprüfung · unter Grenzwert") == below
             && !q.labels.iter().any(|(s, _)| s.contains("verfehlt · 0")),
         "Modell und Nachweis"
     );
@@ -3971,7 +3994,7 @@ fn klimahaus_137_raft_fem() -> Result<()> {
         q.idle();
         q.idle();
         ensure!(
-            q.labels.iter().any(|(s, _)| s == "10,063 °C"),
+            q.labels.iter().any(|(s, _)| s == threshold),
             "Soglia {width}"
         );
         q.save(dir, &format!("FEM-Soglia-{width}"))?;

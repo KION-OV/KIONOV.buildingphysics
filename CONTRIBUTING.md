@@ -59,7 +59,7 @@ Die Skripte für die lokalen Offline-Tests setzen zusätzliche Testdaten und tei
 
 Die App baut den Solver für dasselbe Zielsystem und bettet ihn ein. Bei der ersten Rechnung wird er unter seinem SHA-256-Wert im lokalen Datenverzeichnis abgelegt. Das Verzeichnis muss beschreibbar sein und das Ausführen des Solvers erlauben. Für getrennte Testläufe kannst du `KIONOV_BP_HOME` auf einen leeren lokalen Ordner setzen.
 
-Für die Desktop-App, den Solver und das Rechenblatt reicht dieser Checkout. Der optionale Adapter in [Linux/PlanReader](Buildingphysics-Rust/Linux/PlanReader) hat einen eigenen Cargo-Arbeitsbereich und benötigt zusätzlich die Quellen von KIONOV.plan. Für native Lese- und Schreibtests mit `.kplan` brauchst du die separaten Werkzeuge und einen passenden lokalen Testplan. Verwende für öffentlich reproduzierbare Modellfehler die mitgelieferten JSON- und Studienbeispiele.
+Für die Desktop-App, den Solver und das Rechenblatt reicht dieser Checkout. Der optionale Adapter in [Linux/PlanReader](Buildingphysics-Rust/Linux/PlanReader) hat einen eigenen Cargo-Arbeitsbereich und benötigt zusätzlich die [öffentlichen PLAN-Quellen](Buildingphysics-Rust/KlimaHaus.md#plan-komponenten-bauen). Für native Lese- und Schreibtests mit `.kplan` brauchst du die separaten Werkzeuge und einen passenden lokalen Testplan. Verwende für öffentlich reproduzierbare Modellfehler die mitgelieferten JSON- und Studienbeispiele.
 
 ## Änderungen prüfen
 
@@ -73,9 +73,10 @@ Für die Desktop-App, den Solver und das Rechenblatt reicht dieser Checkout. Der
 ```sh
 cargo test --locked --release -p kionov-rechenblatt --tests
 python -B tests/test_klimahaus_jahr.py
+python -B tests/test_klimahaus_platforms.py
 ```
 
-Der zweite Aufruf benötigt Python ab 3.11. Er prüft die Zuordnung zu Projekt und Variante sowie den Umgang mit fehlenden oder fehlerhaften Formelergebnissen anhand kleiner synthetischer Dateien.
+Die Python-Tests benötigen Python ab 3.11. Sie prüfen die Zuordnung zu Projekt und Variante sowie den Umgang mit fehlenden oder fehlerhaften Formelergebnissen anhand kleiner synthetischer Dateien. Der letzte Test prüft die Vergleichsregeln für Projektmappen auf Windows und Linux.
 
 Unter Windows kannst du die App-Tests und den eingebetteten Solver so prüfen.
 

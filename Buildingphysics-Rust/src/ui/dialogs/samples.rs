@@ -76,8 +76,8 @@ impl App {
         let mut selected = None;
         if picker.pick_list {
             text(ui,l.t(
-                "Für das Beispiel die Geräteliste der Agentur vom 05.11.2026 auswählen. Die App prüft die Datei und speichert eine lokale Kopie. Sie führt keine Makros aus.",
-                "L’esempio VMC usa l’elenco dell’Agenzia del 05.11.2026. L’app verifica il file e ne salva una copia locale senza attivare le macro."
+                "Wähle die Geräteliste der Agentur vom 22.12.2026 oder 05.11.2026. Die App prüft die Datei und speichert eine lokale Kopie. Sie führt keine Makros aus.",
+                "Scegli l’elenco VMC dell’Agenzia del 22.12.2026 o del 05.11.2026. L’app verifica il file e ne salva una copia locale senza attivare le macro."
             ));
             ui.hyperlink_to(l.t("Geräteliste der Agentur","Elenco dell’Agenzia"),l.t(catalogue::URL,"https://www.agenziacasaclima.it/it/elenco-ventilazione-meccanica--10-1181.html"));
             field(

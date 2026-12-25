@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import Pakete
 from release.bundle import check_payload, document, fix_links, project_licenses
+from release.licenses import EXTERNAL, FALLBACK
 from release.source import check_source_file, STUDY_HASHES
 
 APP = "KIONOV-buildingphysics"
@@ -96,7 +97,9 @@ class PublicRelease(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "version"):
             project_licenses("0.0.0-test")
         for path in ("LICENSE", "Bibliothek/LICENSE", "Buildingphysics-Rust/Rechenblatt/Cargo.toml",
-                     "Buildingphysics-Rust/Solver64/Cargo.toml"):
+                     "Buildingphysics-Rust/Solver64/Cargo.toml",
+                     "Buildingphysics-Rust/module/ansicht3d/Cargo.toml",
+                     "Buildingphysics-Rust/module/ansicht3d/LICENSE"):
             def altered(name):
                 if name != path:
                     return document(name)
@@ -106,6 +109,27 @@ class PublicRelease(unittest.TestCase):
 
             with self.subTest(path=path), patch("release.bundle.document", altered), self.assertRaises(ValueError):
                 project_licenses(Pakete.VERSION)
+
+    def test_graphics_licenses(self):
+        reviewed = {
+            "gpu-alloc": "0a83fda2fe59e3b4956dcd258dffdb9dabcecb089ddb56472e6f27252d97d330",
+            "gpu-descriptor": "c8ebc2c983ee66adb936c41f0ae1cfb3561518b278c6261e596c9a37e321e589",
+            "hexf-parse": "eaeccf60174a17001d6e9c5605c85d4614088f367dc9ec4da8ea902556217df8",
+            "naga": "c7fea58d1cfe49634cd92e54fc10a9d871f4b275321a4cd8c09e449122caaeb4",
+            "egui": "95ca92f5f8ea5231f1580b3a2a799e8260af3114b900e1def5355a7f44bcf60c",
+        }
+        for crate, version, name in (
+                ("egui-wgpu", "0.31.1", "egui"),
+                ("gpu-alloc", "0.6.2", "gpu-alloc"),
+                ("gpu-alloc-types", "0.3.1", "gpu-alloc"),
+                ("gpu-descriptor", "0.3.2", "gpu-descriptor"),
+                ("gpu-descriptor-types", "0.2.0", "gpu-descriptor"),
+                ("hexf-parse", "0.2.1", "hexf-parse"),
+                ("naga", "24.0.0", "naga")):
+            with self.subTest(crate=crate):
+                self.assertEqual(EXTERNAL[crate, version], name)
+                data = (FALLBACK / (name + ".txt")).read_bytes().replace(b"\r\n", b"\n")
+                self.assertEqual(sha256(data).hexdigest(), reviewed[name])
 
     def test_platform_and_hash(self):
         for windows in (True, False):

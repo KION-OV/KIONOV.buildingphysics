@@ -2,9 +2,9 @@
 
 **Alpha 12** · [Einbaudetails und Dreijahrestest](Beispiel/Details12/README.md) · Start mit `Einbaudetails.cmd` oder `sh Linux/Einbaudetails.sh`.
 
-**KIONOV.buildingphysics · 0.6.0-alpha.12 · Lokaler Entwicklungsstand**
+**KIONOV.buildingphysics · 0.6.0 · Lokaler Entwicklungsstand**
 
-Zum Ausprobieren reichen die Windows-Programmdatei (`KIONOV-buildingphysics.exe`) oder die [portable Linux-Ausgabe](Linux/Start.sh). Die folgenden Befehle sind für die Entwicklung bestimmt. Alle Pfade beziehen sich auf `Bau-Fachapps/Buildingphysics-Rust`.
+Zum Ausprobieren reichen die Windows-Programmdatei (`KIONOV-buildingphysics.exe`) oder die [portable Linux-Ausgabe](Linux/Start.sh). Die folgenden Befehle sind für die Entwicklung bestimmt. Alle Pfade beziehen sich auf `Buildingphysics-Rust` im Stammverzeichnis dieses Repositorys.
 
 ## Bauteilbibliothek
 
@@ -23,7 +23,7 @@ Die Zielordner der beiden letzten Befehle müssen neu sein. Die Plan-Prüfung be
 
 Ein Doppelklick auf `KIONOV-buildingphysics.exe` öffnet das Muster mit den fünf internen Verfahren. [Beispiel-Start.cmd](Beispiel-Start.cmd) öffnet den gespeicherten Stand einschließlich beider Hygro3D-Ergebnisse. [Avvia-IT.cmd](Avvia-IT.cmd) startet auf Italienisch. [Grafik-ohne-OpenGL.cmd](Grafik-ohne-OpenGL.cmd) verwendet CPU-Zeichnung und Windows GDI. Diese Hilfsprogramme ändern keine Installation und keine Registrierung.
 
-Der lokale Windows-Build verwendet die vorhandene Toolchain `stable-x86_64-pc-windows-gnu` und MinGW. [Bauen.ps1](Bauen.ps1) setzt den Suchpfad im eigenen Prozess und stellt ihn anschließend wieder her. Das Skript findet die vorhandenen Werkzeuge im benachbarten Verzeichnis `Plan-Rust/target/tools/ucrt64/bin`. An einem anderen Rechner kann `KIONOV_MINGW_BIN` auf den lokalen Werkzeugordner zeigen. Das Programm selbst hängt zur Laufzeit nicht von diesem Entwicklungsordner ab.
+Der Windows-Build nutzt `stable-x86_64-pc-windows-gnu` und MinGW. [Bauen.ps1](Bauen.ps1) setzt den Suchpfad im eigenen Prozess und stellt ihn anschließend wieder her. Gib den Werkzeugordner mit `KIONOV_MINGW_BIN` an. Bei einer benachbarten PLAN-Arbeitskopie wird auch `KIONOV-plan/Plan-Rust/target/tools/ucrt64/bin` unterstützt. Die [optionalen PLAN-Komponenten](KlimaHaus.md#plan-komponenten-bauen) verwenden `KIONOV_PLAN_ROOT` für abweichende Verzeichnisse. Die App läuft ohne diesen Entwicklungsordner.
 
 ```powershell
 .\Bauen.ps1 -Jobs 2
@@ -102,12 +102,13 @@ Für die Weiterentwicklung sind die [Softwarearchitektur](Architektur.md), [Verf
 
 ## Reproduzierbare Abschlussprüfung
 
-Das Skript `Pakete.py` erstellt ausschließlich die beiden lokalen Archive in `Pakete`. Es nimmt die beiden Programmdateien, die erzeugten Beispiele, Vorlagen, Ansichten, mitgelieferten Schriften und zugehörigen Lizenztexte auf. Die Eingabeliste ist fest vorgegeben. Quellcode, fremde ausführbare Dateien, private Arbeitsordner und frühere Tests sind ausgeschlossen. Vor der Ausgabe liest das Skript jede Datei aus dem Archiv zurück. Eine abweichende vorhandene Paketdatei mit demselben Namen bleibt unangetastet.
+Mit `python -B Pakete.py --public` entstehen die beiden öffentlichen Programmarchive im Ordner `Pakete`. Das Skript liest alle enthaltenen Dateien zur Kontrolle zurück und bewahrt abweichende gleichnamige Archive. Die [Anleitung zur Veröffentlichung](release/README.md) beschreibt die Voraussetzungen, die Bildung der Prüfsummen und den separaten Quellcode. Für zusätzliche lokale Tests mit den optionalen PLAN-Programmen einen eigenen Ausgabeordner verwenden.
 
 Die zusätzlichen Prüfskripte benötigen Python ab 3.11. Für die Text- und Seitenprüfung der PDFs wird pypdf verwendet. Die Browserprüfung nutzt die vorhandene lokale Installation von Playwright und Chromium im Offlinemodus. Namen wie `Windows-08` stehen für jeweils neue Testordner. `UI-07` steht in diesem Beispiel für den bereits vorhandenen Lauf der Bedienprüfung einschließlich Feuchteläufen.
 
 ```powershell
-python -B Pakete.py
+python -B Pakete.py --public
+New-Item -ItemType Directory -Force -Path Testlaeufe | Out-Null
 python -B tests/paket_windows.py Windows-08
 python -B tests/import_windows.py Import-08
 node tests/ansichten.cjs Galerie-03

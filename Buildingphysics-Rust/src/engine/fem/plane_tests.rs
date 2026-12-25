@@ -36,6 +36,28 @@ fn dist(a: Point, b: Point) -> f64 {
 }
 
 #[test]
+fn lengths_of_two_mapped_edges_at_35_degrees() {
+    // Measured coordinate differences in metres from the coarse renovation
+    // mesh. With system hypot the two platforms rounded in opposite directions.
+    for (dx, dy, expected) in [
+        (
+            0.008500993032384496,
+            0.0059524594035438305,
+            0.010377796273173178,
+        ),
+        (
+            0.0033207004032749232,
+            0.002325179454508941,
+            0.004053826669207841,
+        ),
+    ] {
+        assert_eq!(section_length(dx, dy), expected);
+        assert_eq!(section_length(-dy, dx), expected);
+        assert_eq!(section_length(dx, 0.), dx);
+    }
+}
+
+#[test]
 fn true_roof_depth_perpendicular_cut_and_exterior_lengths() -> Result<()> {
     for degrees in [-47.0_f64, 0., 20., 35., 54.] {
         let g = degrees.to_radians().tan();

@@ -320,7 +320,7 @@ impl Mesh {
             for (_, a, b, len) in &mut edges {
                 let [x1, y1] = coords(*a);
                 let [x2, y2] = coords(*b);
-                *len = (x2 - x1).hypot(y2 - y1);
+                *len = section_length(x2 - x1, y2 - y1);
                 ensure!(len.is_finite() && *len > 0., "{BORDER}");
             }
         }
